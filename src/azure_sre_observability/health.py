@@ -1,0 +1,80 @@
+"""Deterministic deployment health and rollback policy evaluation."""
+
+from dataclasses import dataclass
+from typing import Iterable
+
+
+_HEALTHY_STATUSES = frozenset({"pass", "passed", "ok", "healthy", "success"})
+
+
+@dataclass(frozen=True)
+class ProbeResult:
+    """One observed deployment check."""
+
+    name: str
+    status: str
+    latency_ms: float
+    threshold_ms: float
+    detail: str = ""
+
+    def is_healthy(self) -> bool:
+        """Return whether status and latency satisfy this probe's budget."""
+        return (
+            self.status.strip().lower() in _HEALTHY_STATUSES
+            and self.latency_ms >= 0
+            and self.latency_ms <= self.threshold_ms
+        )
+
+
+@dataclass(frozen=True)
+class DeploymentVerdict:
+    """The release-gate decision and the evidence behind it."""
+
+    healthy: bool
+    success_rate: float
+    max_latency_ms: float
+    reasons: tuple[str, ...]
+
+
+def evaluate_deployment(
+    probes: Iterable[ProbeResult],
+    *,
+    min_success_rate: float = 1.0,
+    max_latency_ms: float | None = None,
+) -> DeploymentVerdict:
+    """Evaluate probe evidence using an explicit, deterministic policy."""
+    if not 0 <= min_success_rate <= 1:
+        raise ValueError("min_success_rate must be between 0 and 1")
+
+    probe_list = list(probes)
+    if not probe_list:
+        raise ValueError("at least one probe is required")
+
+    healthy_count = sum(probe.is_healthy() for probe in probe_list)
+    success_rate = healthy_count / len(probe_list)
+    observed_max_latency = max(probe.latency_ms for probe in probe_list)
+
+    reasons: list[str] = []
+    for probe in probe_list:
+        if not probe.is_healthy():
+            reasons.append(
+                f"{probe.name}: status={probe.status!r}, "
+                f"latency_ms={probe.latency_ms}, threshold_ms={probe.threshold_ms}"
+            )
+
+    if success_rate < min_success_rate:
+        reasons.append(
+            f"success_rate={success_rate:.3f} below minimum={min_success_rate:.3f}"
+        )
+
+    if max_latency_ms is not None and observed_max_latency > max_latency_ms:
+        reasons.append(
+            f"max_latency_ms={observed_max_latency:g} exceeds budget={max_latency_ms:g}"
+        )
+
+    return DeploymentVerdict(
+        healthy=not reasons,
+        success_rate=success_rate,
+        max_latency_ms=observed_max_latency,
+        reasons=tuple(reasons),
+    )
