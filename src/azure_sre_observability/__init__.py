@@ -18,6 +18,7 @@ from .retention import (
     redact_payload,
 )
 from .rollback import RollbackVerification, verify_rollback
+from .triage import IncidentAssessment, assess_incident
 from .schema import (
     DEFAULT_SCHEMA_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
@@ -37,6 +38,7 @@ __all__ = [
     "DEFAULT_SCHEMA_VERSION",
     "DeploymentVerdict",
     "IncidentContext",
+    "IncidentAssessment",
     "PolicyProfile",
     "ProbeResult",
     "PromotionReport",
@@ -46,6 +48,7 @@ __all__ = [
     "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
     "assess_compatibility",
+    "assess_incident",
     "available_profiles",
     "build_promotion_report",
     "build_retention_manifest",

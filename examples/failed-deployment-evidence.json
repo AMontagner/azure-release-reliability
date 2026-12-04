@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "policy": {
+    "min_success_rate": 1.0,
+    "max_latency_ms": 500
+  },
+  "probes": [
+    {
+      "name": "orders-readiness",
+      "status": "pass",
+      "latency_ms": 70,
+      "threshold_ms": 250,
+      "detail": "HTTP 200 from the candidate revision"
+    },
+    {
+      "name": "database-dependency",
+      "status": "fail",
+      "latency_ms": 220,
+      "threshold_ms": 300,
+      "detail": "Connection refused by the dependency"
+    },
+    {
+      "name": "smoke-test",
+      "status": "pass",
+      "latency_ms": 190,
+      "threshold_ms": 500,
+      "detail": "Create/read flow completed successfully"
+    }
+  ]
+}
