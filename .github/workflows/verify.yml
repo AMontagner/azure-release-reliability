@@ -25,6 +25,8 @@ jobs:
         run: python scripts/azure_devops_gate.py examples/deployment-evidence.json
       - name: Render promotion report
         run: python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
+      - name: Render incident timeline
+        run: python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
       - name: Render incident handoff
         run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
       - name: Compare stable and candidate evidence

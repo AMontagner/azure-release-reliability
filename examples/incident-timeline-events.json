@@ -1,0 +1,20 @@
+[
+  {
+    "occurred_at": "2026-12-04T10:00:00Z",
+    "phase": "deployment",
+    "status": "started",
+    "message": "Candidate revision accepted for staged validation"
+  },
+  {
+    "occurred_at": "2026-12-04T10:01:00Z",
+    "phase": "health-gate",
+    "status": "passed",
+    "message": "Readiness and dependency probes met the SLO policy"
+  },
+  {
+    "occurred_at": "2026-12-04T10:03:00Z",
+    "phase": "promotion",
+    "status": "continued",
+    "message": "Candidate remained eligible after canary comparison"
+  }
+]

@@ -15,6 +15,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce per-probe latency budgets and an overall success-rate objective.
 - Compare a candidate revision with the stable revision before promoting a canary.
 - Build a promotion report that records deployment metadata, both verdicts, and the rollback recommendation.
+- Render a deterministic incident timeline for deployment, health-gate, promotion, and rollback events.
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
@@ -29,10 +30,11 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/verify_deployment.py examples/deployment-evidence.json
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
+    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, evaluate the release gate, emit Azure DevOps task commands, render a promotion report, print an incident-ready handoff, and compare canary promotion evidence.
+The example commands normalize monitor results, evaluate the release gate, emit Azure DevOps task commands, render a promotion report and incident timeline, print an incident-ready handoff, and compare canary promotion evidence.
 
 ## Evidence contract
 
@@ -56,17 +58,18 @@ A deployment is healthy only when every probe is healthy, the aggregate success 
 4. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth and rollbackRecommended.
 5. Compare candidate evidence with the stable revision before shifting traffic.
 6. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
-7. Render and store the incident handoff with the deployment ID and commit SHA.
-8. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
+7. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
+8. Render and store the incident handoff with the deployment ID and commit SHA.
+9. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the incident timeline, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 
 - Add retention and redaction rules for long-lived incident evidence.
-- Add a compact incident timeline export for post-incident review.
 - Add a report diff that highlights SLO changes between deployments.
+- Add an evidence retention manifest for incident storage.
