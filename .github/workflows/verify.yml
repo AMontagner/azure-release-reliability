@@ -19,6 +19,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Normalize Azure Monitor evidence
         run: python scripts/normalize_monitor.py examples/azure-monitor-results.json
+      - name: Validate deployment evidence schema
+        run: python scripts/validate_evidence.py examples/deployment-evidence.json
       - name: Verify staged deployment evidence
         run: python scripts/verify_deployment.py examples/deployment-evidence.json
       - name: Emit Azure DevOps gate commands

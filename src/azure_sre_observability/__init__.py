@@ -11,6 +11,7 @@ from .retention import (
     build_retention_manifest,
     redact_payload,
 )
+from .schema import validate_evidence
 from .slo_diff import SloDiff, diff_verdicts
 from .timeline import (
     TimelineEvent,
@@ -39,4 +40,5 @@ __all__ = [
     "redact_payload",
     "render_incident_handoff",
     "render_incident_timeline",
+    "validate_evidence",
 ]

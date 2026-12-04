@@ -10,12 +10,17 @@ from pathlib import Path
 # Allow running this script directly from a clean checkout without installation.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from azure_sre_observability import ProbeResult, evaluate_deployment  # noqa: E402
+from azure_sre_observability import (  # noqa: E402
+    ProbeResult,
+    evaluate_deployment,
+    validate_evidence,
+)
 
 
 def main(path: str) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        validate_evidence(payload)
         probes = [ProbeResult(**item) for item in payload["probes"]]
         policy = payload.get("policy", {})
         verdict = evaluate_deployment(
