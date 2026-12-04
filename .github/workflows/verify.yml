@@ -27,6 +27,8 @@ jobs:
         run: python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
       - name: Render incident timeline
         run: python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
+      - name: Sanitize evidence and render retention manifest
+        run: python scripts/sanitize_evidence.py examples/deployment-evidence.json examples/retention-policy.json
       - name: Render incident handoff
         run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
       - name: Compare stable and candidate evidence

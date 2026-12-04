@@ -1,0 +1,47 @@
+import unittest
+
+from azure_sre_observability import build_retention_manifest, redact_payload
+
+
+class RetentionManifestTests(unittest.TestCase):
+    def test_nested_credentials_are_redacted(self):
+        payload = {
+            "service": "orders-api",
+            "token": "do-not-store",
+            "checks": [{"authorization": "Bearer secret", "status": "pass"}],
+        }
+        redacted = redact_payload(payload)
+        self.assertEqual(redacted["service"], "orders-api")
+        self.assertEqual(redacted["token"], "[REDACTED]")
+        self.assertEqual(redacted["checks"][0]["authorization"], "[REDACTED]")
+        self.assertEqual(redacted["checks"][0]["status"], "pass")
+
+    def test_manifest_calculates_expiry(self):
+        manifest = build_retention_manifest(
+            "deployment-evidence",
+            "internal",
+            "2026-12-04T10:00:00Z",
+            30,
+            {"status": "pass"},
+        )
+        self.assertEqual(manifest.created_at, "2026-12-04T10:00:00Z")
+        self.assertEqual(manifest.expires_at, "2027-01-03T10:00:00Z")
+        self.assertEqual(manifest.evidence, {"status": "pass"})
+
+    def test_invalid_retention_is_rejected(self):
+        with self.assertRaises(ValueError):
+            build_retention_manifest(
+                "evidence",
+                "internal",
+                "2026-12-04T10:00:00Z",
+                0,
+                {},
+            )
+
+    def test_timezone_is_required(self):
+        with self.assertRaises(ValueError):
+            build_retention_manifest("evidence", "internal", "2026-12-04T10:00:00", 1, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
