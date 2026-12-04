@@ -78,6 +78,10 @@ def validate_evidence(
     if not isinstance(policy, Mapping):
         errors.append("policy must be an object")
     else:
+        if "profile" in policy and (
+            not isinstance(policy["profile"], str) or not policy["profile"].strip()
+        ):
+            errors.append("policy.profile must be a non-empty string")
         if "min_success_rate" in policy and (
             not _is_number(policy["min_success_rate"])
             or not 0 <= policy["min_success_rate"] <= 1

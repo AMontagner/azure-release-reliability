@@ -24,9 +24,12 @@ def main(path: str, profile: str | None = None) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         validate_evidence(payload)
-        profile_policy = get_policy_profile(profile) if profile else None
-        probes = [ProbeResult(**item) for item in payload["probes"]]
         policy = payload.get("policy", {})
+        selected_profile = profile or policy.get("profile")
+        profile_policy = (
+            get_policy_profile(selected_profile) if selected_profile else None
+        )
+        probes = [ProbeResult(**item) for item in payload["probes"]]
         min_success_rate = policy.get(
             "min_success_rate",
             profile_policy.min_success_rate if profile_policy else 1.0,
@@ -64,7 +67,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--profile",
         choices=available_profiles(),
-        help="named thresholds used only when evidence omits policy values",
+        help="override the evidence policy profile",
     )
     return parser.parse_args(argv)
 

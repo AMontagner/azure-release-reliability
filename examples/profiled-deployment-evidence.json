@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "policy": {
+    "profile": "staging"
+  },
+  "probes": [
+    {
+      "name": "orders-readiness",
+      "status": "pass",
+      "latency_ms": 610,
+      "threshold_ms": 900,
+      "detail": "HTTP 200 from the staged revision"
+    },
+    {
+      "name": "smoke-test",
+      "status": "pass",
+      "latency_ms": 690,
+      "threshold_ms": 900,
+      "detail": "Create/read flow completed successfully"
+    }
+  ]
+}

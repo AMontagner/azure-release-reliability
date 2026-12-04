@@ -13,6 +13,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Validate deployment evidence schema and producer version before policy evaluation.
 - Report whether a producer is current, legacy-compatible, or incompatible.
 - Upgrade legacy evidence payloads to the supported schema without mutating source data.
+- Select staging or production policy profiles directly from evidence, with CLI overrides.
 - Apply named staging and production policy profiles when evidence omits thresholds.
 - Normalize Azure Monitor availability-test results into a common probe contract.
 - Evaluate readiness, dependency, and smoke-test probe evidence.
@@ -38,6 +39,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/upgrade_evidence.py examples/legacy-deployment-evidence.json /tmp/normalized-evidence.json
     python scripts/validate_evidence.py /tmp/normalized-evidence.json --expected-version 1.0
     python scripts/validate_evidence.py examples/deployment-evidence.json --expected-version 1.0
+    python scripts/verify_deployment.py examples/profiled-deployment-evidence.json
     python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
@@ -47,15 +49,14 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, evaluate the release gate with the production profile, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
+The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, evaluate evidence-selected and production release policies, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
 
 ## Evidence contract
 
     {
       "schema_version": "1.0",
       "policy": {
-        "min_success_rate": 1.0,
-        "max_latency_ms": 500
+        "profile": "staging"
       },
       "probes": [
         {
@@ -68,7 +69,7 @@ The example commands normalize monitor results, report producer compatibility, u
       ]
     }
 
-A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget. Named profiles provide environment defaults only when the evidence omits those policy values, so explicit evidence remains authoritative. Producers must emit a supported schema version; CI can pin the expected version to prevent incompatible evidence from reaching a release gate.
+A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget. A policy profile in evidence supplies defaults only when thresholds are omitted; an explicit CLI profile overrides the evidence profile, and explicit thresholds remain authoritative.
 
 ## SRE workflow
 
@@ -77,7 +78,7 @@ A deployment is healthy only when every probe is healthy, the aggregate success 
 3. Report producer compatibility and identify legacy payloads before release evaluation.
 4. Upgrade legacy evidence when a producer has not yet emitted a schema version.
 5. Validate the evidence schema and expected producer version before policy evaluation.
-6. Select the staging or production policy profile when the evidence does not carry explicit thresholds.
+6. Select the staging or production policy profile from evidence, or override it at the CLI.
 7. Run verify_deployment.py as a release gate.
 8. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth and rollbackRecommended.
 9. Compare candidate evidence with the stable revision before shifting traffic.
@@ -92,7 +93,7 @@ This repository intentionally uses local fixtures instead of paid Azure resource
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, the production profile gate, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, evidence-selected policy evaluation, the production profile gate, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 
