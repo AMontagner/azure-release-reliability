@@ -21,3 +21,5 @@ jobs:
         run: python scripts/verify_deployment.py examples/deployment-evidence.json
       - name: Render incident handoff
         run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
+      - name: Compare stable and candidate evidence
+        run: python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
