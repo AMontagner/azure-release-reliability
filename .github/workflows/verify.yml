@@ -20,7 +20,7 @@ jobs:
       - name: Normalize Azure Monitor evidence
         run: python scripts/normalize_monitor.py examples/azure-monitor-results.json
       - name: Validate deployment evidence schema
-        run: python scripts/validate_evidence.py examples/deployment-evidence.json
+        run: python scripts/validate_evidence.py examples/deployment-evidence.json --expected-version 1.0
       - name: Verify production policy
         run: python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
       - name: Emit Azure DevOps gate commands

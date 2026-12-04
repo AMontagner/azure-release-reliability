@@ -7,17 +7,41 @@ from collections.abc import Mapping
 from typing import Any
 
 _REQUIRED_PROBE_FIELDS = ("name", "status", "latency_ms", "threshold_ms")
+DEFAULT_SCHEMA_VERSION = "1.0"
+SUPPORTED_SCHEMA_VERSIONS = (DEFAULT_SCHEMA_VERSION,)
 
 
 def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
 
 
-def validate_evidence(payload: Any) -> None:
+def validate_evidence(
+    payload: Any,
+    *,
+    expected_version: str | None = None,
+) -> str:
     """Raise ValueError when evidence cannot satisfy the probe contract."""
     errors: list[str] = []
     if not isinstance(payload, Mapping):
         raise ValueError("evidence must be a JSON object")
+
+    schema_version = payload.get("schema_version", DEFAULT_SCHEMA_VERSION)
+    if not isinstance(schema_version, str) or not schema_version.strip():
+        errors.append("schema_version must be a non-empty string")
+    elif schema_version not in SUPPORTED_SCHEMA_VERSIONS:
+        supported = ", ".join(SUPPORTED_SCHEMA_VERSIONS)
+        errors.append(
+            f"schema_version {schema_version!r} is unsupported; choose one of: {supported}"
+        )
+
+    if expected_version is not None and schema_version != expected_version:
+        errors.append(
+            f"schema_version {schema_version!r} does not match expected={expected_version!r}"
+        )
 
     probes = payload.get("probes")
     if not isinstance(probes, list) or not probes:
@@ -66,3 +90,4 @@ def validate_evidence(payload: Any) -> None:
 
     if errors:
         raise ValueError("evidence schema invalid: " + "; ".join(errors))
+    return schema_version

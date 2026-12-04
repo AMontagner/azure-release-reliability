@@ -12,7 +12,11 @@ from .retention import (
     build_retention_manifest,
     redact_payload,
 )
-from .schema import validate_evidence
+from .schema import (
+    DEFAULT_SCHEMA_VERSION,
+    SUPPORTED_SCHEMA_VERSIONS,
+    validate_evidence,
+)
 from .slo_diff import SloDiff, diff_verdicts
 from .timeline import (
     TimelineEvent,
@@ -22,6 +26,7 @@ from .timeline import (
 
 __all__ = [
     "CanaryDecision",
+    "DEFAULT_SCHEMA_VERSION",
     "DeploymentVerdict",
     "IncidentContext",
     "PolicyProfile",
@@ -29,6 +34,7 @@ __all__ = [
     "PromotionReport",
     "RetentionManifest",
     "SloDiff",
+    "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
     "available_profiles",
     "build_promotion_report",

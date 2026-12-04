@@ -5,8 +5,9 @@ from azure_sre_observability import validate_evidence
 
 class EvidenceSchemaTests(unittest.TestCase):
     def test_valid_fixture_shape_is_accepted(self):
-        validate_evidence(
+        version = validate_evidence(
             {
+                "schema_version": "1.0",
                 "policy": {"min_success_rate": 1.0, "max_latency_ms": 500},
                 "probes": [
                     {
@@ -16,8 +17,10 @@ class EvidenceSchemaTests(unittest.TestCase):
                         "threshold_ms": 250,
                     }
                 ],
-            }
+            },
+            expected_version="1.0",
         )
+        self.assertEqual(version, "1.0")
 
     def test_missing_probe_field_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "threshold_ms is required"):
@@ -52,6 +55,39 @@ class EvidenceSchemaTests(unittest.TestCase):
     def test_non_object_probe_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "probes\[0\] must be an object"):
             validate_evidence({"probes": ["invalid"]})
+
+    def test_unsupported_version_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "schema_version .*unsupported"):
+            validate_evidence(
+                {
+                    "schema_version": "2.0",
+                    "probes": [
+                        {
+                            "name": "readiness",
+                            "status": "pass",
+                            "latency_ms": 84,
+                            "threshold_ms": 250,
+                        }
+                    ],
+                }
+            )
+
+    def test_expected_version_mismatch_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "does not match expected"):
+            validate_evidence(
+                {
+                    "schema_version": "1.0",
+                    "probes": [
+                        {
+                            "name": "readiness",
+                            "status": "pass",
+                            "latency_ms": 84,
+                            "threshold_ms": 250,
+                        }
+                    ],
+                },
+                expected_version="2.0",
+            )
 
 
 if __name__ == "__main__":
