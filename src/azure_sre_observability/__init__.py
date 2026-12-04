@@ -11,6 +11,7 @@ from .retention import (
     build_retention_manifest,
     redact_payload,
 )
+from .slo_diff import SloDiff, diff_verdicts
 from .timeline import (
     TimelineEvent,
     events_from_records,
@@ -24,10 +25,12 @@ __all__ = [
     "ProbeResult",
     "PromotionReport",
     "RetentionManifest",
+    "SloDiff",
     "TimelineEvent",
     "build_promotion_report",
     "build_retention_manifest",
     "compare_canary",
+    "diff_verdicts",
     "evaluate_deployment",
     "events_from_records",
     "pipeline_commands",
