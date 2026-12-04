@@ -2,6 +2,7 @@
 
 from .azure_devops import pipeline_commands
 from .canary import CanaryDecision, compare_canary
+from .compatibility import normalize_evidence
 from .handoff import IncidentContext, render_incident_handoff
 from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
@@ -44,6 +45,7 @@ __all__ = [
     "evaluate_deployment",
     "events_from_records",
     "get_policy_profile",
+    "normalize_evidence",
     "pipeline_commands",
     "probe_from_monitor",
     "probes_from_monitor",
