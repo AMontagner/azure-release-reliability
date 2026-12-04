@@ -28,6 +28,7 @@ from .timeline import (
     events_from_records,
     render_incident_timeline,
 )
+from .metrics import render_prometheus_metrics
 
 __all__ = [
     "CanaryDecision",
@@ -58,5 +59,6 @@ __all__ = [
     "redact_payload",
     "render_incident_handoff",
     "render_incident_timeline",
+    "render_prometheus_metrics",
     "validate_evidence",
 ]

@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Render deployment health-gate metrics in Prometheus text format."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from azure_sre_observability import (  # noqa: E402
+    ProbeResult,
+    available_profiles,
+    evaluate_deployment,
+    get_policy_profile,
+    render_prometheus_metrics,
+    validate_evidence,
+)
+
+
+def _labels(values: list[str]) -> dict[str, str]:
+    labels: dict[str, str] = {}
+    for value in values:
+        key, separator, label_value = value.partition("=")
+        if not separator or not key.strip():
+            raise ValueError(f"label must use KEY=VALUE format: {value!r}")
+        labels[key.strip()] = label_value
+    return labels
+
+
+def main(path: str, profile: str | None = None, label_values: list[str] | None = None) -> int:
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        validate_evidence(payload)
+        policy = payload.get("policy", {})
+        selected_profile = profile or policy.get("profile")
+        profile_policy = (
+            get_policy_profile(selected_profile) if selected_profile else None
+        )
+        probes = [ProbeResult(**item) for item in payload["probes"]]
+        verdict = evaluate_deployment(
+            probes,
+            min_success_rate=policy.get(
+                "min_success_rate",
+                profile_policy.min_success_rate if profile_policy else 1.0,
+            ),
+            max_latency_ms=policy.get(
+                "max_latency_ms",
+                profile_policy.max_latency_ms if profile_policy else None,
+            ),
+        )
+        labels = _labels(label_values or [])
+        print(render_prometheus_metrics(verdict, labels=labels), end="")
+    except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"metrics": False, "error": str(exc)}))
+        return 2
+    return 0
+
+
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", help="deployment evidence JSON file")
+    parser.add_argument(
+        "--profile",
+        choices=available_profiles(),
+        help="override the evidence policy profile",
+    )
+    parser.add_argument(
+        "--label",
+        action="append",
+        default=[],
+        help="metric label in KEY=VALUE format; repeatable",
+    )
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = _parse_args(sys.argv[1:])
+    raise SystemExit(main(args.path, args.profile, args.label))
