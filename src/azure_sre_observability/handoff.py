@@ -1,0 +1,35 @@
+"""Incident-ready rendering for deployment health decisions."""
+
+from dataclasses import asdict, dataclass
+import json
+
+from .health import DeploymentVerdict
+
+
+@dataclass(frozen=True)
+class IncidentContext:
+    """Stable identifiers needed to correlate a release decision."""
+
+    service: str
+    environment: str
+    deployment_id: str
+    commit_sha: str
+
+
+def render_incident_handoff(
+    context: IncidentContext, verdict: DeploymentVerdict
+) -> str:
+    """Return deterministic JSON that an incident system can ingest."""
+    payload = {
+        "service": context.service,
+        "environment": context.environment,
+        "deployment_id": context.deployment_id,
+        "commit_sha": context.commit_sha,
+        "decision": "continue" if verdict.healthy else "rollback",
+        "healthy": verdict.healthy,
+        "success_rate": round(verdict.success_rate, 3),
+        "max_latency_ms": verdict.max_latency_ms,
+        "reasons": list(verdict.reasons),
+        "context": asdict(context),
+    }
+    return json.dumps(payload, indent=2, sort_keys=True) + "\n"

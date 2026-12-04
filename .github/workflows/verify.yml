@@ -19,3 +19,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify staged deployment evidence
         run: python scripts/verify_deployment.py examples/deployment-evidence.json
+      - name: Render incident handoff
+        run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json

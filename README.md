@@ -14,6 +14,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce per-probe latency budgets and an overall success-rate objective.
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
+- Render a structured incident handoff with the deployment, SLO policy, failed probes, and next action.
 - Run completely offline with Python's standard library.
 - Preserve incident-ready evidence that can be attached to a deployment record.
 
@@ -21,8 +22,9 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 
     python -m unittest discover -s tests -v
     python scripts/verify_deployment.py examples/deployment-evidence.json
+    python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
 
-The example command prints a JSON verdict and exits 0 because all required checks meet their budgets.
+The example commands print a JSON verdict and an incident-ready handoff. The healthy fixture exits 0 because all required checks meet their budgets.
 
 ## Evidence contract
 
@@ -42,17 +44,17 @@ A deployment is healthy only when every probe is healthy, the aggregate success 
 
 1. Capture probe results from the deployment slot or staged Azure environment.
 2. Run verify_deployment.py as a release gate.
-3. Keep the JSON output with the deployment ID and commit SHA.
+3. Render and store the handoff with the deployment ID and commit SHA.
 4. Continue traffic only for a healthy verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite and the healthy evidence fixture on every push and pull request.
+GitHub Actions runs the standard-library test suite, the healthy evidence fixture, and the handoff renderer on every push and pull request.
 
 ## Next increments
 
 - Add an Azure Monitor adapter that maps availability-test results into the evidence contract.
 - Add a canary comparison that requires the candidate revision to beat the stable revision.
-- Publish an incident handoff artifact with the deployment, SLO policy, and failed probe details.
+- Add retention and redaction rules for long-lived incident evidence.

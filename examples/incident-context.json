@@ -1,0 +1,6 @@
+{
+  "service": "orders-api",
+  "environment": "staging",
+  "deployment_id": "orders-api-stg-2026-12-03.7",
+  "commit_sha": "candidate-sha"
+}
