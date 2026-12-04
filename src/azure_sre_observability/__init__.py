@@ -11,6 +11,7 @@ from .handoff import IncidentContext, render_incident_handoff
 from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
 from .policy_profiles import PolicyProfile, available_profiles, get_policy_profile
+from .policy_drift import PolicyDriftReport, check_policy_drift
 from .promotion import PromotionReport, build_promotion_report
 from .retention import (
     RetentionManifest,
@@ -42,6 +43,7 @@ __all__ = [
     "IncidentContext",
     "IncidentAssessment",
     "PolicyProfile",
+    "PolicyDriftReport",
     "ProbeResult",
     "PromotionReport",
     "RetentionManifest",
@@ -55,6 +57,7 @@ __all__ = [
     "available_profiles",
     "build_promotion_report",
     "build_retention_manifest",
+    "check_policy_drift",
     "compare_canary",
     "diff_verdicts",
     "evaluate_deployment",
