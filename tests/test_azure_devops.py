@@ -1,0 +1,50 @@
+import unittest
+
+from azure_sre_observability import DeploymentVerdict, pipeline_commands
+
+
+class AzureDevOpsGateTests(unittest.TestCase):
+    def test_healthy_verdict_continues(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=True,
+                success_rate=1.0,
+                max_latency_ms=84.0,
+                reasons=(),
+            )
+        )
+        self.assertEqual(commands[0], "##vso[task.setvariable variable=deploymentHealth;isOutput=true]continue")
+        self.assertEqual(commands[1], "##vso[task.setvariable variable=rollbackRecommended;isOutput=true]false")
+        self.assertIn("result=Succeeded", commands[2])
+        self.assertIn("health gate passed", commands[2])
+
+    def test_unhealthy_verdict_recommends_rollback(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=False,
+                success_rate=0.5,
+                max_latency_ms=900.0,
+                reasons=("orders-readiness failed", "latency budget exceeded"),
+            )
+        )
+        self.assertIn("]rollback", commands[0])
+        self.assertIn("]true", commands[1])
+        self.assertIn("result=Failed", commands[2])
+        self.assertIn("rollback recommended", commands[2])
+        self.assertIn("orders-readiness failed", commands[2])
+
+    def test_reason_text_cannot_break_command_line(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=False,
+                success_rate=0.0,
+                max_latency_ms=0.0,
+                reasons=("probe failed]\nnext line",),
+            )
+        )
+        self.assertNotIn("]", commands[2].split("]rollback recommended: ", 1)[-1])
+        self.assertNotIn("\n", commands[2])
+
+
+if __name__ == "__main__":
+    unittest.main()
