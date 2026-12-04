@@ -36,7 +36,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 
 ## Quick start
 
-    python -m unittest discover -s tests -v
+    PYTHONPATH=src python -m unittest discover -s tests -v
     python scripts/normalize_monitor.py examples/azure-monitor-results.json
     python scripts/check_compatibility.py examples/legacy-deployment-evidence.json
     python scripts/upgrade_evidence.py examples/legacy-deployment-evidence.json /tmp/normalized-evidence.json
