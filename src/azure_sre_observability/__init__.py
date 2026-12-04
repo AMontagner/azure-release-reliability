@@ -5,6 +5,7 @@ from .canary import CanaryDecision, compare_canary
 from .handoff import IncidentContext, render_incident_handoff
 from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
+from .policy_profiles import PolicyProfile, available_profiles, get_policy_profile
 from .promotion import PromotionReport, build_promotion_report
 from .retention import (
     RetentionManifest,
@@ -23,17 +24,20 @@ __all__ = [
     "CanaryDecision",
     "DeploymentVerdict",
     "IncidentContext",
+    "PolicyProfile",
     "ProbeResult",
     "PromotionReport",
     "RetentionManifest",
     "SloDiff",
     "TimelineEvent",
+    "available_profiles",
     "build_promotion_report",
     "build_retention_manifest",
     "compare_canary",
     "diff_verdicts",
     "evaluate_deployment",
     "events_from_records",
+    "get_policy_profile",
     "pipeline_commands",
     "probe_from_monitor",
     "probes_from_monitor",

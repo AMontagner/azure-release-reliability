@@ -11,6 +11,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 ## Capabilities
 
 - Validate deployment evidence schema before policy evaluation.
+- Apply named staging and production policy profiles when evidence omits thresholds.
 - Normalize Azure Monitor availability-test results into a common probe contract.
 - Evaluate readiness, dependency, and smoke-test probe evidence.
 - Enforce per-probe latency budgets and an overall success-rate objective.
@@ -32,7 +33,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python -m unittest discover -s tests -v
     python scripts/normalize_monitor.py examples/azure-monitor-results.json
     python scripts/validate_evidence.py examples/deployment-evidence.json
-    python scripts/verify_deployment.py examples/deployment-evidence.json
+    python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
@@ -41,7 +42,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, validate the evidence schema, evaluate the release gate, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
+The example commands normalize monitor results, validate the evidence schema, evaluate the release gate with the production profile, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
 
 ## Evidence contract
 
@@ -55,31 +56,32 @@ Each probe contains:
       "detail": "HTTP 200 from the service readiness endpoint"
     }
 
-A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget.
+A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget. Named profiles provide environment defaults only when the evidence omits those policy values, so explicit evidence remains authoritative.
 
 ## SRE workflow
 
 1. Capture availability-test results from Azure Monitor or a staged Azure environment.
 2. Normalize the provider response into the probe contract.
 3. Validate the evidence schema before policy evaluation.
-4. Run verify_deployment.py as a release gate.
-5. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth and rollbackRecommended.
-6. Compare candidate evidence with the stable revision before shifting traffic.
-7. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
-8. Render the SLO diff to quantify success-rate and latency movement.
-9. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
-10. Redact credential-like fields and attach a retention manifest before storing evidence.
-11. Render and store the incident handoff with the deployment ID and commit SHA.
-12. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
+4. Select the staging or production policy profile when the evidence does not carry explicit thresholds.
+5. Run verify_deployment.py as a release gate.
+6. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth and rollbackRecommended.
+7. Compare candidate evidence with the stable revision before shifting traffic.
+8. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
+9. Render the SLO diff to quantify success-rate and latency movement.
+10. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
+11. Redact credential-like fields and attach a retention manifest before storing evidence.
+12. Render and store the incident handoff with the deployment ID and commit SHA.
+13. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, schema validation, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, schema validation, the production profile gate, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 
 - Add an evidence retention manifest for incident storage providers.
-- Add policy profiles for staging and production-like validation.
 - Add schema versioning for evidence producers.
+- Add environment-specific profile overrides for service tiers.

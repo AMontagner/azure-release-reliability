@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -12,21 +13,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability import (  # noqa: E402
     ProbeResult,
+    available_profiles,
     evaluate_deployment,
+    get_policy_profile,
     validate_evidence,
 )
 
 
-def main(path: str) -> int:
+def main(path: str, profile: str | None = None) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         validate_evidence(payload)
+        profile_policy = get_policy_profile(profile) if profile else None
         probes = [ProbeResult(**item) for item in payload["probes"]]
         policy = payload.get("policy", {})
+        min_success_rate = policy.get(
+            "min_success_rate",
+            profile_policy.min_success_rate if profile_policy else 1.0,
+        )
+        max_latency_ms = policy.get(
+            "max_latency_ms",
+            profile_policy.max_latency_ms if profile_policy else None,
+        )
         verdict = evaluate_deployment(
             probes,
-            min_success_rate=policy.get("min_success_rate", 1.0),
-            max_latency_ms=policy.get("max_latency_ms"),
+            min_success_rate=min_success_rate,
+            max_latency_ms=max_latency_ms,
         )
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"healthy": False, "error": str(exc)}))
@@ -46,5 +58,17 @@ def main(path: str) -> int:
     return 0 if verdict.healthy else 1
 
 
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", help="deployment evidence JSON file")
+    parser.add_argument(
+        "--profile",
+        choices=available_profiles(),
+        help="named thresholds used only when evidence omits policy values",
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1]) if len(sys.argv) == 2 else 2)
+    args = _parse_args(sys.argv[1:])
+    raise SystemExit(main(args.path, args.profile))
