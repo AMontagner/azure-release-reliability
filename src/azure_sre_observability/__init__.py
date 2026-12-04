@@ -2,7 +2,11 @@
 
 from .azure_devops import pipeline_commands
 from .canary import CanaryDecision, compare_canary
-from .compatibility import normalize_evidence
+from .compatibility import (
+    CompatibilityReport,
+    assess_compatibility,
+    normalize_evidence,
+)
 from .handoff import IncidentContext, render_incident_handoff
 from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
@@ -27,6 +31,7 @@ from .timeline import (
 
 __all__ = [
     "CanaryDecision",
+    "CompatibilityReport",
     "DEFAULT_SCHEMA_VERSION",
     "DeploymentVerdict",
     "IncidentContext",
@@ -37,6 +42,7 @@ __all__ = [
     "SloDiff",
     "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
+    "assess_compatibility",
     "available_profiles",
     "build_promotion_report",
     "build_retention_manifest",

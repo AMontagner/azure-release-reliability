@@ -19,6 +19,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Normalize Azure Monitor evidence
         run: python scripts/normalize_monitor.py examples/azure-monitor-results.json
+      - name: Report legacy compatibility
+        run: python scripts/check_compatibility.py examples/legacy-deployment-evidence.json
       - name: Upgrade legacy evidence
         run: python scripts/upgrade_evidence.py examples/legacy-deployment-evidence.json /tmp/normalized-evidence.json
       - name: Validate normalized legacy evidence
