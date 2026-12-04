@@ -18,6 +18,7 @@ from .retention import (
     redact_payload,
 )
 from .rollback import RollbackVerification, verify_rollback
+from .slo import BurnRateAssessment, assess_burn_rate, render_slo_metrics
 from .triage import IncidentAssessment, assess_incident
 from .schema import (
     DEFAULT_SCHEMA_VERSION,
@@ -34,6 +35,7 @@ from .metrics import render_prometheus_metrics
 
 __all__ = [
     "CanaryDecision",
+    "BurnRateAssessment",
     "CompatibilityReport",
     "DEFAULT_SCHEMA_VERSION",
     "DeploymentVerdict",
@@ -48,6 +50,7 @@ __all__ = [
     "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
     "assess_compatibility",
+    "assess_burn_rate",
     "assess_incident",
     "available_profiles",
     "build_promotion_report",
@@ -65,6 +68,7 @@ __all__ = [
     "render_incident_handoff",
     "render_incident_timeline",
     "render_prometheus_metrics",
+    "render_slo_metrics",
     "validate_evidence",
     "verify_rollback",
 ]

@@ -1,0 +1,115 @@
+"""Calculate SLO error-budget burn rate and Prometheus metrics."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from .health import DeploymentVerdict
+
+
+@dataclass(frozen=True)
+class BurnRateAssessment:
+    """The observed error-budget consumption for one measurement window."""
+
+    target_success_rate: float
+    observed_success_rate: float
+    error_budget_fraction: float
+    burn_rate: float
+    severity: str
+    reason: str
+
+    def as_dict(self) -> dict[str, object]:
+        """Return a JSON-serializable burn-rate assessment."""
+        return {
+            "target_success_rate": self.target_success_rate,
+            "observed_success_rate": self.observed_success_rate,
+            "error_budget_fraction": self.error_budget_fraction,
+            "burn_rate": self.burn_rate,
+            "severity": self.severity,
+            "reason": self.reason,
+        }
+
+
+def assess_burn_rate(
+    verdict: DeploymentVerdict,
+    *,
+    target_success_rate: float,
+    warning_burn_rate: float = 2.0,
+    critical_burn_rate: float = 14.0,
+) -> BurnRateAssessment:
+    """Classify how quickly a verdict consumes its allowed error budget."""
+    if not 0 < target_success_rate <= 1:
+        raise ValueError("target_success_rate must be greater than 0 and at most 1")
+    if warning_burn_rate <= 0:
+        raise ValueError("warning_burn_rate must be positive")
+    if critical_burn_rate < warning_burn_rate:
+        raise ValueError("critical_burn_rate must be at least warning_burn_rate")
+
+    error_budget_fraction = 1.0 - target_success_rate
+    observed_error_fraction = max(0.0, 1.0 - verdict.success_rate)
+    if error_budget_fraction == 0:
+        burn_rate = 0.0 if observed_error_fraction == 0 else math.inf
+    else:
+        burn_rate = observed_error_fraction / error_budget_fraction
+
+    if burn_rate >= critical_burn_rate:
+        severity = "critical"
+        reason = "error budget is burning at the critical rate"
+    elif burn_rate >= warning_burn_rate:
+        severity = "warning"
+        reason = "error budget is burning faster than the warning rate"
+    else:
+        severity = "healthy"
+        reason = "error budget burn is within the expected rate"
+
+    return BurnRateAssessment(
+        target_success_rate=target_success_rate,
+        observed_success_rate=verdict.success_rate,
+        error_budget_fraction=error_budget_fraction,
+        burn_rate=burn_rate,
+        severity=severity,
+        reason=reason,
+    )
+
+
+def _escape_label(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def render_slo_metrics(
+    assessment: BurnRateAssessment,
+    *,
+    labels: Mapping[str, str] | None = None,
+) -> str:
+    """Render deterministic SLO burn-rate gauges in Prometheus format."""
+    label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    label_text = ""
+    if label_values:
+        rendered = ", ".join(
+            f'{key}="{_escape_label(label_values[key])}"'
+            for key in sorted(label_values)
+        )
+        label_text = "{" + rendered + "}"
+
+    def sample(name: str, value: float | int) -> str:
+        rendered_value = f"{value:.6g}" if isinstance(value, float) else str(value)
+        return f"{name}{label_text} {rendered_value}"
+
+    severity_value = {"healthy": 0, "warning": 1, "critical": 2}[assessment.severity]
+    lines = [
+        "# HELP azure_slo_burn_rate Error-budget consumption rate for the observed window.",
+        "# TYPE azure_slo_burn_rate gauge",
+        sample("azure_slo_burn_rate", assessment.burn_rate),
+        "# HELP azure_slo_error_budget_fraction Allowed error fraction for the SLO.",
+        "# TYPE azure_slo_error_budget_fraction gauge",
+        sample("azure_slo_error_budget_fraction", assessment.error_budget_fraction),
+        "# HELP azure_slo_observed_success_rate Observed healthy probe ratio for the window.",
+        "# TYPE azure_slo_observed_success_rate gauge",
+        sample("azure_slo_observed_success_rate", assessment.observed_success_rate),
+        "# HELP azure_slo_burn_severity Numeric severity: 0 healthy, 1 warning, 2 critical.",
+        "# TYPE azure_slo_burn_severity gauge",
+        sample("azure_slo_burn_severity", severity_value),
+    ]
+    return "\n".join(lines) + "\n"

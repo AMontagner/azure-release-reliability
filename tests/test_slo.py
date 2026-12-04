@@ -1,0 +1,65 @@
+import math
+import unittest
+
+from azure_sre_observability import (
+    DeploymentVerdict,
+    assess_burn_rate,
+    render_slo_metrics,
+)
+
+
+def _verdict(success_rate):
+    return DeploymentVerdict(
+        healthy=success_rate == 1.0,
+        success_rate=success_rate,
+        max_latency_ms=200,
+        reasons=(),
+    )
+
+
+class SloBurnRateTests(unittest.TestCase):
+    def test_perfect_strict_slo_has_no_burn(self):
+        result = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
+
+        self.assertEqual(result.severity, "healthy")
+        self.assertEqual(result.burn_rate, 0.0)
+
+    def test_two_percent_slo_with_twenty_five_percent_errors_warns(self):
+        result = assess_burn_rate(_verdict(0.75), target_success_rate=0.95)
+
+        self.assertAlmostEqual(result.burn_rate, 5.0)
+        self.assertEqual(result.severity, "warning")
+        self.assertAlmostEqual(result.error_budget_fraction, 0.05)
+
+    def test_strict_slo_failure_is_critical_infinite_burn(self):
+        result = assess_burn_rate(_verdict(0.5), target_success_rate=1.0)
+
+        self.assertTrue(math.isinf(result.burn_rate))
+        self.assertEqual(result.severity, "critical")
+
+    def test_metrics_have_stable_labels_and_severity_value(self):
+        assessment = assess_burn_rate(_verdict(0.75), target_success_rate=0.95)
+
+        metrics = render_slo_metrics(
+            assessment,
+            labels={"service": "orders", "environment": "prod\nblue"},
+        )
+
+        self.assertIn(
+            'azure_slo_burn_rate{environment="prod\\nblue", service="orders"} 5',
+            metrics,
+        )
+        self.assertIn(
+            'azure_slo_burn_severity{environment="prod\\nblue", service="orders"} 1',
+            metrics,
+        )
+
+    def test_invalid_thresholds_are_rejected(self):
+        with self.assertRaises(ValueError):
+            assess_burn_rate(_verdict(1.0), target_success_rate=0)
+        with self.assertRaises(ValueError):
+            assess_burn_rate(_verdict(1.0), target_success_rate=0.95, warning_burn_rate=3, critical_burn_rate=2)
+
+
+if __name__ == "__main__":
+    unittest.main()

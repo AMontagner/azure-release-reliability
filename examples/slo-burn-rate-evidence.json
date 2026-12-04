@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "policy": {
+    "profile": "staging",
+    "min_success_rate": 0.95,
+    "max_latency_ms": 750
+  },
+  "probes": [
+    {
+      "name": "orders-readiness",
+      "status": "pass",
+      "latency_ms": 180,
+      "threshold_ms": 500,
+      "detail": "HTTP 200 from the staged revision"
+    },
+    {
+      "name": "database-dependency",
+      "status": "pass",
+      "latency_ms": 210,
+      "threshold_ms": 500,
+      "detail": "Connection check passed"
+    },
+    {
+      "name": "smoke-test",
+      "status": "fail",
+      "latency_ms": 390,
+      "threshold_ms": 500,
+      "detail": "Checkout flow returned a dependency error"
+    },
+    {
+      "name": "orders-search",
+      "status": "pass",
+      "latency_ms": 260,
+      "threshold_ms": 500,
+      "detail": "Search flow completed successfully"
+    }
+  ]
+}

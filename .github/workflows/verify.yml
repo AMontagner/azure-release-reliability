@@ -35,6 +35,8 @@ jobs:
         run: python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
       - name: Render Prometheus deployment metrics
         run: python scripts/render_metrics.py examples/deployment-evidence.json --profile production --label service=orders --label environment=production
+      - name: Render SLO burn-rate metrics
+        run: python scripts/render_slo_burn.py examples/slo-burn-rate-evidence.json --profile staging --label service=orders --label environment=staging
       - name: Verify rollback target
         run: python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production
       - name: Classify deployment incident
