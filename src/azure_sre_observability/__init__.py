@@ -17,6 +17,7 @@ from .retention import (
     build_retention_manifest,
     redact_payload,
 )
+from .rollback import RollbackVerification, verify_rollback
 from .schema import (
     DEFAULT_SCHEMA_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
@@ -40,6 +41,7 @@ __all__ = [
     "ProbeResult",
     "PromotionReport",
     "RetentionManifest",
+    "RollbackVerification",
     "SloDiff",
     "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
@@ -61,4 +63,5 @@ __all__ = [
     "render_incident_timeline",
     "render_prometheus_metrics",
     "validate_evidence",
+    "verify_rollback",
 ]

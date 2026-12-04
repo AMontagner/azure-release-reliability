@@ -33,6 +33,8 @@ jobs:
         run: python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
       - name: Render Prometheus deployment metrics
         run: python scripts/render_metrics.py examples/deployment-evidence.json --profile production --label service=orders --label environment=production
+      - name: Verify rollback target
+        run: python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production
       - name: Emit Azure DevOps gate commands
         run: python scripts/azure_devops_gate.py examples/deployment-evidence.json
       - name: Render promotion report

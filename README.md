@@ -15,6 +15,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Upgrade legacy evidence payloads to the supported schema without mutating source data.
 - Select staging or production policy profiles directly from evidence, with CLI overrides.
 - Export health, success-rate, latency, and rollback metrics in Prometheus text format.
+- Verify that a rollback target restores healthy evidence before traffic is considered recovered.
 - Apply named staging and production policy profiles when evidence omits thresholds.
 - Normalize Azure Monitor availability-test results into a common probe contract.
 - Evaluate readiness, dependency, and smoke-test probe evidence.
@@ -43,6 +44,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/verify_deployment.py examples/profiled-deployment-evidence.json
     python scripts/verify_deployment.py examples/deployment-evidence.json --profile production
     python scripts/render_metrics.py examples/deployment-evidence.json --profile production --label service=orders --label environment=production
+    python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
@@ -51,7 +53,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, evaluate evidence-selected and production release policies, export Prometheus deployment metrics, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
+The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, evaluate evidence-selected and production release policies, export Prometheus deployment metrics, verify rollback recovery, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
 
 ## Evidence contract
 
@@ -71,7 +73,7 @@ The example commands normalize monitor results, report producer compatibility, u
       ]
     }
 
-A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget. A policy profile in evidence supplies defaults only when thresholds are omitted; an explicit CLI profile overrides the evidence profile, and explicit thresholds remain authoritative. The same verdict is exported as Prometheus gauges for dashboards and alerting.
+A deployment is healthy only when every probe is healthy, the aggregate success rate meets the policy, and the maximum observed latency stays within the deployment budget. A policy profile in evidence supplies defaults only when thresholds are omitted; an explicit CLI profile overrides the evidence profile, and explicit thresholds remain authoritative. The same verdict is exported as Prometheus gauges for dashboards and alerting. Rollback verification separately requires both the stable baseline and fallback target to be healthy.
 
 ## SRE workflow
 
@@ -87,16 +89,17 @@ A deployment is healthy only when every probe is healthy, the aggregate success 
 10. Compare candidate evidence with the stable revision before shifting traffic.
 11. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 12. Render the SLO diff to quantify success-rate and latency movement.
-13. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
-14. Redact credential-like fields and attach a retention manifest before storing evidence.
-15. Render and store the incident handoff with the deployment ID and commit SHA.
-16. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
+13. Verify the rollback target against the stable evidence before declaring recovery.
+14. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
+15. Redact credential-like fields and attach a retention manifest before storing evidence.
+16. Render and store the incident handoff with the deployment ID and commit SHA.
+17. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, evidence-selected policy evaluation, the production profile gate, Prometheus metric rendering, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, evidence-selected policy evaluation, the production profile gate, Prometheus metric rendering, rollback verification, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 

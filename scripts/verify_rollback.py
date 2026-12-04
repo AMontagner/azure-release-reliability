@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Verify that a rollback target restores healthy deployment evidence."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from azure_sre_observability import (  # noqa: E402
+    ProbeResult,
+    available_profiles,
+    evaluate_deployment,
+    get_policy_profile,
+    validate_evidence,
+    verify_rollback,
+)
+
+
+def _verdict(path: str, profile: str | None):
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    validate_evidence(payload)
+    policy = payload.get("policy", {})
+    selected_profile = profile or policy.get("profile")
+    profile_policy = (
+        get_policy_profile(selected_profile) if selected_profile else None
+    )
+    probes = [ProbeResult(**item) for item in payload["probes"]]
+    return evaluate_deployment(
+        probes,
+        min_success_rate=policy.get(
+            "min_success_rate",
+            profile_policy.min_success_rate if profile_policy else 1.0,
+        ),
+        max_latency_ms=policy.get(
+            "max_latency_ms",
+            profile_policy.max_latency_ms if profile_policy else None,
+        ),
+    )
+
+
+def main(stable_path: str, rollback_path: str, profile: str | None = None) -> int:
+    try:
+        stable = _verdict(stable_path, profile)
+        rollback = _verdict(rollback_path, profile)
+        result = verify_rollback(stable, rollback)
+    except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"verified": False, "error": str(exc)}))
+        return 2
+
+    print(json.dumps(result.as_dict(), indent=2))
+    return 0 if result.verified else 1
+
+
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stable_path", help="known-good stable evidence JSON")
+    parser.add_argument("rollback_path", help="post-rollback evidence JSON")
+    parser.add_argument(
+        "--profile",
+        choices=available_profiles(),
+        help="override evidence policy profiles",
+    )
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    args = _parse_args(sys.argv[1:])
+    raise SystemExit(main(args.stable_path, args.rollback_path, args.profile))
