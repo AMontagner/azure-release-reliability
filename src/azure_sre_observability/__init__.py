@@ -12,6 +12,7 @@ from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
 from .policy_profiles import PolicyProfile, available_profiles, get_policy_profile
 from .policy_drift import PolicyDriftReport, check_policy_drift
+from .provenance import EvidenceProvenance, build_provenance, canonical_evidence, verify_provenance
 from .promotion import PromotionReport, build_promotion_report
 from .retention import (
     RetentionManifest,
@@ -44,6 +45,7 @@ __all__ = [
     "IncidentAssessment",
     "PolicyProfile",
     "PolicyDriftReport",
+    "EvidenceProvenance",
     "ProbeResult",
     "PromotionReport",
     "RetentionManifest",
@@ -57,6 +59,8 @@ __all__ = [
     "available_profiles",
     "build_promotion_report",
     "build_retention_manifest",
+    "build_provenance",
+    "canonical_evidence",
     "check_policy_drift",
     "compare_canary",
     "diff_verdicts",
@@ -73,5 +77,6 @@ __all__ = [
     "render_prometheus_metrics",
     "render_slo_metrics",
     "validate_evidence",
+    "verify_provenance",
     "verify_rollback",
 ]

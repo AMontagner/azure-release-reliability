@@ -1,0 +1,66 @@
+"""Build deterministic, offline provenance for deployment evidence."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from .schema import validate_evidence
+
+
+@dataclass(frozen=True)
+class EvidenceProvenance:
+    """Content hash and producer metadata for an evidence payload."""
+
+    schema_version: str
+    producer: str
+    evidence_sha256: str
+    algorithm: str = "sha256"
+
+    def as_dict(self) -> dict[str, str]:
+        """Return a JSON-serializable provenance record."""
+        return {
+            "algorithm": self.algorithm,
+            "evidence_sha256": self.evidence_sha256,
+            "producer": self.producer,
+            "schema_version": self.schema_version,
+        }
+
+
+def canonical_evidence(payload: Mapping[str, Any]) -> bytes:
+    """Serialize evidence deterministically before hashing it."""
+    if not isinstance(payload, Mapping):
+        raise ValueError("evidence must be a JSON object")
+    return json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def build_provenance(payload: Mapping[str, Any], producer: str) -> EvidenceProvenance:
+    """Create a SHA-256 provenance record without mutating the evidence."""
+    if not isinstance(producer, str) or not producer.strip():
+        raise ValueError("producer must be a non-empty string")
+    schema_version = validate_evidence(payload)
+    digest = hashlib.sha256(canonical_evidence(payload)).hexdigest()
+    return EvidenceProvenance(
+        schema_version=schema_version,
+        producer=producer.strip(),
+        evidence_sha256=digest,
+    )
+
+
+def verify_provenance(
+    payload: Mapping[str, Any],
+    provenance: EvidenceProvenance,
+) -> bool:
+    """Return whether provenance matches the current evidence bytes."""
+    if provenance.algorithm != "sha256":
+        raise ValueError("unsupported provenance algorithm")
+    expected = build_provenance(payload, provenance.producer)
+    return expected.evidence_sha256 == provenance.evidence_sha256

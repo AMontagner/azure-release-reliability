@@ -31,6 +31,8 @@ jobs:
         run: python scripts/validate_evidence.py examples/deployment-evidence.json --expected-version 1.0
       - name: Check production policy drift
         run: python scripts/check_policy_drift.py examples/deployment-evidence.json --profile production
+      - name: Attest deployment evidence
+        run: python scripts/attest_evidence.py examples/deployment-evidence.json --producer azure-monitor
       - name: Verify evidence-selected policy
         run: python scripts/verify_deployment.py examples/profiled-deployment-evidence.json
       - name: Verify production policy

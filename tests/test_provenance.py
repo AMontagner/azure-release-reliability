@@ -1,0 +1,60 @@
+import unittest
+
+from azure_sre_observability import (
+    build_provenance,
+    canonical_evidence,
+    verify_provenance,
+)
+
+
+class ProvenanceTests(unittest.TestCase):
+    def test_hash_is_stable_when_json_key_order_changes(self):
+        first = {"schema_version": "1.0", "probes": [], "policy": {}}
+        second = {"policy": {}, "probes": [], "schema_version": "1.0"}
+
+        self.assertEqual(canonical_evidence(first), canonical_evidence(second))
+
+    def test_provenance_records_schema_and_producer(self):
+        payload = {
+            "schema_version": "1.0",
+            "probes": [
+                {
+                    "name": "readiness",
+                    "status": "pass",
+                    "latency_ms": 20,
+                    "threshold_ms": 100,
+                }
+            ],
+        }
+
+        result = build_provenance(payload, "azure-monitor")
+
+        self.assertEqual(result.schema_version, "1.0")
+        self.assertEqual(result.producer, "azure-monitor")
+        self.assertEqual(len(result.evidence_sha256), 64)
+        self.assertTrue(result.as_dict()["evidence_sha256"])
+
+    def test_tampering_invalidates_the_digest(self):
+        payload = {
+            "schema_version": "1.0",
+            "probes": [
+                {
+                    "name": "readiness",
+                    "status": "pass",
+                    "latency_ms": 20,
+                    "threshold_ms": 100,
+                }
+            ],
+        }
+        provenance = build_provenance(payload, "azure-monitor")
+        changed = {**payload, "policy": {"profile": "production"}}
+
+        self.assertFalse(verify_provenance(changed, provenance))
+
+    def test_invalid_producer_is_rejected(self):
+        with self.assertRaises(ValueError):
+            build_provenance({"schema_version": "1.0", "probes": [{}]}, " ")
+
+
+if __name__ == "__main__":
+    unittest.main()
