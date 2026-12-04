@@ -1,0 +1,19 @@
+{
+  "threshold_ms": 500,
+  "min_success_rate": 1.0,
+  "max_latency_ms": 500,
+  "results": [
+    {
+      "testName": "orders-readiness",
+      "availabilityResult": "Succeeded",
+      "durationMs": 84,
+      "message": "HTTP 200 from the staged revision"
+    },
+    {
+      "name": "database-dependency",
+      "status": "Available",
+      "latencyMs": "143",
+      "message": "Connection check passed"
+    }
+  ]
+}
