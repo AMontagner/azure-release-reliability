@@ -59,6 +59,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production
     python scripts/triage_incident.py examples/failed-deployment-evidence.json examples/rollback-evidence.json --stable-path examples/deployment-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
+    python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
