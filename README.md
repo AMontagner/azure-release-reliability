@@ -42,6 +42,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish the evidence producer identifier so downstream stages know which monitor supplied it.
 - Publish success-rate and maximum-latency outputs so downstream stages can enforce SLO budgets.
 - Publish the selected policy profile so release records explain which SLO baseline was applied.
+- Publish incident severity, recovery state, and responder action as Azure DevOps output variables.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, triage assessment, and next action.
 - Include the evidence provenance digest in incident handoffs for responder correlation.
@@ -117,7 +118,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 9. Run verify_deployment.py as a release gate.
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
-12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, deploymentSuccessRate, and deploymentMaxLatencyMs.
+12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, deploymentSuccessRate, and deploymentMaxLatencyMs.
 13. Compare candidate evidence with the stable revision before shifting traffic.
 14. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 15. Render the SLO diff to quantify success-rate and latency movement.

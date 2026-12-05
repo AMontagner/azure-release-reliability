@@ -27,10 +27,11 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertTrue(commands[3].endswith("azure-monitor"))
         self.assertIn("variable=deploymentPolicyProfile", commands[4])
         self.assertTrue(commands[4].endswith("production"))
-        self.assertIn("variable=deploymentSuccessRate", commands[5])
-        self.assertTrue(commands[5].endswith("1.000"))
-        self.assertIn("variable=deploymentMaxLatencyMs", commands[6])
-        self.assertTrue(commands[6].endswith("84"))
+        self.assertTrue(any("variable=incidentSeverity" in command and command.endswith("none") for command in commands))
+        self.assertTrue(any("variable=incidentRecovered" in command and command.endswith("true") for command in commands))
+        self.assertTrue(any("variable=incidentAction" in command and command.endswith("continue serving traffic") for command in commands))
+        self.assertTrue(any("variable=deploymentSuccessRate" in command and command.endswith("1.000") for command in commands))
+        self.assertTrue(any("variable=deploymentMaxLatencyMs" in command and command.endswith("84") for command in commands))
 
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -61,6 +62,9 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertIn("result=Failed", commands[-1])
         self.assertIn("rollback recommended", commands[-1])
         self.assertIn("orders-readiness failed", commands[-1])
+        self.assertTrue(any("variable=incidentSeverity" in command and command.endswith("critical") for command in commands))
+        self.assertTrue(any("variable=incidentRecovered" in command and command.endswith("false") for command in commands))
+        self.assertTrue(any("variable=incidentAction" in command and command.endswith("keep traffic stopped and execute rollback") for command in commands))
 
     def test_reason_text_cannot_break_command_line(self):
         commands = pipeline_commands(

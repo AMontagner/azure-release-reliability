@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from .health import DeploymentVerdict
+from .triage import assess_incident
 
 
 def _safe_message(value: str) -> str:
@@ -29,6 +30,7 @@ def pipeline_commands(
         r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", policy_profile
     ):
         raise ValueError("policy_profile must contain only safe identifier characters")
+    assessment = assess_incident(verdict)
     if verdict.healthy:
         decision = "continue"
         rollback = "false"
@@ -60,6 +62,16 @@ def pipeline_commands(
             "##vso[task.setvariable variable=deploymentPolicyProfile;isOutput=true]"
             + policy_profile
         )
+    commands.extend(
+        (
+            "##vso[task.setvariable variable=incidentSeverity;isOutput=true]"
+            + assessment.severity,
+            "##vso[task.setvariable variable=incidentRecovered;isOutput=true]"
+            + str(assessment.recovered).lower(),
+            "##vso[task.setvariable variable=incidentAction;isOutput=true]"
+            + _safe_message(assessment.action),
+        )
+    )
     commands.extend(
         (
             "##vso[task.setvariable variable=deploymentSuccessRate;isOutput=true]"
