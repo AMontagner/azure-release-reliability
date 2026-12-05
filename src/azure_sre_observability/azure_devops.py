@@ -70,6 +70,8 @@ def pipeline_commands(
             + str(assessment.recovered).lower(),
             "##vso[task.setvariable variable=incidentAction;isOutput=true]"
             + _safe_message(assessment.action),
+            "##vso[task.setvariable variable=incidentReason;isOutput=true]"
+            + _safe_message("; ".join(assessment.reasons) if assessment.reasons else "none"),
         )
     )
     commands.extend(

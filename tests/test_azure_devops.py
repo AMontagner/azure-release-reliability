@@ -30,6 +30,7 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertTrue(any("variable=incidentSeverity" in command and command.endswith("none") for command in commands))
         self.assertTrue(any("variable=incidentRecovered" in command and command.endswith("true") for command in commands))
         self.assertTrue(any("variable=incidentAction" in command and command.endswith("continue serving traffic") for command in commands))
+        self.assertTrue(any("variable=incidentReason" in command and command.endswith("none") for command in commands))
         self.assertTrue(any("variable=deploymentSuccessRate" in command and command.endswith("1.000") for command in commands))
         self.assertTrue(any("variable=deploymentMaxLatencyMs" in command and command.endswith("84") for command in commands))
 
@@ -65,6 +66,7 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertTrue(any("variable=incidentSeverity" in command and command.endswith("critical") for command in commands))
         self.assertTrue(any("variable=incidentRecovered" in command and command.endswith("false") for command in commands))
         self.assertTrue(any("variable=incidentAction" in command and command.endswith("keep traffic stopped and execute rollback") for command in commands))
+        self.assertTrue(any("variable=incidentReason" in command and command.endswith("orders-readiness failed; latency budget exceeded") for command in commands))
 
     def test_reason_text_cannot_break_command_line(self):
         commands = pipeline_commands(
