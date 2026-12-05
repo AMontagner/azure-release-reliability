@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 import json
 
 from .health import DeploymentVerdict
+from .provenance import EvidenceProvenance
 
 
 @dataclass(frozen=True)
@@ -17,7 +18,9 @@ class IncidentContext:
 
 
 def render_incident_handoff(
-    context: IncidentContext, verdict: DeploymentVerdict
+    context: IncidentContext,
+    verdict: DeploymentVerdict,
+    provenance: EvidenceProvenance | None = None,
 ) -> str:
     """Return deterministic JSON that an incident system can ingest."""
     payload = {
@@ -32,4 +35,6 @@ def render_incident_handoff(
         "reasons": list(verdict.reasons),
         "context": asdict(context),
     }
+    if provenance is not None:
+        payload["evidence_provenance"] = provenance.as_dict()
     return json.dumps(payload, indent=2, sort_keys=True) + "\n"

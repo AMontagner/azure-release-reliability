@@ -4,6 +4,7 @@ import unittest
 from azure_sre_observability import (
     IncidentContext,
     ProbeResult,
+    build_provenance,
     evaluate_deployment,
     render_incident_handoff,
 )
@@ -35,6 +36,32 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual(payload["decision"], "rollback")
         self.assertFalse(payload["healthy"])
         self.assertIn("ready", payload["reasons"][0])
+
+    def test_handoff_includes_evidence_provenance(self):
+        evidence = {
+            "schema_version": "1.0",
+            "probes": [
+                {
+                    "name": "ready",
+                    "status": "pass",
+                    "latency_ms": 50,
+                    "threshold_ms": 100,
+                }
+            ],
+        }
+        provenance = build_provenance(evidence, "azure-monitor")
+        payload = json.loads(
+            render_incident_handoff(
+                IncidentContext("orders-api", "staging", "deploy-9", "ghi789"),
+                evaluate_deployment([ProbeResult("ready", "pass", 50, 100)]),
+                provenance,
+            )
+        )
+        self.assertEqual(
+            payload["evidence_provenance"]["evidence_sha256"],
+            provenance.evidence_sha256,
+        )
+        self.assertEqual(payload["evidence_provenance"]["producer"], "azure-monitor")
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, and next action.
+- Include the evidence provenance digest in incident handoffs for responder correlation.
 - Run completely offline with Python's standard library.
 - Preserve incident-ready evidence that can be attached to a deployment record.
 
@@ -112,7 +113,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 18. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
 19. Redact credential-like fields and attach a retention manifest before storing evidence.
 20. Verify the retained evidence digest and retention window before using it during incident response.
-21. Render and store the incident handoff with the deployment ID and commit SHA.
+21. Render and store the incident handoff with the deployment ID, commit SHA, and evidence digest.
 22. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.

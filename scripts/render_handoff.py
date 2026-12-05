@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability import (  # noqa: E402
     IncidentContext,
     ProbeResult,
+    build_provenance,
     evaluate_deployment,
     render_incident_handoff,
 )
@@ -30,11 +31,12 @@ def main(evidence_path: str, context_path: str) -> int:
             min_success_rate=policy.get("min_success_rate", 1.0),
             max_latency_ms=policy.get("max_latency_ms"),
         )
+        provenance = build_provenance(evidence, "render-handoff")
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"healthy": False, "error": str(exc)}))
         return 2
 
-    print(render_incident_handoff(context, verdict), end="")
+    print(render_incident_handoff(context, verdict, provenance), end="")
     return 0
 
 
