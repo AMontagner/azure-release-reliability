@@ -55,13 +55,23 @@ class IncidentHandoffTests(unittest.TestCase):
                 IncidentContext("orders-api", "staging", "deploy-9", "ghi789"),
                 evaluate_deployment([ProbeResult("ready", "pass", 50, 100)]),
                 provenance,
+                "production",
             )
         )
+        self.assertEqual(payload["policy_profile"], "production")
         self.assertEqual(
             payload["evidence_provenance"]["evidence_sha256"],
             provenance.evidence_sha256,
         )
         self.assertEqual(payload["evidence_provenance"]["producer"], "azure-monitor")
+
+    def test_unknown_policy_profile_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_incident_handoff(
+                IncidentContext("orders-api", "staging", "deploy-10", "jkl012"),
+                evaluate_deployment([ProbeResult("ready", "pass", 50, 100)]),
+                policy_profile="unknown",
+            )
 
 
 if __name__ == "__main__":

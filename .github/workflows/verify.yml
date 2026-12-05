@@ -58,6 +58,6 @@ jobs:
       - name: Verify retained evidence digest
         run: python scripts/verify_retention.py /tmp/retention-manifest.json
       - name: Render incident handoff
-        run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
+        run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
       - name: Compare stable and candidate evidence
         run: python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
