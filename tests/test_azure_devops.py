@@ -21,6 +21,10 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertIn("health gate passed", commands[-1])
         self.assertIn("variable=evidenceSha256", commands[2])
         self.assertTrue(commands[2].endswith(digest))
+        self.assertIn("variable=deploymentSuccessRate", commands[3])
+        self.assertTrue(commands[3].endswith("1.000"))
+        self.assertIn("variable=deploymentMaxLatencyMs", commands[4])
+        self.assertTrue(commands[4].endswith("84"))
 
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -40,9 +44,9 @@ class AzureDevOpsGateTests(unittest.TestCase):
         )
         self.assertIn("]rollback", commands[0])
         self.assertIn("]true", commands[1])
-        self.assertIn("result=Failed", commands[2])
-        self.assertIn("rollback recommended", commands[2])
-        self.assertIn("orders-readiness failed", commands[2])
+        self.assertIn("result=Failed", commands[-1])
+        self.assertIn("rollback recommended", commands[-1])
+        self.assertIn("orders-readiness failed", commands[-1])
 
     def test_reason_text_cannot_break_command_line(self):
         commands = pipeline_commands(
@@ -53,8 +57,8 @@ class AzureDevOpsGateTests(unittest.TestCase):
                 reasons=("probe failed]\nnext line",),
             )
         )
-        self.assertNotIn("]", commands[2].split("]rollback recommended: ", 1)[-1])
-        self.assertNotIn("\n", commands[2])
+        self.assertNotIn("]", commands[-1].split("]rollback recommended: ", 1)[-1])
+        self.assertNotIn("\n", commands[-1])
 
 
 if __name__ == "__main__":

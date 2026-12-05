@@ -35,6 +35,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Publish the evidence SHA-256 as an Azure DevOps output variable for downstream correlation.
+- Publish success-rate and maximum-latency outputs so downstream stages can enforce SLO budgets.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, and next action.
 - Include the evidence provenance digest in incident handoffs for responder correlation.
@@ -105,7 +106,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 9. Run verify_deployment.py as a release gate.
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
-12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, and evidenceSha256.
+12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, deploymentSuccessRate, and deploymentMaxLatencyMs.
 13. Compare candidate evidence with the stable revision before shifting traffic.
 14. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 15. Render the SLO diff to quantify success-rate and latency movement.

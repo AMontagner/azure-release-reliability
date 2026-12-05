@@ -40,5 +40,13 @@ def pipeline_commands(
             "##vso[task.setvariable variable=evidenceSha256;isOutput=true]"
             + evidence_sha256
         )
+    commands.extend(
+        (
+            "##vso[task.setvariable variable=deploymentSuccessRate;isOutput=true]"
+            f"{verdict.success_rate:.3f}",
+            "##vso[task.setvariable variable=deploymentMaxLatencyMs;isOutput=true]"
+            f"{verdict.max_latency_ms:g}",
+        )
+    )
     commands.append(f"##vso[task.complete result={result};]{message}")
     return tuple(commands)
