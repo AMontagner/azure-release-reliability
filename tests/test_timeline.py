@@ -1,5 +1,11 @@
 import json
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+import tempfile
 import unittest
+
+from scripts.render_timeline import main as render_timeline_main
 
 from azure_sre_observability import (
     DeploymentVerdict,
@@ -108,6 +114,37 @@ class IncidentTimelineTests(unittest.TestCase):
                 [],
                 labels={"environment": "production"},
             )
+
+    def test_cli_applies_named_policy_profile(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            status = render_timeline_main(
+                "examples/profiled-deployment-evidence.json",
+                "examples/incident-context.json",
+                "examples/incident-timeline-events.json",
+                "staging",
+            )
+
+        self.assertEqual(status, 0)
+        self.assertIn('"healthy": true', output.getvalue())
+
+    def test_cli_rejects_policy_drift(self):
+        evidence = json.loads(Path("examples/deployment-evidence.json").read_text())
+        evidence["policy"] = {"min_success_rate": 0.5, "max_latency_ms": 900}
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as evidence_file:
+            json.dump(evidence, evidence_file)
+            evidence_file.flush()
+            output = StringIO()
+            with redirect_stdout(output):
+                status = render_timeline_main(
+                    evidence_file.name,
+                    "examples/incident-context.json",
+                    "examples/incident-timeline-events.json",
+                    "staging",
+                )
+
+        self.assertEqual(status, 2)
+        self.assertIn("policy drift", output.getvalue())
 
 
 if __name__ == "__main__":

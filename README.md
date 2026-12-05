@@ -71,8 +71,8 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/azure_devops_gate.py examples/deployment-evidence.json --producer azure-monitor
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
-    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
-    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --format prometheus --label region=east-2
+    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production
+    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production --format prometheus --label region=east-2
     python scripts/sanitize_evidence.py examples/deployment-evidence.json examples/retention-policy.json
     python scripts/verify_retention.py /tmp/retention-manifest.json --as-of 2026-12-05T12:00:00Z
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
@@ -123,7 +123,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 15. Render the SLO diff to quantify success-rate and latency movement.
 16. Verify the rollback target against the stable evidence before declaring recovery.
 17. Classify the incident severity and responder action from candidate and rollback verdicts.
-18. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
+18. Render the incident timeline with the selected environment policy and expose it for responder review.
 19. Export timeline gauges for dashboard alerting on failed phases and rollback initiation.
 20. Redact credential-like fields and attach a retention manifest before storing evidence.
 21. Verify the retained evidence digest and retention window before using it during incident response.
