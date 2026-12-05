@@ -1,4 +1,4 @@
-# Azure SRE Deployment Observability
+# Azure Release Reliability
 
 A practical, offline-first reference implementation for validating Azure service deployments before they receive production traffic.
 
