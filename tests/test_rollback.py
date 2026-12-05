@@ -6,7 +6,11 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from azure_sre_observability import DeploymentVerdict, verify_rollback
+from azure_sre_observability import (
+    DeploymentVerdict,
+    render_rollback_metrics,
+    verify_rollback,
+)
 
 
 _SCRIPT = Path(__file__).parents[1] / "scripts" / "verify_rollback.py"
@@ -43,6 +47,35 @@ class RollbackVerificationTests(unittest.TestCase):
 
         self.assertFalse(result.verified)
         self.assertEqual(result.reasons, ("stable revision evidence is unhealthy",))
+
+    def test_rollback_metrics_expose_recovery_state(self):
+        metrics = render_rollback_metrics(
+            verify_rollback(_verdict(True), _verdict(False)),
+            labels={"service": "orders", "environment": "prod\nblue"},
+            policy_profile="production",
+        )
+
+        self.assertIn(
+            'azure_rollback_verified{environment="prod\\nblue", policy_profile="production", service="orders"} 0',
+            metrics,
+        )
+        self.assertIn(
+            'azure_rollback_target_healthy{environment="prod\\nblue", policy_profile="production", service="orders"} 0',
+            metrics,
+        )
+        self.assertIn(
+            'azure_rollback_follow_up_required{environment="prod\\nblue", policy_profile="production", service="orders"} 1',
+            metrics,
+        )
+
+    def test_conflicting_rollback_profile_label_is_rejected(self):
+        result = verify_rollback(_verdict(True), _verdict(True))
+        with self.assertRaises(ValueError):
+            render_rollback_metrics(
+                result,
+                labels={"policy_profile": "staging"},
+                policy_profile="production",
+            )
 
     def test_cli_reports_matching_policy_profile(self):
         evidence = {

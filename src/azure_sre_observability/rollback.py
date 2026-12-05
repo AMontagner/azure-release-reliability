@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections.abc import Mapping
 
 from .health import DeploymentVerdict
 
@@ -24,6 +25,51 @@ class RollbackVerification:
             "rollback_healthy": self.rollback_healthy,
             "reasons": list(self.reasons),
         }
+
+
+def _escape_label(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def render_rollback_metrics(
+    result: RollbackVerification,
+    *,
+    labels: Mapping[str, str] | None = None,
+    policy_profile: str | None = None,
+) -> str:
+    """Render deterministic rollback verification gauges for dashboards."""
+    label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    if policy_profile is not None:
+        existing_profile = label_values.get("policy_profile")
+        if existing_profile is not None and existing_profile != policy_profile:
+            raise ValueError("policy_profile label conflicts with the selected profile")
+        label_values["policy_profile"] = policy_profile
+    label_text = ""
+    if label_values:
+        rendered = ", ".join(
+            f'{key}="{_escape_label(label_values[key])}"'
+            for key in sorted(label_values)
+        )
+        label_text = "{" + rendered + "}"
+
+    def sample(name: str, value: bool) -> str:
+        return f"{name}{label_text} {int(value)}"
+
+    lines = [
+        "# HELP azure_rollback_verified 1 when the stable and rollback revisions are healthy.",
+        "# TYPE azure_rollback_verified gauge",
+        sample("azure_rollback_verified", result.verified),
+        "# HELP azure_rollback_stable_healthy 1 when stable revision evidence is healthy.",
+        "# TYPE azure_rollback_stable_healthy gauge",
+        sample("azure_rollback_stable_healthy", result.stable_healthy),
+        "# HELP azure_rollback_target_healthy 1 when rollback target evidence is healthy.",
+        "# TYPE azure_rollback_target_healthy gauge",
+        sample("azure_rollback_target_healthy", result.rollback_healthy),
+        "# HELP azure_rollback_follow_up_required 1 when responders need follow-up after rollback.",
+        "# TYPE azure_rollback_follow_up_required gauge",
+        sample("azure_rollback_follow_up_required", not result.verified),
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def verify_rollback(

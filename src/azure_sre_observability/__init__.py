@@ -27,7 +27,7 @@ from .retention import (
     redact_payload,
     verify_retention_manifest,
 )
-from .rollback import RollbackVerification, verify_rollback
+from .rollback import RollbackVerification, render_rollback_metrics, verify_rollback
 from .slo import BurnRateAssessment, assess_burn_rate, render_slo_metrics
 from .triage import IncidentAssessment, assess_incident
 from .schema import (
@@ -84,6 +84,7 @@ __all__ = [
     "redact_payload",
     "render_incident_handoff",
     "render_incident_timeline",
+    "render_rollback_metrics",
     "render_prometheus_metrics",
     "render_slo_metrics",
     "validate_evidence",

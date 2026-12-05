@@ -20,6 +20,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Calculate SLO error-budget burn rate and alert severity for observability systems.
 - Export the target success rate and policy profile with SLO burn-rate metrics.
 - Verify that a rollback target restores healthy evidence under the same policy profile before traffic is considered recovered.
+- Export rollback verification and follow-up-required gauges for incident dashboards.
 - Classify failed deployment evidence into deterministic severity and responder actions.
 - Apply named staging and production policy profiles when evidence omits thresholds.
 - Normalize Azure Monitor availability-test results into a common probe contract.
@@ -62,6 +63,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_metrics.py examples/deployment-evidence.json --profile production --label service=orders --label environment=production
     python scripts/render_slo_burn.py examples/slo-burn-rate-evidence.json --profile staging --label service=orders --label environment=staging
     python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production
+    python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production --format prometheus --label service=orders --label environment=production
     python scripts/triage_incident.py examples/failed-deployment-evidence.json examples/rollback-evidence.json --stable-path examples/deployment-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging
