@@ -1,6 +1,18 @@
+import importlib.util
+import io
+import json
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
 
 from azure_sre_observability import DeploymentVerdict, verify_rollback
+
+
+_SCRIPT = Path(__file__).parents[1] / "scripts" / "verify_rollback.py"
+_SPEC = importlib.util.spec_from_file_location("verify_rollback_cli", _SCRIPT)
+_VERIFY = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_VERIFY)
 
 
 def _verdict(healthy):
@@ -31,6 +43,56 @@ class RollbackVerificationTests(unittest.TestCase):
 
         self.assertFalse(result.verified)
         self.assertEqual(result.reasons, ("stable revision evidence is unhealthy",))
+
+    def test_cli_reports_matching_policy_profile(self):
+        evidence = {
+            "schema_version": "1.0",
+            "policy": {"profile": "production"},
+            "probes": [
+                {
+                    "name": "ready",
+                    "status": "pass",
+                    "latency_ms": 100,
+                    "threshold_ms": 200,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            stable_path = Path(directory) / "stable.json"
+            rollback_path = Path(directory) / "rollback.json"
+            stable_path.write_text(json.dumps(evidence), encoding="utf-8")
+            rollback_path.write_text(json.dumps(evidence), encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                result = _VERIFY.main(str(stable_path), str(rollback_path))
+        self.assertEqual(result, 0)
+        self.assertEqual(json.loads(output.getvalue())["policy_profile"], "production")
+
+    def test_cli_rejects_mismatched_policy_profiles(self):
+        def evidence(profile):
+            return {
+                "schema_version": "1.0",
+                "policy": {"profile": profile},
+                "probes": [
+                    {
+                        "name": "ready",
+                        "status": "pass",
+                        "latency_ms": 100,
+                        "threshold_ms": 200,
+                    }
+                ],
+            }
+
+        with tempfile.TemporaryDirectory() as directory:
+            stable_path = Path(directory) / "stable.json"
+            rollback_path = Path(directory) / "rollback.json"
+            stable_path.write_text(json.dumps(evidence("production")), encoding="utf-8")
+            rollback_path.write_text(json.dumps(evidence("staging")), encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                result = _VERIFY.main(str(stable_path), str(rollback_path))
+        self.assertEqual(result, 2)
+        self.assertIn("profiles differ", json.loads(output.getvalue())["error"])
 
 
 if __name__ == "__main__":

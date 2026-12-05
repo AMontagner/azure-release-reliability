@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability import (  # noqa: E402
     ProbeResult,
     available_profiles,
+    check_policy_drift,
     evaluate_deployment,
     get_policy_profile,
     validate_evidence,
@@ -28,6 +29,10 @@ def _verdict(path: str, profile: str | None):
     profile_policy = (
         get_policy_profile(selected_profile) if selected_profile else None
     )
+    if selected_profile:
+        drift = check_policy_drift(payload, selected_profile)
+        if not drift.safe:
+            raise ValueError("policy drift: " + "; ".join(drift.reasons))
     probes = [ProbeResult(**item) for item in payload["probes"]]
     return evaluate_deployment(
         probes,
@@ -39,19 +44,27 @@ def _verdict(path: str, profile: str | None):
             "max_latency_ms",
             profile_policy.max_latency_ms if profile_policy else None,
         ),
-    )
+    ), selected_profile
 
 
 def main(stable_path: str, rollback_path: str, profile: str | None = None) -> int:
     try:
-        stable = _verdict(stable_path, profile)
-        rollback = _verdict(rollback_path, profile)
+        stable, stable_profile = _verdict(stable_path, profile)
+        rollback, rollback_profile = _verdict(rollback_path, profile)
+        if stable_profile != rollback_profile:
+            raise ValueError(
+                "rollback evidence profiles differ: "
+                f"{stable_profile or 'none'} vs {rollback_profile or 'none'}"
+            )
         result = verify_rollback(stable, rollback)
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"verified": False, "error": str(exc)}))
         return 2
 
-    print(json.dumps(result.as_dict(), indent=2))
+    output = result.as_dict()
+    if stable_profile:
+        output["policy_profile"] = stable_profile
+    print(json.dumps(output, indent=2))
     return 0 if result.verified else 1
 
 
