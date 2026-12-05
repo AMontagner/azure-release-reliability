@@ -24,6 +24,57 @@ class TimelineEvent:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class TimelineSummary:
+    """Structured incident state shared by JSON and metrics consumers."""
+
+    event_count: int
+    failed_event_count: int
+    rollback_started: bool
+    rollback_completed: bool
+    rollback_failed: bool
+    follow_up_required: bool
+
+    def as_dict(self) -> dict[str, bool | int]:
+        return asdict(self)
+
+
+def summarize_timeline(
+    verdict: DeploymentVerdict,
+    events: Iterable[TimelineEvent],
+) -> TimelineSummary:
+    """Summarize ordered events into deterministic recovery state."""
+    ordered_events = sorted(events, key=lambda event: event.occurred_at)
+    failed_events = sum(
+        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
+        for event in ordered_events
+    )
+    rollback_events = [
+        event for event in ordered_events if event.phase.lower() == "rollback"
+    ]
+    rollback_started = bool(rollback_events)
+    rollback_completed = any(
+        event.status.lower() in {"completed", "succeeded", "passed", "finished"}
+        for event in rollback_events
+    )
+    rollback_failed = any(
+        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
+        for event in rollback_events
+    )
+    return TimelineSummary(
+        event_count=len(ordered_events),
+        failed_event_count=failed_events,
+        rollback_started=rollback_started,
+        rollback_completed=rollback_completed,
+        rollback_failed=rollback_failed,
+        follow_up_required=(
+            not verdict.healthy
+            or failed_events > 0
+            or (rollback_started and not rollback_completed)
+        ),
+    )
+
+
 def _escape_label(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
@@ -56,22 +107,7 @@ def render_incident_timeline_metrics(
         f'{key}="{_escape_label(label_values[key])}"'
         for key in sorted(label_values)
     ) + "}"
-    failed_events = sum(
-        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
-        for event in ordered_events
-    )
-    rollback_events = [
-        event for event in ordered_events if event.phase.lower() == "rollback"
-    ]
-    rollback_started = bool(rollback_events)
-    rollback_completed = any(
-        event.status.lower() in {"completed", "succeeded", "passed", "finished"}
-        for event in rollback_events
-    )
-    rollback_failed = any(
-        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
-        for event in rollback_events
-    )
+    summary = summarize_timeline(verdict, ordered_events)
 
     def sample(name: str, value: bool | int) -> str:
         return f"{name}{label_text} {int(value)}"
@@ -82,24 +118,24 @@ def render_incident_timeline_metrics(
         sample("azure_incident_timeline_healthy", verdict.healthy),
         "# HELP azure_incident_timeline_event_count Number of ordered incident timeline events.",
         "# TYPE azure_incident_timeline_event_count gauge",
-        sample("azure_incident_timeline_event_count", len(ordered_events)),
+        sample("azure_incident_timeline_event_count", summary.event_count),
         "# HELP azure_incident_timeline_failed_event_count Number of failed or timed out timeline events.",
         "# TYPE azure_incident_timeline_failed_event_count gauge",
-        sample("azure_incident_timeline_failed_event_count", failed_events),
+        sample("azure_incident_timeline_failed_event_count", summary.failed_event_count),
         "# HELP azure_incident_timeline_rollback_started 1 when a rollback phase is present.",
         "# TYPE azure_incident_timeline_rollback_started gauge",
-        sample("azure_incident_timeline_rollback_started", rollback_started),
+        sample("azure_incident_timeline_rollback_started", summary.rollback_started),
         "# HELP azure_incident_timeline_rollback_completed 1 when a rollback phase completes successfully.",
         "# TYPE azure_incident_timeline_rollback_completed gauge",
-        sample("azure_incident_timeline_rollback_completed", rollback_completed),
+        sample("azure_incident_timeline_rollback_completed", summary.rollback_completed),
         "# HELP azure_incident_timeline_rollback_failed 1 when a rollback phase fails or times out.",
         "# TYPE azure_incident_timeline_rollback_failed gauge",
-        sample("azure_incident_timeline_rollback_failed", rollback_failed),
+        sample("azure_incident_timeline_rollback_failed", summary.rollback_failed),
         "# HELP azure_incident_timeline_follow_up_required 1 when responders need follow-up.",
         "# TYPE azure_incident_timeline_follow_up_required gauge",
         sample(
             "azure_incident_timeline_follow_up_required",
-            not verdict.healthy or failed_events > 0 or (rollback_started and not rollback_completed),
+            summary.follow_up_required,
         ),
     ]
     return "\n".join(lines) + "\n"
@@ -146,6 +182,7 @@ def render_incident_timeline(
         "max_latency_ms": verdict.max_latency_ms,
         "reasons": list(verdict.reasons),
         "events": [event.as_dict() for event in ordered_events],
+        "summary": summarize_timeline(verdict, ordered_events).as_dict(),
     }
     if policy_profile is not None:
         payload["policy_profile"] = policy_profile

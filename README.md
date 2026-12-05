@@ -29,7 +29,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Compare a candidate revision with the stable revision before promoting a canary.
 - Quantify success-rate and latency movement between stable and candidate evidence.
 - Build a promotion report that records deployment metadata, both verdicts, and the rollback recommendation.
-- Render a deterministic incident timeline for deployment, health-gate, promotion, and rollback events with the selected policy profile.
+- Render a deterministic incident timeline and structured recovery summary for deployment, health-gate, promotion, and rollback events with the selected policy profile.
 - Export incident timeline gauges with service, environment, and policy-profile labels for event volume, failed phases, rollback state, and responder follow-up.
 - Redact credential-like fields before evidence is retained.
 - Attach a retention manifest with classification, creation time, expiry, and sanitized evidence.

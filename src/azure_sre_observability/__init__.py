@@ -38,9 +38,11 @@ from .schema import (
 from .slo_diff import SloDiff, diff_verdicts
 from .timeline import (
     TimelineEvent,
+    TimelineSummary,
     events_from_records,
     render_incident_timeline,
     render_incident_timeline_metrics,
+    summarize_timeline,
 )
 from .metrics import render_prometheus_metrics
 
@@ -62,6 +64,7 @@ __all__ = [
     "SloDiff",
     "SUPPORTED_SCHEMA_VERSIONS",
     "TimelineEvent",
+    "TimelineSummary",
     "assess_compatibility",
     "assess_burn_rate",
     "assess_incident",
@@ -86,6 +89,7 @@ __all__ = [
     "render_incident_handoff",
     "render_incident_timeline",
     "render_incident_timeline_metrics",
+    "summarize_timeline",
     "render_rollback_metrics",
     "render_prometheus_metrics",
     "render_slo_metrics",

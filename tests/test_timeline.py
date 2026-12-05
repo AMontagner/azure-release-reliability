@@ -13,6 +13,7 @@ from azure_sre_observability import (
     events_from_records,
     render_incident_timeline,
     render_incident_timeline_metrics,
+    summarize_timeline,
 )
 
 
@@ -51,6 +52,9 @@ class IncidentTimelineTests(unittest.TestCase):
         self.assertEqual(payload["decision"], "rollback")
         self.assertEqual(payload["context"]["deployment_id"], "deploy-42")
         self.assertEqual(payload["policy_profile"], "staging")
+        self.assertEqual(payload["summary"]["event_count"], 2)
+        self.assertEqual(payload["summary"]["failed_event_count"], 1)
+        self.assertTrue(payload["summary"]["follow_up_required"])
 
     def test_empty_event_fields_are_rejected(self):
         with self.assertRaises(ValueError):
@@ -156,6 +160,31 @@ class IncidentTimelineTests(unittest.TestCase):
                 labels={"policy_profile": "production"},
                 policy_profile="staging",
             )
+
+    def test_summary_is_shared_and_deterministic(self):
+        events = events_from_records(
+            [
+                {
+                    "occurred_at": "2026-12-04T10:02:00Z",
+                    "phase": "rollback",
+                    "status": "failed",
+                    "message": "fallback unavailable",
+                },
+                {
+                    "occurred_at": "2026-12-04T10:01:00Z",
+                    "phase": "health-gate",
+                    "status": "error",
+                    "message": "probe failed",
+                },
+            ]
+        )
+        summary = summarize_timeline(self.verdict, events)
+        self.assertEqual(summary.event_count, 2)
+        self.assertEqual(summary.failed_event_count, 2)
+        self.assertTrue(summary.rollback_started)
+        self.assertTrue(summary.rollback_failed)
+        self.assertFalse(summary.rollback_completed)
+        self.assertTrue(summary.follow_up_required)
 
     def test_metrics_reject_context_label_conflict(self):
         with self.assertRaises(ValueError):
