@@ -6,6 +6,7 @@ import json
 from .health import DeploymentVerdict
 from .policy_profiles import get_policy_profile
 from .provenance import EvidenceProvenance
+from .triage import assess_incident
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ def render_incident_handoff(
         "commit_sha": context.commit_sha,
         "decision": "continue" if verdict.healthy else "rollback",
         "healthy": verdict.healthy,
+        "incident_assessment": assess_incident(verdict).as_dict(),
         "success_rate": round(verdict.success_rate, 3),
         "max_latency_ms": verdict.max_latency_ms,
         "reasons": list(verdict.reasons),

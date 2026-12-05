@@ -22,6 +22,8 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual(payload["decision"], "continue")
         self.assertEqual(payload["deployment_id"], "deploy-7")
         self.assertEqual(payload["reasons"], [])
+        self.assertEqual(payload["incident_assessment"]["severity"], "none")
+        self.assertTrue(payload["incident_assessment"]["recovered"])
 
     def test_failed_probe_is_rollback_with_reason(self):
         verdict = evaluate_deployment(
@@ -36,6 +38,8 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual(payload["decision"], "rollback")
         self.assertFalse(payload["healthy"])
         self.assertIn("ready", payload["reasons"][0])
+        self.assertEqual(payload["incident_assessment"]["severity"], "critical")
+        self.assertFalse(payload["incident_assessment"]["recovered"])
 
     def test_handoff_includes_evidence_provenance(self):
         evidence = {
