@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
+import hashlib
 import re
 from typing import Any, Mapping
+
+from .provenance import canonical_json
 
 _SENSITIVE_KEYS = frozenset(
     {
@@ -60,6 +63,7 @@ class RetentionManifest:
     expires_at: str
     retention_days: int
     evidence: Any
+    evidence_sha256: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -82,11 +86,24 @@ def build_retention_manifest(
     created = _parse_created_at(created_at)
     expires = created + timedelta(days=retention_days)
     format_timestamp = lambda value: value.strftime("%Y-%m-%dT%H:%M:%SZ")
+    sanitized = redact_payload(payload)
+    evidence_sha256 = hashlib.sha256(canonical_json(sanitized)).hexdigest()
     return RetentionManifest(
         artifact_name=artifact_name.strip(),
         classification=classification.strip(),
         created_at=format_timestamp(created),
         expires_at=format_timestamp(expires),
         retention_days=retention_days,
-        evidence=redact_payload(payload),
+        evidence=sanitized,
+        evidence_sha256=evidence_sha256,
     )
+
+
+def verify_retention_manifest(manifest: RetentionManifest) -> bool:
+    """Return whether the retained evidence matches its recorded digest."""
+    if not isinstance(manifest, RetentionManifest):
+        raise TypeError("manifest must be a RetentionManifest")
+    if not isinstance(manifest.evidence_sha256, str) or not manifest.evidence_sha256:
+        return False
+    actual = hashlib.sha256(canonical_json(manifest.evidence)).hexdigest()
+    return actual == manifest.evidence_sha256

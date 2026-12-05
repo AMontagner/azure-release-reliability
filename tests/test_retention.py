@@ -1,6 +1,10 @@
 import unittest
 
-from azure_sre_observability import build_retention_manifest, redact_payload
+from azure_sre_observability import (
+    build_retention_manifest,
+    redact_payload,
+    verify_retention_manifest,
+)
 
 
 class RetentionManifestTests(unittest.TestCase):
@@ -27,6 +31,15 @@ class RetentionManifestTests(unittest.TestCase):
         self.assertEqual(manifest.created_at, "2026-12-04T10:00:00Z")
         self.assertEqual(manifest.expires_at, "2027-01-03T10:00:00Z")
         self.assertEqual(manifest.evidence, {"status": "pass"})
+        self.assertEqual(len(manifest.evidence_sha256), 64)
+        self.assertTrue(verify_retention_manifest(manifest))
+
+    def test_manifest_digest_detects_tampering(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        object.__setattr__(manifest, "evidence", {"status": "fail"})
+        self.assertFalse(verify_retention_manifest(manifest))
 
     def test_invalid_retention_is_rejected(self):
         with self.assertRaises(ValueError):

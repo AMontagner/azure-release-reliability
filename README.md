@@ -30,6 +30,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Render a deterministic incident timeline for deployment, health-gate, promotion, and rollback events.
 - Redact credential-like fields before evidence is retained.
 - Attach a retention manifest with classification, creation time, expiry, and sanitized evidence.
+- Record and verify a deterministic digest for sanitized evidence before incident use.
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
@@ -58,10 +59,11 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
     python scripts/sanitize_evidence.py examples/deployment-evidence.json examples/retention-policy.json
+    python scripts/verify_retention.py /tmp/retention-manifest.json
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before promotion, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, print an incident-ready handoff, and compare canary promotion evidence.
+The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before promotion, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff, and compare canary promotion evidence.
 
 ## Evidence contract
 
@@ -108,8 +110,9 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 17. Classify the incident severity and responder action from candidate and rollback verdicts.
 18. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
 19. Redact credential-like fields and attach a retention manifest before storing evidence.
-20. Render and store the incident handoff with the deployment ID and commit SHA.
-21. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
+20. Verify the retained evidence digest before using it during incident response.
+21. Render and store the incident handoff with the deployment ID and commit SHA.
+22. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 

@@ -30,16 +30,21 @@ class EvidenceProvenance:
         }
 
 
-def canonical_evidence(payload: Mapping[str, Any]) -> bytes:
-    """Serialize evidence deterministically before hashing it."""
-    if not isinstance(payload, Mapping):
-        raise ValueError("evidence must be a JSON object")
+def canonical_json(payload: Any) -> bytes:
+    """Serialize JSON-compatible data deterministically before hashing it."""
     return json.dumps(
         payload,
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
+
+
+def canonical_evidence(payload: Mapping[str, Any]) -> bytes:
+    """Serialize evidence deterministically before hashing it."""
+    if not isinstance(payload, Mapping):
+        raise ValueError("evidence must be a JSON object")
+    return canonical_json(payload)
 
 
 def build_provenance(payload: Mapping[str, Any], producer: str) -> EvidenceProvenance:

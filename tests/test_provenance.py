@@ -3,6 +3,7 @@ import unittest
 from azure_sre_observability import (
     build_provenance,
     canonical_evidence,
+    canonical_json,
     verify_provenance,
 )
 
@@ -13,6 +14,12 @@ class ProvenanceTests(unittest.TestCase):
         second = {"policy": {}, "probes": [], "schema_version": "1.0"}
 
         self.assertEqual(canonical_evidence(first), canonical_evidence(second))
+
+    def test_canonical_json_supports_retention_values(self):
+        self.assertEqual(
+            canonical_json({"b": [2, 1], "a": True}),
+            b'{"a":true,"b":[2,1]}',
+        )
 
     def test_provenance_records_schema_and_producer(self):
         payload = {
