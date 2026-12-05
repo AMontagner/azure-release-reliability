@@ -102,7 +102,39 @@ class IncidentTimelineTests(unittest.TestCase):
             metrics,
         )
         self.assertIn(
+            'azure_incident_timeline_rollback_completed{environment="staging", region="east\\n2", service="orders-api"} 0',
+            metrics,
+        )
+        self.assertIn(
+            'azure_incident_timeline_rollback_failed{environment="staging", region="east\\n2", service="orders-api"} 0',
+            metrics,
+        )
+        self.assertIn(
             'azure_incident_timeline_follow_up_required{environment="staging", region="east\\n2", service="orders-api"} 1',
+            metrics,
+        )
+
+    def test_completed_rollback_clears_follow_up_signal(self):
+        context = IncidentContext("orders-api", "staging", "deploy-43", "def456")
+        verdict = DeploymentVerdict(True, 1.0, 120.0, ())
+        events = events_from_records(
+            [
+                {
+                    "occurred_at": "2026-12-04T10:01:00Z",
+                    "phase": "rollback",
+                    "status": "completed",
+                    "message": "stable revision restored",
+                }
+            ]
+        )
+        metrics = render_incident_timeline_metrics(context, verdict, events)
+
+        self.assertIn(
+            'azure_incident_timeline_rollback_completed{environment="staging", service="orders-api"} 1',
+            metrics,
+        )
+        self.assertIn(
+            'azure_incident_timeline_follow_up_required{environment="staging", service="orders-api"} 0',
             metrics,
         )
 

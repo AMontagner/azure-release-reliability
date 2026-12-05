@@ -54,7 +54,18 @@ def render_incident_timeline_metrics(
         event.status.lower() in {"failed", "error", "timed_out", "timeout"}
         for event in ordered_events
     )
-    rollback_started = any(event.phase.lower() == "rollback" for event in ordered_events)
+    rollback_events = [
+        event for event in ordered_events if event.phase.lower() == "rollback"
+    ]
+    rollback_started = bool(rollback_events)
+    rollback_completed = any(
+        event.status.lower() in {"completed", "succeeded", "passed", "finished"}
+        for event in rollback_events
+    )
+    rollback_failed = any(
+        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
+        for event in rollback_events
+    )
 
     def sample(name: str, value: bool | int) -> str:
         return f"{name}{label_text} {int(value)}"
@@ -72,11 +83,17 @@ def render_incident_timeline_metrics(
         "# HELP azure_incident_timeline_rollback_started 1 when a rollback phase is present.",
         "# TYPE azure_incident_timeline_rollback_started gauge",
         sample("azure_incident_timeline_rollback_started", rollback_started),
+        "# HELP azure_incident_timeline_rollback_completed 1 when a rollback phase completes successfully.",
+        "# TYPE azure_incident_timeline_rollback_completed gauge",
+        sample("azure_incident_timeline_rollback_completed", rollback_completed),
+        "# HELP azure_incident_timeline_rollback_failed 1 when a rollback phase fails or times out.",
+        "# TYPE azure_incident_timeline_rollback_failed gauge",
+        sample("azure_incident_timeline_rollback_failed", rollback_failed),
         "# HELP azure_incident_timeline_follow_up_required 1 when responders need follow-up.",
         "# TYPE azure_incident_timeline_follow_up_required gauge",
         sample(
             "azure_incident_timeline_follow_up_required",
-            not verdict.healthy or failed_events > 0,
+            not verdict.healthy or failed_events > 0 or (rollback_started and not rollback_completed),
         ),
     ]
     return "\n".join(lines) + "\n"
