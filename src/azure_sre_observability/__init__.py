@@ -40,6 +40,7 @@ from .timeline import (
     TimelineEvent,
     events_from_records,
     render_incident_timeline,
+    render_incident_timeline_metrics,
 )
 from .metrics import render_prometheus_metrics
 
@@ -84,6 +85,7 @@ __all__ = [
     "redact_payload",
     "render_incident_handoff",
     "render_incident_timeline",
+    "render_incident_timeline_metrics",
     "render_rollback_metrics",
     "render_prometheus_metrics",
     "render_slo_metrics",

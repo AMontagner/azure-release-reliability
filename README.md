@@ -30,6 +30,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Quantify success-rate and latency movement between stable and candidate evidence.
 - Build a promotion report that records deployment metadata, both verdicts, and the rollback recommendation.
 - Render a deterministic incident timeline for deployment, health-gate, promotion, and rollback events.
+- Export incident timeline gauges for event volume, failed phases, rollback initiation, and responder follow-up.
 - Redact credential-like fields before evidence is retained.
 - Attach a retention manifest with classification, creation time, expiry, and sanitized evidence.
 - Record and verify a deterministic digest for sanitized evidence before incident use.
@@ -71,6 +72,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
+    python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --format prometheus --label region=east-2
     python scripts/sanitize_evidence.py examples/deployment-evidence.json examples/retention-policy.json
     python scripts/verify_retention.py /tmp/retention-manifest.json --as-of 2026-12-05T12:00:00Z
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
@@ -122,16 +124,17 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 16. Verify the rollback target against the stable evidence before declaring recovery.
 17. Classify the incident severity and responder action from candidate and rollback verdicts.
 18. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
-19. Redact credential-like fields and attach a retention manifest before storing evidence.
-20. Verify the retained evidence digest and retention window before using it during incident response.
-21. Render and store the incident handoff with the deployment ID, commit SHA, evidence digest, and selected policy profile.
-22. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
+19. Export timeline gauges for dashboard alerting on failed phases and rollback initiation.
+20. Redact credential-like fields and attach a retention manifest before storing evidence.
+21. Verify the retained evidence digest and retention window before using it during incident response.
+22. Render and store the incident handoff with the deployment ID, commit SHA, evidence digest, and selected policy profile.
+23. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 

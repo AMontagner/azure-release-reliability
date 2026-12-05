@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
+from collections.abc import Mapping
 from typing import Any, Iterable
 
 from .handoff import IncidentContext
@@ -21,6 +22,64 @@ class TimelineEvent:
 
     def as_dict(self) -> dict[str, str]:
         return asdict(self)
+
+
+def _escape_label(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def render_incident_timeline_metrics(
+    context: IncidentContext,
+    verdict: DeploymentVerdict,
+    events: Iterable[TimelineEvent],
+    *,
+    labels: Mapping[str, str] | None = None,
+) -> str:
+    """Render deterministic gauges that summarize an incident timeline."""
+    ordered_events = sorted(events, key=lambda event: event.occurred_at)
+    provided_labels = {str(key): str(value) for key, value in (labels or {}).items()}
+    for key in ("environment", "service"):
+        if key in provided_labels and provided_labels[key] != getattr(context, key):
+            raise ValueError(f"{key} label conflicts with incident context")
+    label_values = {
+        "environment": context.environment,
+        "service": context.service,
+        **provided_labels,
+    }
+    label_text = "{" + ", ".join(
+        f'{key}="{_escape_label(label_values[key])}"'
+        for key in sorted(label_values)
+    ) + "}"
+    failed_events = sum(
+        event.status.lower() in {"failed", "error", "timed_out", "timeout"}
+        for event in ordered_events
+    )
+    rollback_started = any(event.phase.lower() == "rollback" for event in ordered_events)
+
+    def sample(name: str, value: bool | int) -> str:
+        return f"{name}{label_text} {int(value)}"
+
+    lines = [
+        "# HELP azure_incident_timeline_healthy 1 when the deployment verdict is healthy.",
+        "# TYPE azure_incident_timeline_healthy gauge",
+        sample("azure_incident_timeline_healthy", verdict.healthy),
+        "# HELP azure_incident_timeline_event_count Number of ordered incident timeline events.",
+        "# TYPE azure_incident_timeline_event_count gauge",
+        sample("azure_incident_timeline_event_count", len(ordered_events)),
+        "# HELP azure_incident_timeline_failed_event_count Number of failed or timed out timeline events.",
+        "# TYPE azure_incident_timeline_failed_event_count gauge",
+        sample("azure_incident_timeline_failed_event_count", failed_events),
+        "# HELP azure_incident_timeline_rollback_started 1 when a rollback phase is present.",
+        "# TYPE azure_incident_timeline_rollback_started gauge",
+        sample("azure_incident_timeline_rollback_started", rollback_started),
+        "# HELP azure_incident_timeline_follow_up_required 1 when responders need follow-up.",
+        "# TYPE azure_incident_timeline_follow_up_required gauge",
+        sample(
+            "azure_incident_timeline_follow_up_required",
+            not verdict.healthy or failed_events > 0,
+        ),
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def events_from_records(records: Iterable[dict[str, Any]]) -> list[TimelineEvent]:
