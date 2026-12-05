@@ -16,6 +16,7 @@ def pipeline_commands(
     verdict: DeploymentVerdict,
     evidence_sha256: str | None = None,
     evidence_producer: str | None = None,
+    policy_profile: str | None = None,
 ) -> tuple[str, ...]:
     """Convert a health verdict into Azure DevOps variables and task status."""
     if evidence_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", evidence_sha256):
@@ -24,6 +25,10 @@ def pipeline_commands(
         r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", evidence_producer
     ):
         raise ValueError("evidence_producer must contain only safe identifier characters")
+    if policy_profile is not None and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", policy_profile
+    ):
+        raise ValueError("policy_profile must contain only safe identifier characters")
     if verdict.healthy:
         decision = "continue"
         rollback = "false"
@@ -49,6 +54,11 @@ def pipeline_commands(
         commands.append(
             "##vso[task.setvariable variable=evidenceProducer;isOutput=true]"
             + evidence_producer
+        )
+    if policy_profile is not None:
+        commands.append(
+            "##vso[task.setvariable variable=deploymentPolicyProfile;isOutput=true]"
+            + policy_profile
         )
     commands.extend(
         (

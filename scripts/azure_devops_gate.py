@@ -57,7 +57,10 @@ def main(
         return 2
 
     for command in pipeline_commands(
-        verdict, provenance.evidence_sha256, provenance.producer
+        verdict,
+        provenance.evidence_sha256,
+        provenance.producer,
+        selected_profile,
     ):
         print(command)
     return 0 if verdict.healthy else 1

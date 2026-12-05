@@ -15,6 +15,7 @@ class AzureDevOpsGateTests(unittest.TestCase):
             ),
             digest,
             "azure-monitor",
+            "production",
         )
         self.assertEqual(commands[0], "##vso[task.setvariable variable=deploymentHealth;isOutput=true]continue")
         self.assertEqual(commands[1], "##vso[task.setvariable variable=rollbackRecommended;isOutput=true]false")
@@ -24,10 +25,12 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertTrue(commands[2].endswith(digest))
         self.assertIn("variable=evidenceProducer", commands[3])
         self.assertTrue(commands[3].endswith("azure-monitor"))
-        self.assertIn("variable=deploymentSuccessRate", commands[4])
-        self.assertTrue(commands[4].endswith("1.000"))
-        self.assertIn("variable=deploymentMaxLatencyMs", commands[5])
-        self.assertTrue(commands[5].endswith("84"))
+        self.assertIn("variable=deploymentPolicyProfile", commands[4])
+        self.assertTrue(commands[4].endswith("production"))
+        self.assertIn("variable=deploymentSuccessRate", commands[5])
+        self.assertTrue(commands[5].endswith("1.000"))
+        self.assertIn("variable=deploymentMaxLatencyMs", commands[6])
+        self.assertTrue(commands[6].endswith("84"))
 
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -39,6 +42,10 @@ class AzureDevOpsGateTests(unittest.TestCase):
     def test_invalid_producer_is_rejected(self):
         with self.assertRaises(ValueError):
             pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), evidence_producer="unsafe producer")
+
+    def test_invalid_policy_profile_is_rejected(self):
+        with self.assertRaises(ValueError):
+            pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), policy_profile="unsafe profile")
 
     def test_unhealthy_verdict_recommends_rollback(self):
         commands = pipeline_commands(
