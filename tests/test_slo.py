@@ -53,6 +53,30 @@ class SloBurnRateTests(unittest.TestCase):
             'azure_slo_burn_severity{environment="prod\\nblue", service="orders"} 1',
             metrics,
         )
+        self.assertIn(
+            'azure_slo_target_success_rate{environment="prod\\nblue", service="orders"} 0.95',
+            metrics,
+        )
+
+    def test_profile_is_exported_with_target(self):
+        assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
+
+        metrics = render_slo_metrics(assessment, policy_profile="production")
+
+        self.assertIn(
+            'azure_slo_target_success_rate{policy_profile="production"} 1',
+            metrics,
+        )
+
+    def test_conflicting_profile_label_is_rejected(self):
+        assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
+
+        with self.assertRaises(ValueError):
+            render_slo_metrics(
+                assessment,
+                labels={"policy_profile": "staging"},
+                policy_profile="production",
+            )
 
     def test_invalid_thresholds_are_rejected(self):
         with self.assertRaises(ValueError):

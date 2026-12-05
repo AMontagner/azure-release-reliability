@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .health import DeploymentVerdict
+from .policy_profiles import get_policy_profile
 
 
 @dataclass(frozen=True)
@@ -82,9 +83,16 @@ def render_slo_metrics(
     assessment: BurnRateAssessment,
     *,
     labels: Mapping[str, str] | None = None,
+    policy_profile: str | None = None,
 ) -> str:
     """Render deterministic SLO burn-rate gauges in Prometheus format."""
     label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    if policy_profile is not None:
+        selected_profile = get_policy_profile(policy_profile).name
+        existing_profile = label_values.get("policy_profile")
+        if existing_profile is not None and existing_profile != selected_profile:
+            raise ValueError("policy_profile label conflicts with the selected profile")
+        label_values["policy_profile"] = selected_profile
     label_text = ""
     if label_values:
         rendered = ", ".join(
@@ -108,6 +116,9 @@ def render_slo_metrics(
         "# HELP azure_slo_observed_success_rate Observed healthy probe ratio for the window.",
         "# TYPE azure_slo_observed_success_rate gauge",
         sample("azure_slo_observed_success_rate", assessment.observed_success_rate),
+        "# HELP azure_slo_target_success_rate Configured minimum healthy probe ratio.",
+        "# TYPE azure_slo_target_success_rate gauge",
+        sample("azure_slo_target_success_rate", assessment.target_success_rate),
         "# HELP azure_slo_burn_severity Numeric severity: 0 healthy, 1 warning, 2 critical.",
         "# TYPE azure_slo_burn_severity gauge",
         sample("azure_slo_burn_severity", severity_value),

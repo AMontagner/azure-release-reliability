@@ -18,6 +18,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Create deterministic SHA-256 provenance records for evidence without mutating it.
 - Export health, observed and configured SLO, latency, rollback, and policy-profile metrics in Prometheus text format.
 - Calculate SLO error-budget burn rate and alert severity for observability systems.
+- Export the target success rate and policy profile with SLO burn-rate metrics.
 - Verify that a rollback target restores healthy evidence before traffic is considered recovered.
 - Classify failed deployment evidence into deterministic severity and responder actions.
 - Apply named staging and production policy profiles when evidence omits thresholds.

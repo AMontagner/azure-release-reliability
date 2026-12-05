@@ -14,6 +14,7 @@ from azure_sre_observability import (  # noqa: E402
     ProbeResult,
     assess_burn_rate,
     available_profiles,
+    check_policy_drift,
     evaluate_deployment,
     get_policy_profile,
     render_slo_metrics,
@@ -46,6 +47,10 @@ def main(
         profile_policy = (
             get_policy_profile(selected_profile) if selected_profile else None
         )
+        if selected_profile:
+            drift = check_policy_drift(payload, selected_profile)
+            if not drift.safe:
+                raise ValueError("policy drift: " + "; ".join(drift.reasons))
         probes = [ProbeResult(**item) for item in payload["probes"]]
         target = policy.get(
             "min_success_rate",
@@ -65,7 +70,14 @@ def main(
             warning_burn_rate=warning_burn_rate,
             critical_burn_rate=critical_burn_rate,
         )
-        print(render_slo_metrics(assessment, labels=_labels(label_values or [])), end="")
+        print(
+            render_slo_metrics(
+                assessment,
+                labels=_labels(label_values or []),
+                policy_profile=selected_profile,
+            ),
+            end="",
+        )
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"metrics": False, "error": str(exc)}))
         return 2
