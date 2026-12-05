@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability import (  # noqa: E402
     ProbeResult,
     available_profiles,
+    check_policy_drift,
     evaluate_deployment,
     get_policy_profile,
     render_prometheus_metrics,
@@ -39,6 +40,10 @@ def main(path: str, profile: str | None = None, label_values: list[str] | None =
         profile_policy = (
             get_policy_profile(selected_profile) if selected_profile else None
         )
+        if selected_profile:
+            drift = check_policy_drift(payload, selected_profile)
+            if not drift.safe:
+                raise ValueError("policy drift: " + "; ".join(drift.reasons))
         probes = [ProbeResult(**item) for item in payload["probes"]]
         verdict = evaluate_deployment(
             probes,
@@ -52,7 +57,14 @@ def main(path: str, profile: str | None = None, label_values: list[str] | None =
             ),
         )
         labels = _labels(label_values or [])
-        print(render_prometheus_metrics(verdict, labels=labels), end="")
+        print(
+            render_prometheus_metrics(
+                verdict,
+                labels=labels,
+                policy_profile=selected_profile,
+            ),
+            end="",
+        )
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"metrics": False, "error": str(exc)}))
         return 2

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from .health import DeploymentVerdict
+from .policy_profiles import get_policy_profile
 
 
 def _escape_label(value: str) -> str:
@@ -15,9 +16,16 @@ def render_prometheus_metrics(
     verdict: DeploymentVerdict,
     *,
     labels: Mapping[str, str] | None = None,
+    policy_profile: str | None = None,
 ) -> str:
     """Return deterministic health-gate metrics for a scrape endpoint."""
     label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    if policy_profile is not None:
+        selected_profile = get_policy_profile(policy_profile).name
+        existing_profile = label_values.get("policy_profile")
+        if existing_profile is not None and existing_profile != selected_profile:
+            raise ValueError("policy_profile label conflicts with the selected profile")
+        label_values["policy_profile"] = selected_profile
     label_text = ""
     if label_values:
         rendered = ", ".join(

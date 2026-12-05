@@ -50,6 +50,24 @@ class MetricsTests(unittest.TestCase):
             metrics,
         )
 
+    def test_profile_is_exported_as_a_dashboard_label(self):
+        verdict = DeploymentVerdict(True, 1.0, 211, ())
+
+        metrics = render_prometheus_metrics(verdict, policy_profile="production")
+
+        self.assertIn(
+            'azure_deployment_health{policy_profile="production"} 1',
+            metrics,
+        )
+
+    def test_conflicting_profile_label_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_prometheus_metrics(
+                DeploymentVerdict(True, 1.0, 211, ()),
+                labels={"policy_profile": "staging"},
+                policy_profile="production",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
