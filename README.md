@@ -31,6 +31,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Redact credential-like fields before evidence is retained.
 - Attach a retention manifest with classification, creation time, expiry, and sanitized evidence.
 - Record and verify a deterministic digest for sanitized evidence before incident use.
+- Check that retained evidence is still inside its approved retention window.
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
@@ -59,7 +60,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
     python scripts/sanitize_evidence.py examples/deployment-evidence.json examples/retention-policy.json
-    python scripts/verify_retention.py /tmp/retention-manifest.json
+    python scripts/verify_retention.py /tmp/retention-manifest.json --as-of 2026-12-05T12:00:00Z
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
@@ -110,7 +111,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 17. Classify the incident severity and responder action from candidate and rollback verdicts.
 18. Render the incident timeline so responders can see deployment, gate, promotion, and rollback events in order.
 19. Redact credential-like fields and attach a retention manifest before storing evidence.
-20. Verify the retained evidence digest before using it during incident response.
+20. Verify the retained evidence digest and retention window before using it during incident response.
 21. Render and store the incident handoff with the deployment ID and commit SHA.
 22. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 

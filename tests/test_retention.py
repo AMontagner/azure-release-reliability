@@ -2,6 +2,7 @@ import unittest
 
 from azure_sre_observability import (
     build_retention_manifest,
+    is_retention_active,
     redact_payload,
     verify_retention_manifest,
 )
@@ -40,6 +41,20 @@ class RetentionManifestTests(unittest.TestCase):
         )
         object.__setattr__(manifest, "evidence", {"status": "fail"})
         self.assertFalse(verify_retention_manifest(manifest))
+
+    def test_retention_window_expires_at_boundary(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        self.assertTrue(is_retention_active(manifest, "2026-12-05T09:59:59Z"))
+        self.assertFalse(is_retention_active(manifest, "2026-12-05T10:00:00Z"))
+
+    def test_retention_window_requires_timezone(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        with self.assertRaises(ValueError):
+            is_retention_active(manifest, "2026-12-05T09:59:59")
 
     def test_invalid_retention_is_rejected(self):
         with self.assertRaises(ValueError):

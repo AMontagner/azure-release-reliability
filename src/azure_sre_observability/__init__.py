@@ -23,6 +23,7 @@ from .promotion import PromotionReport, build_promotion_report
 from .retention import (
     RetentionManifest,
     build_retention_manifest,
+    is_retention_active,
     redact_payload,
     verify_retention_manifest,
 )
@@ -76,6 +77,7 @@ __all__ = [
     "events_from_records",
     "get_policy_profile",
     "normalize_evidence",
+    "is_retention_active",
     "pipeline_commands",
     "probe_from_monitor",
     "probes_from_monitor",
