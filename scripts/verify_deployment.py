@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability import (  # noqa: E402
     ProbeResult,
     available_profiles,
+    check_policy_drift,
     evaluate_deployment,
     get_policy_profile,
     validate_evidence,
@@ -29,6 +30,10 @@ def main(path: str, profile: str | None = None) -> int:
         profile_policy = (
             get_policy_profile(selected_profile) if selected_profile else None
         )
+        if selected_profile:
+            drift = check_policy_drift(payload, selected_profile)
+            if not drift.safe:
+                raise ValueError("policy drift: " + "; ".join(drift.reasons))
         probes = [ProbeResult(**item) for item in payload["probes"]]
         min_success_rate = policy.get(
             "min_success_rate",
@@ -47,17 +52,19 @@ def main(path: str, profile: str | None = None) -> int:
         print(json.dumps({"healthy": False, "error": str(exc)}))
         return 2
 
-    print(
-        json.dumps(
-            {
-                "healthy": verdict.healthy,
-                "success_rate": round(verdict.success_rate, 3),
-                "max_latency_ms": verdict.max_latency_ms,
-                "reasons": list(verdict.reasons),
-            },
-            indent=2,
-        )
-    )
+    effective_policy = {
+        "min_success_rate": min_success_rate,
+        "max_latency_ms": max_latency_ms,
+    }
+    if selected_profile:
+        effective_policy["profile"] = selected_profile
+    print(json.dumps({
+        "healthy": verdict.healthy,
+        "success_rate": round(verdict.success_rate, 3),
+        "max_latency_ms": verdict.max_latency_ms,
+        "policy": effective_policy,
+        "reasons": list(verdict.reasons),
+    }, indent=2))
     return 0 if verdict.healthy else 1
 
 
