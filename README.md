@@ -30,7 +30,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Quantify success-rate and latency movement between stable and candidate evidence.
 - Build a promotion report that records deployment metadata, both verdicts, and the rollback recommendation.
 - Render a deterministic incident timeline for deployment, health-gate, promotion, and rollback events.
-- Export incident timeline gauges for event volume, failed phases, rollback state, and responder follow-up.
+- Export incident timeline gauges with service, environment, and policy-profile labels for event volume, failed phases, rollback state, and responder follow-up.
 - Redact credential-like fields before evidence is retained.
 - Attach a retention manifest with classification, creation time, expiry, and sanitized evidence.
 - Record and verify a deterministic digest for sanitized evidence before incident use.

@@ -34,6 +34,7 @@ def render_incident_timeline_metrics(
     events: Iterable[TimelineEvent],
     *,
     labels: Mapping[str, str] | None = None,
+    policy_profile: str | None = None,
 ) -> str:
     """Render deterministic gauges that summarize an incident timeline."""
     ordered_events = sorted(events, key=lambda event: event.occurred_at)
@@ -41,6 +42,11 @@ def render_incident_timeline_metrics(
     for key in ("environment", "service"):
         if key in provided_labels and provided_labels[key] != getattr(context, key):
             raise ValueError(f"{key} label conflicts with incident context")
+    if policy_profile is not None:
+        existing_profile = provided_labels.get("policy_profile")
+        if existing_profile is not None and existing_profile != policy_profile:
+            raise ValueError("policy_profile label conflicts with selected profile")
+        provided_labels["policy_profile"] = policy_profile
     label_values = {
         "environment": context.environment,
         "service": context.service,

@@ -87,30 +87,31 @@ class IncidentTimelineTests(unittest.TestCase):
             self.verdict,
             events,
             labels={"region": "east\n2"},
+            policy_profile="staging",
         )
 
         self.assertIn(
-            'azure_incident_timeline_event_count{environment="staging", region="east\\n2", service="orders-api"} 2',
+            'azure_incident_timeline_event_count{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 2',
             metrics,
         )
         self.assertIn(
-            'azure_incident_timeline_failed_event_count{environment="staging", region="east\\n2", service="orders-api"} 1',
+            'azure_incident_timeline_failed_event_count{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 1',
             metrics,
         )
         self.assertIn(
-            'azure_incident_timeline_rollback_started{environment="staging", region="east\\n2", service="orders-api"} 1',
+            'azure_incident_timeline_rollback_started{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 1',
             metrics,
         )
         self.assertIn(
-            'azure_incident_timeline_rollback_completed{environment="staging", region="east\\n2", service="orders-api"} 0',
+            'azure_incident_timeline_rollback_completed{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 0',
             metrics,
         )
         self.assertIn(
-            'azure_incident_timeline_rollback_failed{environment="staging", region="east\\n2", service="orders-api"} 0',
+            'azure_incident_timeline_rollback_failed{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 0',
             metrics,
         )
         self.assertIn(
-            'azure_incident_timeline_follow_up_required{environment="staging", region="east\\n2", service="orders-api"} 1',
+            'azure_incident_timeline_follow_up_required{environment="staging", policy_profile="staging", region="east\\n2", service="orders-api"} 1',
             metrics,
         )
 
@@ -137,6 +138,16 @@ class IncidentTimelineTests(unittest.TestCase):
             'azure_incident_timeline_follow_up_required{environment="staging", service="orders-api"} 0',
             metrics,
         )
+
+    def test_metrics_reject_conflicting_policy_profile_label(self):
+        with self.assertRaises(ValueError):
+            render_incident_timeline_metrics(
+                self.context,
+                self.verdict,
+                [],
+                labels={"policy_profile": "production"},
+                policy_profile="staging",
+            )
 
     def test_metrics_reject_context_label_conflict(self):
         with self.assertRaises(ValueError):
