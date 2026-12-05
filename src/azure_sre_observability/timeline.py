@@ -134,6 +134,7 @@ def render_incident_timeline(
     context: IncidentContext,
     verdict: DeploymentVerdict,
     events: Iterable[TimelineEvent],
+    policy_profile: str | None = None,
 ) -> str:
     """Return JSON for incident triage and post-incident review."""
     ordered_events = sorted(events, key=lambda event: event.occurred_at)
@@ -146,4 +147,6 @@ def render_incident_timeline(
         "reasons": list(verdict.reasons),
         "events": [event.as_dict() for event in ordered_events],
     }
+    if policy_profile is not None:
+        payload["policy_profile"] = policy_profile
     return json.dumps(payload, indent=2, sort_keys=True) + "\n"

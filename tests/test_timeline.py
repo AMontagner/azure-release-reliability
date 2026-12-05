@@ -38,11 +38,19 @@ class IncidentTimelineTests(unittest.TestCase):
                 },
             ]
         )
-        payload = json.loads(render_incident_timeline(self.context, self.verdict, events))
+        payload = json.loads(
+            render_incident_timeline(
+                self.context,
+                self.verdict,
+                events,
+                "staging",
+            )
+        )
         self.assertEqual(payload["events"][0]["phase"], "health-gate")
         self.assertEqual(payload["events"][1]["phase"], "rollback")
         self.assertEqual(payload["decision"], "rollback")
         self.assertEqual(payload["context"]["deployment_id"], "deploy-42")
+        self.assertEqual(payload["policy_profile"], "staging")
 
     def test_empty_event_fields_are_rejected(self):
         with self.assertRaises(ValueError):

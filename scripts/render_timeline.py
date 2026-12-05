@@ -76,12 +76,18 @@ def main(
                 verdict,
                 events,
                 labels=labels,
+                policy_profile=selected_profile,
             )
         except ValueError as exc:
             print(json.dumps({"healthy": False, "error": str(exc)}))
             return 2
     else:
-        output = render_incident_timeline(context, verdict, events)
+        output = render_incident_timeline(
+            context,
+            verdict,
+            events,
+            selected_profile,
+        )
     print(output, end="")
     return 0
 
