@@ -5,18 +5,29 @@ from azure_sre_observability import DeploymentVerdict, pipeline_commands
 
 class AzureDevOpsGateTests(unittest.TestCase):
     def test_healthy_verdict_continues(self):
+        digest = "a" * 64
         commands = pipeline_commands(
             DeploymentVerdict(
                 healthy=True,
                 success_rate=1.0,
                 max_latency_ms=84.0,
                 reasons=(),
-            )
+            ),
+            digest,
         )
         self.assertEqual(commands[0], "##vso[task.setvariable variable=deploymentHealth;isOutput=true]continue")
         self.assertEqual(commands[1], "##vso[task.setvariable variable=rollbackRecommended;isOutput=true]false")
-        self.assertIn("result=Succeeded", commands[2])
-        self.assertIn("health gate passed", commands[2])
+        self.assertIn("result=Succeeded", commands[-1])
+        self.assertIn("health gate passed", commands[-1])
+        self.assertIn("variable=evidenceSha256", commands[2])
+        self.assertTrue(commands[2].endswith(digest))
+
+    def test_invalid_digest_is_rejected(self):
+        with self.assertRaises(ValueError):
+            pipeline_commands(
+                DeploymentVerdict(True, 1.0, 20.0, ()),
+                "not-a-digest",
+            )
 
     def test_unhealthy_verdict_recommends_rollback(self):
         commands = pipeline_commands(

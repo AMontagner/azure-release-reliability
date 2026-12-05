@@ -12,8 +12,13 @@ def _safe_message(value: str) -> str:
     return re.sub(r"[\r\n\]]+", " ", value).strip()[:500]
 
 
-def pipeline_commands(verdict: DeploymentVerdict) -> tuple[str, ...]:
+def pipeline_commands(
+    verdict: DeploymentVerdict,
+    evidence_sha256: str | None = None,
+) -> tuple[str, ...]:
     """Convert a health verdict into Azure DevOps variables and task status."""
+    if evidence_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", evidence_sha256):
+        raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
     if verdict.healthy:
         decision = "continue"
         rollback = "false"
@@ -26,8 +31,14 @@ def pipeline_commands(verdict: DeploymentVerdict) -> tuple[str, ...]:
         detail = "; ".join(verdict.reasons) or "deployment health policy failed"
         message = f"rollback recommended: {_safe_message(detail)}"
 
-    return (
+    commands = [
         f"##vso[task.setvariable variable=deploymentHealth;isOutput=true]{decision}",
         f"##vso[task.setvariable variable=rollbackRecommended;isOutput=true]{rollback}",
-        f"##vso[task.complete result={result};]{message}",
-    )
+    ]
+    if evidence_sha256 is not None:
+        commands.append(
+            "##vso[task.setvariable variable=evidenceSha256;isOutput=true]"
+            + evidence_sha256
+        )
+    commands.append(f"##vso[task.complete result={result};]{message}")
+    return tuple(commands)
