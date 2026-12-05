@@ -17,15 +17,22 @@ def render_prometheus_metrics(
     *,
     labels: Mapping[str, str] | None = None,
     policy_profile: str | None = None,
+    policy_min_success_rate: float | None = None,
+    policy_max_latency_ms: float | None = None,
 ) -> str:
     """Return deterministic health-gate metrics for a scrape endpoint."""
     label_values = {str(key): str(value) for key, value in (labels or {}).items()}
     if policy_profile is not None:
-        selected_profile = get_policy_profile(policy_profile).name
+        selected = get_policy_profile(policy_profile)
+        selected_profile = selected.name
         existing_profile = label_values.get("policy_profile")
         if existing_profile is not None and existing_profile != selected_profile:
             raise ValueError("policy_profile label conflicts with the selected profile")
         label_values["policy_profile"] = selected_profile
+        if policy_min_success_rate is None:
+            policy_min_success_rate = selected.min_success_rate
+        if policy_max_latency_ms is None:
+            policy_max_latency_ms = selected.max_latency_ms
     label_text = ""
     if label_values:
         rendered = ", ".join(
@@ -48,8 +55,28 @@ def render_prometheus_metrics(
         "# HELP azure_deployment_max_latency_ms Maximum observed probe latency.",
         "# TYPE azure_deployment_max_latency_ms gauge",
         sample("azure_deployment_max_latency_ms", verdict.max_latency_ms),
-        "# HELP azure_deployment_rollback_recommended 1 when the release gate recommends rollback.",
-        "# TYPE azure_deployment_rollback_recommended gauge",
-        sample("azure_deployment_rollback_recommended", int(not verdict.healthy)),
     ]
+    if policy_min_success_rate is not None:
+        lines.extend(
+            (
+                "# HELP azure_deployment_policy_success_rate Configured minimum healthy probe ratio.",
+                "# TYPE azure_deployment_policy_success_rate gauge",
+                sample("azure_deployment_policy_success_rate", policy_min_success_rate),
+            )
+        )
+    if policy_max_latency_ms is not None:
+        lines.extend(
+            (
+                "# HELP azure_deployment_policy_max_latency_ms Configured maximum probe latency.",
+                "# TYPE azure_deployment_policy_max_latency_ms gauge",
+                sample("azure_deployment_policy_max_latency_ms", policy_max_latency_ms),
+            )
+        )
+    lines.extend(
+        (
+            "# HELP azure_deployment_rollback_recommended 1 when the release gate recommends rollback.",
+            "# TYPE azure_deployment_rollback_recommended gauge",
+            sample("azure_deployment_rollback_recommended", int(not verdict.healthy)),
+        )
+    )
     return "\n".join(lines) + "\n"

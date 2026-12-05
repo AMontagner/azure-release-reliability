@@ -59,6 +59,24 @@ class MetricsTests(unittest.TestCase):
             'azure_deployment_health{policy_profile="production"} 1',
             metrics,
         )
+        self.assertIn(
+            'azure_deployment_policy_success_rate{policy_profile="production"} 1',
+            metrics,
+        )
+        self.assertIn(
+            'azure_deployment_policy_max_latency_ms{policy_profile="production"} 500',
+            metrics,
+        )
+
+    def test_explicit_policy_thresholds_are_exported(self):
+        metrics = render_prometheus_metrics(
+            DeploymentVerdict(True, 1.0, 211, ()),
+            policy_min_success_rate=0.98,
+            policy_max_latency_ms=320,
+        )
+
+        self.assertIn("azure_deployment_policy_success_rate 0.98", metrics)
+        self.assertIn("azure_deployment_policy_max_latency_ms 320", metrics)
 
     def test_conflicting_profile_label_is_rejected(self):
         with self.assertRaises(ValueError):

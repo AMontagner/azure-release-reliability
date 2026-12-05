@@ -45,16 +45,18 @@ def main(path: str, profile: str | None = None, label_values: list[str] | None =
             if not drift.safe:
                 raise ValueError("policy drift: " + "; ".join(drift.reasons))
         probes = [ProbeResult(**item) for item in payload["probes"]]
+        min_success_rate = policy.get(
+            "min_success_rate",
+            profile_policy.min_success_rate if profile_policy else 1.0,
+        )
+        max_latency_ms = policy.get(
+            "max_latency_ms",
+            profile_policy.max_latency_ms if profile_policy else None,
+        )
         verdict = evaluate_deployment(
             probes,
-            min_success_rate=policy.get(
-                "min_success_rate",
-                profile_policy.min_success_rate if profile_policy else 1.0,
-            ),
-            max_latency_ms=policy.get(
-                "max_latency_ms",
-                profile_policy.max_latency_ms if profile_policy else None,
-            ),
+            min_success_rate=min_success_rate,
+            max_latency_ms=max_latency_ms,
         )
         labels = _labels(label_values or [])
         print(
@@ -62,6 +64,8 @@ def main(path: str, profile: str | None = None, label_values: list[str] | None =
                 verdict,
                 labels=labels,
                 policy_profile=selected_profile,
+                policy_min_success_rate=min_success_rate,
+                policy_max_latency_ms=max_latency_ms,
             ),
             end="",
         )

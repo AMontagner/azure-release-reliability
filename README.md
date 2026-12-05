@@ -16,7 +16,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Select staging or production policy profiles directly from evidence, with CLI overrides.
 - Detect explicit thresholds that weaken the selected environment policy profile.
 - Create deterministic SHA-256 provenance records for evidence without mutating it.
-- Export health, success-rate, latency, rollback, and policy-profile metrics in Prometheus text format.
+- Export health, observed and configured SLO, latency, rollback, and policy-profile metrics in Prometheus text format.
 - Calculate SLO error-budget burn rate and alert severity for observability systems.
 - Verify that a rollback target restores healthy evidence before traffic is considered recovered.
 - Classify failed deployment evidence into deterministic severity and responder actions.
