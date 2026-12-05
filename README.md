@@ -35,6 +35,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Publish the evidence SHA-256 as an Azure DevOps output variable for downstream correlation.
+- Publish the evidence producer identifier so downstream stages know which monitor supplied it.
 - Publish success-rate and maximum-latency outputs so downstream stages can enforce SLO budgets.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, and next action.
@@ -60,6 +61,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/triage_incident.py examples/failed-deployment-evidence.json examples/rollback-evidence.json --stable-path examples/deployment-evidence.json --profile production
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging
+    python scripts/azure_devops_gate.py examples/deployment-evidence.json --producer azure-monitor
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json
@@ -107,7 +109,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 9. Run verify_deployment.py as a release gate.
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
-12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, deploymentSuccessRate, and deploymentMaxLatencyMs.
+12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentSuccessRate, and deploymentMaxLatencyMs.
 13. Compare candidate evidence with the stable revision before shifting traffic.
 14. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 15. Render the SLO diff to quantify success-rate and latency movement.

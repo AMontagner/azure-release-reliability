@@ -15,10 +15,15 @@ def _safe_message(value: str) -> str:
 def pipeline_commands(
     verdict: DeploymentVerdict,
     evidence_sha256: str | None = None,
+    evidence_producer: str | None = None,
 ) -> tuple[str, ...]:
     """Convert a health verdict into Azure DevOps variables and task status."""
     if evidence_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", evidence_sha256):
         raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
+    if evidence_producer is not None and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", evidence_producer
+    ):
+        raise ValueError("evidence_producer must contain only safe identifier characters")
     if verdict.healthy:
         decision = "continue"
         rollback = "false"
@@ -39,6 +44,11 @@ def pipeline_commands(
         commands.append(
             "##vso[task.setvariable variable=evidenceSha256;isOutput=true]"
             + evidence_sha256
+        )
+    if evidence_producer is not None:
+        commands.append(
+            "##vso[task.setvariable variable=evidenceProducer;isOutput=true]"
+            + evidence_producer
         )
     commands.extend(
         (

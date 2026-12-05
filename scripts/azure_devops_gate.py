@@ -22,7 +22,11 @@ from azure_sre_observability import (  # noqa: E402
 )
 
 
-def main(path: str, profile: str | None = None) -> int:
+def main(
+    path: str,
+    profile: str | None = None,
+    producer: str = "azure-devops-gate",
+) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         validate_evidence(payload)
@@ -47,12 +51,14 @@ def main(path: str, profile: str | None = None) -> int:
                 profile_policy.max_latency_ms if profile_policy else None,
             ),
         )
-        provenance = build_provenance(payload, "azure-devops-gate")
+        provenance = build_provenance(payload, producer)
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"##vso[task.complete result=Failed;]invalid deployment evidence: {exc}")
         return 2
 
-    for command in pipeline_commands(verdict, provenance.evidence_sha256):
+    for command in pipeline_commands(
+        verdict, provenance.evidence_sha256, provenance.producer
+    ):
         print(command)
     return 0 if verdict.healthy else 1
 
@@ -65,5 +71,10 @@ if __name__ == "__main__":
         choices=available_profiles(),
         help="override the evidence policy profile",
     )
+    parser.add_argument(
+        "--producer",
+        default="azure-devops-gate",
+        help="evidence producer identifier for provenance output",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.path, args.profile))
+    raise SystemExit(main(args.path, args.profile, args.producer))
