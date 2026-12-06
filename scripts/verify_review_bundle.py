@@ -20,7 +20,7 @@ def _manifest_entries(path: Path) -> dict[str, str]:
                     normalized = raw_path.relative_to(path.parent)
                 except ValueError as exc:
                     raise ValueError(
-                        "checksum manifest entries must stay inside the bundle"
+                        "checksum manifest entries must not contain paths"
                     ) from exc
                 if len(normalized.parts) != 1:
                     raise ValueError(
