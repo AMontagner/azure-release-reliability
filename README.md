@@ -50,7 +50,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Retain both healthy and failed deployment summaries so rollback decisions are reviewable after a run, including when a health gate fails.
 - Run summary generation, checksum validation, and artifact upload with always-run CI steps so failed gates still leave responder evidence.
 - Package promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a checksum-verified release-review artifact for one responder download.
-- Generate an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
+- Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Serialize verification runs per ref and cap the CI job runtime to prevent stale or hung release decisions.
 - Verify SHA-256 checksums for incident summaries before CI upload and retain the checksum manifest with the handoff artifacts.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
@@ -131,7 +131,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
 12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, and deploymentMaxLatencyMs.
-13. Serialize verification runs per ref and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, and package the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and a commit/run index as a second checksum-verified review artifact.
+13. Serialize verification runs per ref and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, and use the tested review-index script to package the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata as a second checksum-verified review artifact.
 14. Compare candidate evidence with the stable revision before shifting traffic.
 15. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 16. Render the SLO diff to quantify success-rate and latency movement.

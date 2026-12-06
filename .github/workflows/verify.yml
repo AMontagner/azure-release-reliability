@@ -110,26 +110,7 @@ jobs:
           python scripts/render_slo_burn.py examples/slo-burn-rate-evidence.json --profile staging --label service=orders --label environment=staging > artifacts/release-review/slo-burn-rate.prom
           python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production --format prometheus --label service=orders --label environment=production > artifacts/release-review/rollback-metrics.prom
           python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production --format prometheus --label region=east-2 > artifacts/release-review/timeline-metrics.prom
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          root = Path("artifacts/release-review")
-          files = sorted(path.name for path in root.iterdir() if path.is_file())
-          payload = {
-              "artifact": "release-review-evidence",
-              "checksum_manifest": "SHA256SUMS",
-              "commit": os.environ.get("GITHUB_SHA"),
-              "files": files,
-              "run_id": os.environ.get("GITHUB_RUN_ID"),
-              "workflow": os.environ.get("GITHUB_WORKFLOW"),
-          }
-          (root / "index.json").write_text(
-              json.dumps(payload, indent=2) + "\n",
-              encoding="utf-8",
-          )
-          PY
+          python scripts/build_review_index.py artifacts/release-review --output artifacts/release-review/index.json
       - name: Verify release review evidence integrity
         if: always()
         shell: bash

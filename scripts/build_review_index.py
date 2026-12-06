@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Generate a machine-readable release-review artifact index."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+
+def build_review_index(
+    review_dir: str | Path,
+    *,
+    commit: str | None = None,
+    run_id: str | None = None,
+    workflow: str | None = None,
+) -> dict[str, object]:
+    root = Path(review_dir)
+    files = sorted(
+        path.name
+        for path in root.iterdir()
+        if path.is_file() and path.name != "index.json"
+    )
+    return {
+        "artifact": "release-review-evidence",
+        "checksum_manifest": "SHA256SUMS",
+        "commit": commit if commit is not None else os.environ.get("GITHUB_SHA"),
+        "files": files,
+        "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
+        "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
+    }
+
+
+def main(
+    review_dir: str,
+    output_path: str | None = None,
+    commit: str | None = None,
+    run_id: str | None = None,
+    workflow: str | None = None,
+) -> int:
+    try:
+        payload = build_review_index(
+            review_dir,
+            commit=commit,
+            run_id=run_id,
+            workflow=workflow,
+        )
+        target = Path(output_path) if output_path else Path(review_dir) / "index.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(payload, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))
+        return 2
+
+    print(json.dumps(payload, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("review_dir")
+    parser.add_argument("--output", dest="output_path")
+    parser.add_argument("--commit")
+    parser.add_argument("--run-id")
+    parser.add_argument("--workflow")
+    args = parser.parse_args()
+    raise SystemExit(
+        main(
+            args.review_dir,
+            args.output_path,
+            args.commit,
+            args.run_id,
+            args.workflow,
+        )
+    )
