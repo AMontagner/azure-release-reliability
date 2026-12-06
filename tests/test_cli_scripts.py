@@ -33,6 +33,28 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertTrue(summary["incident"]["recovered"])
         self.assertEqual(summary["evidence_producer"], "azure-monitor")
         self.assertEqual(summary["policy_profile"], "staging")
+    def test_failed_json_format_preserves_rollback_decision(self):
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "artifacts" / "failed-incident-summary.json"
+            with redirect_stdout(output):
+                result = main(
+                    "examples/failed-deployment-evidence.json",
+                    "production",
+                    "azure-monitor",
+                    "json",
+                    str(summary_path),
+                )
+
+            self.assertEqual(result, 1)
+            summary = json.loads(output.getvalue())
+            persisted = json.loads(summary_path.read_text(encoding="utf-8"))
+            self.assertEqual(summary, persisted)
+        self.assertEqual(summary["deployment_health"], "unhealthy")
+        self.assertEqual(summary["deployment_decision"], "rollback")
+        self.assertTrue(summary["rollback_recommended"])
+        self.assertEqual(summary["incident"]["severity"], "critical")
+        self.assertFalse(summary["incident"]["recovered"])
 
 
 if __name__ == "__main__":

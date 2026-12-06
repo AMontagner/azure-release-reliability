@@ -54,11 +54,19 @@ jobs:
           python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json
           --profile staging --format json
           --summary-file artifacts/incident-summary.json
-      - name: Upload incident summary artifact
+      - name: Render failed incident summary artifact
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          python scripts/azure_devops_gate.py examples/failed-deployment-evidence.json --profile production --format json --summary-file artifacts/failed-incident-summary.json
+          status=$?
+          test "$status" -eq 1
+      - name: Upload incident summary artifacts
         uses: actions/upload-artifact@v4
         with:
           name: deployment-incident-summary
-          path: artifacts/incident-summary.json
+          path: artifacts/*.json
           if-no-files-found: error
           retention-days: 7
       - name: Render promotion report
