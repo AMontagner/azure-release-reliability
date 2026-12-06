@@ -14,7 +14,7 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     for line in path.read_text(encoding="utf-8").splitlines():
         digest, separator, name = line.partition("  ")
         if separator and digest and name:
-            entries[name] = digest
+            entries[Path(name).name] = digest
     return entries
 
 
@@ -32,7 +32,7 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         return {"files": [], "valid": False, "errors": [str(exc)]}
 
-    expected = set(listed)
+    expected = set(listed) | {"index.json"}
     if set(entries) != expected:
         errors.append("checksum manifest does not match index files")
 
