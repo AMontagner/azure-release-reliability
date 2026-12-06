@@ -66,10 +66,6 @@ jobs:
         run: |
           sha256sum artifacts/*.json > artifacts/SHA256SUMS
           sha256sum --check artifacts/SHA256SUMS
-      - name: Verify incident summary artifact integrity
-        run: |
-          sha256sum artifacts/*.json > artifacts/SHA256SUMS
-          sha256sum --check artifacts/SHA256SUMS
       - name: Upload incident summary artifacts
         uses: actions/upload-artifact@v4
         with:
