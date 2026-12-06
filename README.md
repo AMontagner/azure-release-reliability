@@ -45,6 +45,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish incident severity, recovery state, and responder action as Azure DevOps output variables.
 - Publish sanitized incident reasons as an Azure DevOps output variable for downstream triage and release notes.
 - Emit a stable JSON incident summary for non-Azure automation and release records.
+- Persist the JSON incident summary as a release artifact for handoff retention.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, triage assessment, and next action.
 - Include the evidence provenance digest in incident handoffs for responder correlation.
@@ -73,6 +74,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging
     python scripts/azure_devops_gate.py examples/deployment-evidence.json --producer azure-monitor
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging --format json
+    python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging --format json --summary-file /tmp/incident-summary.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
     python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production
@@ -82,7 +84,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
 
-The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before promotion, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands or a machine-readable incident summary, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff with its normalized triage assessment, and compare canary promotion evidence.
+The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before promotion, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands or a machine-readable incident summary, optionally persist that summary for retention, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff with its normalized triage assessment, and compare canary promotion evidence.
 
 ## Evidence contract
 

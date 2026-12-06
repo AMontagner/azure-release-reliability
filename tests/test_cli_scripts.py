@@ -1,6 +1,8 @@
 import io
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from contextlib import redirect_stdout
 
 from scripts.azure_devops_gate import main
@@ -9,16 +11,20 @@ from scripts.azure_devops_gate import main
 class AzureDevOpsCliTests(unittest.TestCase):
     def test_json_format_exposes_incident_summary(self):
         output = io.StringIO()
-        with redirect_stdout(output):
-            result = main(
-                "examples/profiled-deployment-evidence.json",
-                "staging",
-                "azure-monitor",
-                "json",
-            )
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "incident-summary.json"
+            with redirect_stdout(output):
+                result = main(
+                    "examples/profiled-deployment-evidence.json",
+                    "staging",
+                    "azure-monitor",
+                    "json",
+                    str(summary_path),
+                )
 
         self.assertEqual(result, 0)
         summary = json.loads(output.getvalue())
+        self.assertEqual(summary, json.loads(summary_path.read_text(encoding="utf-8")))
         self.assertEqual(summary["deployment_health"], "healthy")
         self.assertEqual(summary["deployment_decision"], "continue")
         self.assertFalse(summary["rollback_recommended"])

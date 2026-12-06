@@ -42,6 +42,7 @@ def main(
     profile: str | None = None,
     producer: str = "azure-devops-gate",
     output_format: str = "commands",
+    summary_path: str | None = None,
 ) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -73,7 +74,13 @@ def main(
         return 2
 
     if output_format == "json":
-        print(json.dumps(incident_summary(verdict, provenance, selected_profile), sort_keys=True))
+        summary = json.dumps(
+            incident_summary(verdict, provenance, selected_profile),
+            sort_keys=True,
+        ) + "\n"
+        if summary_path:
+            Path(summary_path).write_text(summary, encoding="utf-8")
+        print(summary, end="")
     else:
         for command in pipeline_commands(
             verdict,
@@ -105,5 +112,10 @@ if __name__ == "__main__":
         default="commands",
         help="output Azure DevOps commands or a machine-readable incident summary",
     )
+    parser.add_argument(
+        "--summary-file",
+        dest="summary_path",
+        help="write JSON incident summaries to this file when --format json is selected",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.path, args.profile, args.producer, args.output_format))
+    raise SystemExit(main(args.path, args.profile, args.producer, args.output_format, args.summary_path))
