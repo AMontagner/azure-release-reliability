@@ -113,6 +113,7 @@ jobs:
           python scripts/render_slo_burn.py examples/slo-burn-rate-evidence.json --profile staging --label service=orders --label environment=staging > artifacts/release-review/slo-burn-rate.prom
           python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production --format prometheus --label service=orders --label environment=production > artifacts/release-review/rollback-metrics.prom
           python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production --format prometheus --label region=east-2 > artifacts/release-review/timeline-metrics.prom
+          python scripts/build_review_context.py artifacts/release-review/review-context.json
           python scripts/build_review_index.py artifacts/release-review --output artifacts/release-review/index.json
       - name: Verify release review evidence integrity
         if: always()
@@ -122,6 +123,8 @@ jobs:
           sha256sum --check artifacts/release-review/SHA256SUMS
           verification="$(python scripts/verify_review_bundle.py artifacts/release-review)"
           printf '%s\n' "$verification"
+          context_verification="$(python scripts/verify_review_context.py artifacts/release-review/index.json artifacts/release-review/review-context.json)"
+          printf '%s\n' "$context_verification"
           {
             echo ""
             echo "### Offline verifier result"
@@ -151,6 +154,12 @@ jobs:
             echo "- Trigger: \`$GITHUB_EVENT_NAME\`"
             echo "- Ref: \`$GITHUB_REF\`"
             echo '- Checksum manifest: `SHA256SUMS`'
+            echo ""
+            echo "### Machine-readable review context"
+            echo ""
+            echo '```json'
+            cat artifacts/release-review/review-context.json
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Compare stable and candidate evidence
         run: python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json

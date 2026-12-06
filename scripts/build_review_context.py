@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Build a machine-readable GitHub Actions context for a release review."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+from typing import Mapping
+
+CONTEXT_FIELDS = (
+    "artifact",
+    "checksum_manifest",
+    "commit",
+    "event",
+    "ref",
+    "run_id",
+    "workflow",
+)
+
+
+def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    env = os.environ if environ is None else environ
+    context = {
+        "artifact": "release-review-evidence",
+        "checksum_manifest": "SHA256SUMS",
+        "commit": env.get("GITHUB_SHA", ""),
+        "event": env.get("GITHUB_EVENT_NAME", ""),
+        "ref": env.get("GITHUB_REF", ""),
+        "run_id": env.get("GITHUB_RUN_ID", ""),
+        "workflow": env.get("GITHUB_WORKFLOW", ""),
+    }
+    missing = [field for field in CONTEXT_FIELDS if not context[field].strip()]
+    if missing:
+        raise ValueError("missing GitHub context: " + ", ".join(missing))
+    return context
+
+
+def main(output_path: str) -> int:
+    try:
+        context = build_review_context()
+        target = Path(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(context, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))
+        return 2
+
+    print(json.dumps(context, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output_path")
+    args = parser.parse_args()
+    raise SystemExit(main(args.output_path))

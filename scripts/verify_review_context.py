@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Verify that the release-review context matches its evidence index."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+CONTEXT_FIELDS = (
+    "artifact",
+    "checksum_manifest",
+    "commit",
+    "event",
+    "ref",
+    "run_id",
+    "workflow",
+)
+
+
+def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str, object]:
+    errors: list[str] = []
+    try:
+        index = json.loads(Path(index_path).read_text(encoding="utf-8"))
+        context = json.loads(Path(context_path).read_text(encoding="utf-8"))
+        if not isinstance(index, dict):
+            raise ValueError("review index must be an object")
+        if not isinstance(context, dict):
+            raise ValueError("review context must be an object")
+        expected = {}
+        for field in CONTEXT_FIELDS:
+            value = index.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"review index {field} metadata is required")
+            expected[field] = value
+        if context != expected:
+            errors.append("review context does not match review index")
+    except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        return {"fields": [], "valid": False, "errors": [str(exc)]}
+
+    return {
+        "fields": list(CONTEXT_FIELDS),
+        "valid": not errors,
+        "errors": errors,
+    }
+
+
+def main(index_path: str, context_path: str) -> int:
+    result = verify_context(index_path, context_path)
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["valid"] else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("index_path")
+    parser.add_argument("context_path")
+    args = parser.parse_args()
+    raise SystemExit(main(args.index_path, args.context_path))

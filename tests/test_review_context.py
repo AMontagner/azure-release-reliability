@@ -1,0 +1,91 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.build_review_context import build_review_context
+from scripts.verify_review_context import verify_context
+
+
+class ReviewContextTests(unittest.TestCase):
+    def _metadata(self) -> dict[str, str]:
+        return {
+            "GITHUB_SHA": "abc123",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_RUN_ID": "42",
+            "GITHUB_WORKFLOW": "verify",
+        }
+
+    def test_build_context_requires_and_preserves_github_metadata(self):
+        context = build_review_context(self._metadata())
+
+        self.assertEqual(context["artifact"], "release-review-evidence")
+        self.assertEqual(context["checksum_manifest"], "SHA256SUMS")
+        self.assertEqual(context["commit"], "abc123")
+        self.assertEqual(context["event"], "push")
+        self.assertEqual(context["ref"], "refs/heads/main")
+        self.assertEqual(context["run_id"], "42")
+        self.assertEqual(context["workflow"], "verify")
+
+    def test_missing_metadata_is_rejected(self):
+        metadata = self._metadata()
+        del metadata["GITHUB_REF"]
+
+        with self.assertRaisesRegex(ValueError, "missing GitHub context: ref"):
+            build_review_context(metadata)
+
+    def test_matching_context_is_verified(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": ["review-context.json"],
+            "ref": context["ref"],
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_context_drift_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": [],
+            "ref": context["ref"],
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+        }
+        context["ref"] = "refs/heads/feature"
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review context does not match review index", result["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()
