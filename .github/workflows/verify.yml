@@ -49,6 +49,18 @@ jobs:
         run: python scripts/triage_incident.py examples/failed-deployment-evidence.json examples/rollback-evidence.json --stable-path examples/deployment-evidence.json --profile production
       - name: Emit Azure DevOps gate commands
         run: python scripts/azure_devops_gate.py examples/deployment-evidence.json
+      - name: Render incident summary artifact
+        run: >-
+          python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json
+          --profile staging --format json
+          --summary-file artifacts/incident-summary.json
+      - name: Upload incident summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-incident-summary
+          path: artifacts/incident-summary.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Render promotion report
         run: python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
       - name: Render SLO diff

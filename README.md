@@ -46,6 +46,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish sanitized incident reasons as an Azure DevOps output variable for downstream triage and release notes.
 - Emit a stable JSON incident summary for non-Azure automation and release records.
 - Persist the JSON incident summary as a release artifact for handoff retention.
+- Publish the incident summary from CI as a seven-day downloadable artifact for responder review.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, triage assessment, and next action.
 - Include the evidence provenance digest in incident handoffs for responder correlation.
@@ -124,6 +125,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
 12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, and deploymentMaxLatencyMs.
+13. Persist the machine-readable incident summary from the gate and upload it as a short-lived CI artifact for handoff review.
 13. Compare candidate evidence with the stable revision before shifting traffic.
 14. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 15. Render the SLO diff to quantify success-rate and latency movement.
@@ -140,7 +142,7 @@ This repository intentionally uses local fixtures instead of paid Azure resource
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate and its retained incident-summary artifact, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 

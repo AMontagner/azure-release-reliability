@@ -79,9 +79,7 @@ def main(
             sort_keys=True,
         ) + "\n"
         if summary_path:
-            target = Path(summary_path)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(summary, encoding="utf-8")
+            Path(summary_path).write_text(summary, encoding="utf-8")
         print(summary, end="")
     else:
         for command in pipeline_commands(
