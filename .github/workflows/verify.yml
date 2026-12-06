@@ -148,6 +148,8 @@ jobs:
             echo '- Artifact: `release-review-evidence`'
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Workflow run: [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            echo "- Trigger: \`$GITHUB_EVENT_NAME\`"
+            echo "- Ref: \`$GITHUB_REF\`"
             echo '- Checksum manifest: `SHA256SUMS`'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Compare stable and candidate evidence
