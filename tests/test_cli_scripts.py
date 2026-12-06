@@ -12,7 +12,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
     def test_json_format_exposes_incident_summary(self):
         output = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
-            summary_path = Path(directory) / "incident-summary.json"
+            summary_path = Path(directory) / "artifacts" / "incident-summary.json"
             with redirect_stdout(output):
                 result = main(
                     "examples/profiled-deployment-evidence.json",
@@ -22,9 +22,10 @@ class AzureDevOpsCliTests(unittest.TestCase):
                     str(summary_path),
                 )
 
-        self.assertEqual(result, 0)
-        summary = json.loads(output.getvalue())
-        self.assertEqual(summary, json.loads(summary_path.read_text(encoding="utf-8")))
+            self.assertEqual(result, 0)
+            summary = json.loads(output.getvalue())
+            persisted = json.loads(summary_path.read_text(encoding="utf-8"))
+            self.assertEqual(summary, persisted)
         self.assertEqual(summary["deployment_health"], "healthy")
         self.assertEqual(summary["deployment_decision"], "continue")
         self.assertFalse(summary["rollback_recommended"])
