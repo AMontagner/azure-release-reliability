@@ -14,8 +14,19 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     for line in path.read_text(encoding="utf-8").splitlines():
         digest, separator, name = line.partition("  ")
         if separator and digest and name:
-            if Path(name).name != name:
-                raise ValueError("checksum manifest entries must not contain paths")
+            raw_path = Path(name)
+            if raw_path.name != name:
+                try:
+                    normalized = raw_path.relative_to(path.parent)
+                except ValueError as exc:
+                    raise ValueError(
+                        "checksum manifest entries must stay inside the bundle"
+                    ) from exc
+                if len(normalized.parts) != 1:
+                    raise ValueError(
+                        "checksum manifest entries must be direct bundle files"
+                    )
+                name = normalized.name
             if name in entries:
                 raise ValueError("checksum manifest contains duplicate entries")
             entries[name] = digest

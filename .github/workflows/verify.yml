@@ -145,10 +145,10 @@ jobs:
           {
             echo "## Release review evidence"
             echo ""
-            echo "- Artifact: `release-review-evidence`"
-            echo "- Commit: `$GITHUB_SHA`"
+            echo '- Artifact: `release-review-evidence`'
+            echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Workflow run: [$GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
-            echo "- Checksum manifest: `SHA256SUMS`"
+            echo '- Checksum manifest: `SHA256SUMS`'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Compare stable and candidate evidence
         run: python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
