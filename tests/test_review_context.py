@@ -54,6 +54,7 @@ class ReviewContextTests(unittest.TestCase):
             "event": context["event"],
             "files": ["review-context.json"],
             "ref": context["ref"],
+            "retention_days": context["retention_days"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
         }
@@ -79,6 +80,7 @@ class ReviewContextTests(unittest.TestCase):
             "event": context["event"],
             "files": [],
             "ref": context["ref"],
+            "retention_days": context["retention_days"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
         }
