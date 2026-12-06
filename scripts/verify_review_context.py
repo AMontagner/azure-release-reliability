@@ -13,6 +13,7 @@ CONTEXT_FIELDS = (
     "commit",
     "event",
     "ref",
+    "retention_days",
     "run_id",
     "workflow",
 )

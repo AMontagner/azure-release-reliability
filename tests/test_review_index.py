@@ -21,6 +21,7 @@ class ReviewIndexTests(unittest.TestCase):
                 workflow="verify",
                 event="push",
                 ref="refs/heads/main",
+                retention_days="7",
             )
 
         self.assertEqual(
@@ -32,6 +33,7 @@ class ReviewIndexTests(unittest.TestCase):
                 "event": "push",
                 "files": ["promotion-report.json", "timeline-metrics.prom"],
                 "ref": "refs/heads/main",
+                "retention_days": "7",
                 "run_id": "42",
                 "workflow": "verify",
             },
@@ -53,6 +55,7 @@ class ReviewIndexTests(unittest.TestCase):
                     "workflow-name",
                     "workflow-event",
                     "refs/pull/7/merge",
+                    "7",
                 )
 
             self.assertEqual(result, 0)

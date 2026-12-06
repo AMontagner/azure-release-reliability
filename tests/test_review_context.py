@@ -15,6 +15,7 @@ class ReviewContextTests(unittest.TestCase):
             "GITHUB_REF": "refs/heads/main",
             "GITHUB_RUN_ID": "42",
             "GITHUB_WORKFLOW": "verify",
+            "REVIEW_RETENTION_DAYS": "7",
         }
 
     def test_build_context_requires_and_preserves_github_metadata(self):
@@ -25,8 +26,16 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["commit"], "abc123")
         self.assertEqual(context["event"], "push")
         self.assertEqual(context["ref"], "refs/heads/main")
+        self.assertEqual(context["retention_days"], "7")
         self.assertEqual(context["run_id"], "42")
         self.assertEqual(context["workflow"], "verify")
+
+    def test_invalid_retention_window_is_rejected(self):
+        metadata = self._metadata()
+        metadata["REVIEW_RETENTION_DAYS"] = "0"
+
+        with self.assertRaisesRegex(ValueError, "retention_days must be a positive integer"):
+            build_review_context(metadata)
 
     def test_missing_metadata_is_rejected(self):
         metadata = self._metadata()

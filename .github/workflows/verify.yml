@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 10
     env:
       PYTHONPATH: src
+      REVIEW_RETENTION_DAYS: "7"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,7 +84,7 @@ jobs:
           name: deployment-incident-summary
           path: artifacts/*
           if-no-files-found: error
-          retention-days: 7
+          retention-days: ${{ env.REVIEW_RETENTION_DAYS }}
       - name: Render promotion report
         run: python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
       - name: Render SLO diff
@@ -140,7 +141,7 @@ jobs:
           name: release-review-evidence
           path: artifacts/release-review/*
           if-no-files-found: error
-          retention-days: 7
+          retention-days: ${{ env.REVIEW_RETENTION_DAYS }}
       - name: Summarize release review evidence
         if: always()
         shell: bash

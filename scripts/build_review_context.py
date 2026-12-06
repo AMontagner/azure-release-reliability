@@ -15,6 +15,7 @@ CONTEXT_FIELDS = (
     "commit",
     "event",
     "ref",
+    "retention_days",
     "run_id",
     "workflow",
 )
@@ -28,12 +29,15 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         "commit": env.get("GITHUB_SHA", ""),
         "event": env.get("GITHUB_EVENT_NAME", ""),
         "ref": env.get("GITHUB_REF", ""),
+        "retention_days": env.get("REVIEW_RETENTION_DAYS", ""),
         "run_id": env.get("GITHUB_RUN_ID", ""),
         "workflow": env.get("GITHUB_WORKFLOW", ""),
     }
     missing = [field for field in CONTEXT_FIELDS if not context[field].strip()]
     if missing:
         raise ValueError("missing GitHub context: " + ", ".join(missing))
+    if not context["retention_days"].isdigit() or int(context["retention_days"]) < 1:
+        raise ValueError("retention_days must be a positive integer")
     return context
 
 

@@ -17,6 +17,7 @@ def build_review_index(
     workflow: str | None = None,
     event: str | None = None,
     ref: str | None = None,
+    retention_days: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
     files = sorted(
@@ -31,6 +32,7 @@ def build_review_index(
         "event": event if event is not None else os.environ.get("GITHUB_EVENT_NAME"),
         "files": files,
         "ref": ref if ref is not None else os.environ.get("GITHUB_REF"),
+        "retention_days": retention_days if retention_days is not None else os.environ.get("REVIEW_RETENTION_DAYS"),
         "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
         "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
     }
@@ -44,6 +46,7 @@ def main(
     workflow: str | None = None,
     event: str | None = None,
     ref: str | None = None,
+    retention_days: str | None = None,
 ) -> int:
     try:
         payload = build_review_index(
@@ -53,6 +56,7 @@ def main(
             workflow=workflow,
             event=event,
             ref=ref,
+            retention_days=retention_days,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -77,6 +81,7 @@ if __name__ == "__main__":
     parser.add_argument("--workflow")
     parser.add_argument("--event")
     parser.add_argument("--ref")
+    parser.add_argument("--retention-days")
     args = parser.parse_args()
     raise SystemExit(
         main(
@@ -87,5 +92,6 @@ if __name__ == "__main__":
             args.workflow,
             args.event,
             args.ref,
+            args.retention_days,
         )
     )
