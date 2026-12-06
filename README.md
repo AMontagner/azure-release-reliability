@@ -52,6 +52,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Package promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a checksum-verified release-review artifact for one responder download.
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
+- Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
