@@ -49,7 +49,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish the incident summary from CI as a seven-day downloadable artifact for responder review.
 - Retain both healthy and failed deployment summaries so rollback decisions are reviewable after a run, including when a health gate fails.
 - Run summary generation, checksum validation, and artifact upload with always-run CI steps so failed gates still leave responder evidence.
-- Package promotion, SLO-diff, timeline, and handoff outputs as a checksum-verified release-review artifact for one responder download.
+- Package promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a checksum-verified release-review artifact for one responder download.
 - Verify SHA-256 checksums for incident summaries before CI upload and retain the checksum manifest with the handoff artifacts.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
 - Render a structured incident handoff with the deployment, SLO policy, failed probes, triage assessment, and next action.
@@ -129,7 +129,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
 12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, and deploymentMaxLatencyMs.
-13. Persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, and package the promotion, SLO-diff, timeline, and handoff outputs as a second checksum-verified review artifact.
+13. Persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, and package the promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a second checksum-verified review artifact.
 14. Compare candidate evidence with the stable revision before shifting traffic.
 15. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 16. Render the SLO diff to quantify success-rate and latency movement.
@@ -146,7 +146,7 @@ This repository intentionally uses local fixtures instead of paid Azure resource
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle with retention metadata and Prometheus health/SLO/rollback metrics, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 

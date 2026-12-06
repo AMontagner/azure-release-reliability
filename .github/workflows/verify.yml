@@ -76,29 +76,6 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 7
-      - name: Render release review evidence
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p artifacts/release-review
-          python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json > artifacts/release-review/promotion-report.json
-          python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json > artifacts/release-review/slo-diff.json
-          python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production > artifacts/release-review/incident-timeline.json
-          python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production > artifacts/release-review/incident-handoff.txt
-      - name: Verify release review evidence integrity
-        if: always()
-        shell: bash
-        run: |
-          sha256sum artifacts/release-review/* > artifacts/release-review/SHA256SUMS
-          sha256sum --check artifacts/release-review/SHA256SUMS
-      - name: Upload release review evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-review-evidence
-          path: artifacts/release-review/*
-          if-no-files-found: error
-          retention-days: 7
       - name: Render promotion report
         run: python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
       - name: Render SLO diff
@@ -113,5 +90,34 @@ jobs:
         run: python scripts/verify_retention.py /tmp/retention-manifest.json
       - name: Render incident handoff
         run: python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
+
+      - name: Render release review evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p artifacts/release-review
+          cp /tmp/retention-manifest.json artifacts/release-review/retention-manifest.json
+          python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json > artifacts/release-review/promotion-report.json
+          python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json > artifacts/release-review/slo-diff.json
+          python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production > artifacts/release-review/incident-timeline.json
+          python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production > artifacts/release-review/incident-handoff.txt
+          python scripts/render_metrics.py examples/deployment-evidence.json --profile production --label service=orders --label environment=production > artifacts/release-review/deployment-metrics.prom
+          python scripts/render_slo_burn.py examples/slo-burn-rate-evidence.json --profile staging --label service=orders --label environment=staging > artifacts/release-review/slo-burn-rate.prom
+          python scripts/verify_rollback.py examples/deployment-evidence.json examples/rollback-evidence.json --profile production --format prometheus --label service=orders --label environment=production > artifacts/release-review/rollback-metrics.prom
+          python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production --format prometheus --label region=east-2 > artifacts/release-review/timeline-metrics.prom
+      - name: Verify release review evidence integrity
+        if: always()
+        shell: bash
+        run: |
+          sha256sum artifacts/release-review/* > artifacts/release-review/SHA256SUMS
+          sha256sum --check artifacts/release-review/SHA256SUMS
+      - name: Upload release review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-review-evidence
+          path: artifacts/release-review/*
+          if-no-files-found: error
+          retention-days: 7
       - name: Compare stable and candidate evidence
         run: python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
