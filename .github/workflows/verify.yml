@@ -120,7 +120,16 @@ jobs:
         run: |
           sha256sum artifacts/release-review/* > artifacts/release-review/SHA256SUMS
           sha256sum --check artifacts/release-review/SHA256SUMS
-          python scripts/verify_review_bundle.py artifacts/release-review
+          verification="$(python scripts/verify_review_bundle.py artifacts/release-review)"
+          printf '%s\n' "$verification"
+          {
+            echo ""
+            echo "### Offline verifier result"
+            echo ""
+            echo '```json'
+            echo "$verification"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload release review evidence
         if: always()
         uses: actions/upload-artifact@v4

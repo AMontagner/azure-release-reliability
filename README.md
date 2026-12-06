@@ -53,6 +53,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
+- Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
 - Serialize verification runs per ref and cap the CI job runtime to prevent stale or hung release decisions.
 - Verify SHA-256 checksums for incident summaries before CI upload and retain the checksum manifest with the handoff artifacts.
@@ -135,7 +136,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
 12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, and deploymentMaxLatencyMs.
-13. Allow manual reruns, serialize verification runs per ref, and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, use the tested review-index script and offline bundle verifier to package and validate the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata as a second checksum-verified review artifact, and publish its link and checksum manifest in the job summary.
+13. Allow manual reruns, serialize verification runs per ref, and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, use the tested review-index script and offline bundle verifier to package and validate the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata as a second checksum-verified review artifact, and publish its link, checksum manifest, and structured verifier result in the job summary.
 14. Compare candidate evidence with the stable revision before shifting traffic.
 15. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 16. Render the SLO diff to quantify success-rate and latency movement.
