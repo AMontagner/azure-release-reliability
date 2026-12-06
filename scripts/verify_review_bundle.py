@@ -14,7 +14,11 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     for line in path.read_text(encoding="utf-8").splitlines():
         digest, separator, name = line.partition("  ")
         if separator and digest and name:
-            entries[Path(name).name] = digest
+            if Path(name).name != name:
+                raise ValueError("checksum manifest entries must not contain paths")
+            if name in entries:
+                raise ValueError("checksum manifest contains duplicate entries")
+            entries[name] = digest
     return entries
 
 
