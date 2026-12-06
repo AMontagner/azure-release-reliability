@@ -61,6 +61,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Include the evidence provenance digest in incident handoffs for responder correlation.
 - Include the selected policy profile in incident handoffs so responders know which SLO baseline was applied.
 - Run completely offline with Python's standard library.
+- Compile the source, scripts, and tests in CI before executing release checks.
 - Preserve incident-ready evidence that can be attached to a deployment record.
 
 ## Quick start
@@ -151,7 +152,7 @@ This repository intentionally uses local fixtures instead of paid Azure resource
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle with retention metadata and Prometheus health/SLO/rollback metrics, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, the Python compilation check, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle with retention metadata and Prometheus health/SLO/rollback metrics, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 
