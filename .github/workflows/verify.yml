@@ -62,11 +62,19 @@ jobs:
           python scripts/azure_devops_gate.py examples/failed-deployment-evidence.json --profile production --format json --summary-file artifacts/failed-incident-summary.json
           status=$?
           test "$status" -eq 1
+      - name: Verify incident summary artifact integrity
+        run: |
+          sha256sum artifacts/*.json > artifacts/SHA256SUMS
+          sha256sum --check artifacts/SHA256SUMS
+      - name: Verify incident summary artifact integrity
+        run: |
+          sha256sum artifacts/*.json > artifacts/SHA256SUMS
+          sha256sum --check artifacts/SHA256SUMS
       - name: Upload incident summary artifacts
         uses: actions/upload-artifact@v4
         with:
           name: deployment-incident-summary
-          path: artifacts/*.json
+          path: artifacts/*
           if-no-files-found: error
           retention-days: 7
       - name: Render promotion report
