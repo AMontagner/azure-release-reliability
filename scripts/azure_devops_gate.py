@@ -19,13 +19,29 @@ from azure_sre_observability import (  # noqa: E402
     get_policy_profile,
     pipeline_commands,
     validate_evidence,
+    assess_incident,
 )
 
+
+def incident_summary(verdict, provenance, policy_profile: str | None) -> dict[str, object]:
+    """Return stable JSON for release records and incident automation."""
+    return {
+        "deployment_health": "healthy" if verdict.healthy else "unhealthy",
+        "deployment_decision": "continue" if verdict.healthy else "rollback",
+        "rollback_recommended": not verdict.healthy,
+        "incident": assess_incident(verdict).as_dict(),
+        "evidence_sha256": provenance.evidence_sha256,
+        "evidence_producer": provenance.producer,
+        "policy_profile": policy_profile,
+        "success_rate": verdict.success_rate,
+        "max_latency_ms": verdict.max_latency_ms,
+    }
 
 def main(
     path: str,
     profile: str | None = None,
     producer: str = "azure-devops-gate",
+    output_format: str = "commands",
 ) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -56,13 +72,16 @@ def main(
         print(f"##vso[task.complete result=Failed;]invalid deployment evidence: {exc}")
         return 2
 
-    for command in pipeline_commands(
-        verdict,
-        provenance.evidence_sha256,
-        provenance.producer,
-        selected_profile,
-    ):
-        print(command)
+    if output_format == "json":
+        print(json.dumps(incident_summary(verdict, provenance, selected_profile), sort_keys=True))
+    else:
+        for command in pipeline_commands(
+            verdict,
+            provenance.evidence_sha256,
+            provenance.producer,
+            selected_profile,
+        ):
+            print(command)
     return 0 if verdict.healthy else 1
 
 
@@ -79,5 +98,12 @@ if __name__ == "__main__":
         default="azure-devops-gate",
         help="evidence producer identifier for provenance output",
     )
+    parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=("commands", "json"),
+        default="commands",
+        help="output Azure DevOps commands or a machine-readable incident summary",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.path, args.profile, args.producer))
+    raise SystemExit(main(args.path, args.profile, args.producer, args.output_format))
