@@ -1,0 +1,63 @@
+import hashlib
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from scripts.verify_review_bundle import main, verify_bundle
+
+
+class ReviewBundleTests(unittest.TestCase):
+    def _write_bundle(self, root: Path) -> None:
+        files = {
+            "index.json": json.dumps(
+                {
+                    "artifact": "release-review-evidence",
+                    "checksum_manifest": "SHA256SUMS",
+                    "commit": "abc",
+                    "files": ["handoff.txt", "metrics.prom"],
+                    "run_id": "42",
+                    "workflow": "verify",
+                }
+            )
+            + "\n",
+            "handoff.txt": "rollback verified\n",
+            "metrics.prom": "deployment_health 1\n",
+        }
+        for name, content in files.items():
+            (root / name).write_text(content, encoding="utf-8")
+        lines = []
+        for name in ["handoff.txt", "index.json", "metrics.prom"]:
+            digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+            lines.append(f"{digest}  {name}")
+        (root / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_valid_bundle_matches_index_and_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            result = verify_bundle(root)
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["files"], ["handoff.txt", "index.json", "metrics.prom"])
+        self.assertEqual(result["errors"], [])
+
+    def test_tampered_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "metrics.prom").write_text("deployment_health 0\n", encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                status = main(str(root))
+            result = json.loads(output.getvalue())
+
+        self.assertEqual(status, 1)
+        self.assertFalse(result["valid"])
+        self.assertIn("checksum mismatch: metrics.prom", result["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()

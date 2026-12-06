@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Verify a release-review index and its SHA-256 manifest."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def _manifest_entries(path: Path) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        digest, separator, name = line.partition("  ")
+        if separator and digest and name:
+            entries[name] = digest
+    return entries
+
+
+def verify_bundle(review_dir: str | Path) -> dict[str, object]:
+    root = Path(review_dir)
+    errors: list[str] = []
+    try:
+        index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+        listed = index["files"]
+        if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
+            raise ValueError("index files must be a list of names")
+        if any(Path(item).name != item for item in listed):
+            raise ValueError("index files must not contain paths")
+        entries = _manifest_entries(root / "SHA256SUMS")
+    except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return {"files": [], "valid": False, "errors": [str(exc)]}
+
+    expected = set(listed)
+    if set(entries) != expected:
+        errors.append("checksum manifest does not match index files")
+
+    for name in sorted(expected):
+        path = root / name
+        if not path.is_file():
+            errors.append(f"missing review file: {name}")
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if entries.get(name) != digest:
+            errors.append(f"checksum mismatch: {name}")
+
+    return {"files": sorted(expected), "valid": not errors, "errors": errors}
+
+
+def main(review_dir: str) -> int:
+    result = verify_bundle(review_dir)
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["valid"] else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("review_dir")
+    args = parser.parse_args()
+    raise SystemExit(main(args.review_dir))

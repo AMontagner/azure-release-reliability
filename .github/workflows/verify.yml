@@ -117,6 +117,7 @@ jobs:
         run: |
           sha256sum artifacts/release-review/* > artifacts/release-review/SHA256SUMS
           sha256sum --check artifacts/release-review/SHA256SUMS
+          python scripts/verify_review_bundle.py artifacts/release-review
       - name: Upload release review evidence
         if: always()
         uses: actions/upload-artifact@v4
