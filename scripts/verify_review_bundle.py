@@ -53,6 +53,8 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             raise ValueError("index files must be a list of names")
         if any(Path(item).name != item for item in listed):
             raise ValueError("index files must not contain paths")
+        if len(set(listed)) != len(listed):
+            raise ValueError("index files must not contain duplicates")
         entries = _manifest_entries(root / "SHA256SUMS")
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         return {"files": [], "valid": False, "errors": [str(exc)]}

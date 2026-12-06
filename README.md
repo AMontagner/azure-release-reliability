@@ -54,6 +54,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
+- Reject duplicate file declarations in the review index before checksum comparison.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
