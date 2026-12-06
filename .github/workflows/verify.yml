@@ -7,9 +7,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   health-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       PYTHONPATH: src
     steps:
