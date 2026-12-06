@@ -50,6 +50,7 @@ jobs:
       - name: Emit Azure DevOps gate commands
         run: python scripts/azure_devops_gate.py examples/deployment-evidence.json
       - name: Render incident summary artifact
+        if: always()
         run: >-
           python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json
           --profile staging --format json
@@ -63,10 +64,12 @@ jobs:
           status=$?
           test "$status" -eq 1
       - name: Verify incident summary artifact integrity
+        if: always()
         run: |
           sha256sum artifacts/*.json > artifacts/SHA256SUMS
           sha256sum --check artifacts/SHA256SUMS
       - name: Upload incident summary artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: deployment-incident-summary
