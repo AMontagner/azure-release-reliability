@@ -23,6 +23,12 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
     errors: list[str] = []
     try:
         index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+        if not isinstance(index, dict):
+            raise ValueError("review index must be an object")
+        if index.get("artifact") != "release-review-evidence":
+            raise ValueError("review index artifact name is invalid")
+        if index.get("checksum_manifest") != "SHA256SUMS":
+            raise ValueError("review index checksum manifest is invalid")
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")

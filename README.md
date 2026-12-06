@@ -51,7 +51,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Run summary generation, checksum validation, and artifact upload with always-run CI steps so failed gates still leave responder evidence.
 - Package promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a checksum-verified release-review artifact for one responder download.
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
-- Verify the review index and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
+- Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Serialize verification runs per ref and cap the CI job runtime to prevent stale or hung release decisions.
 - Verify SHA-256 checksums for incident summaries before CI upload and retain the checksum manifest with the handoff artifacts.
