@@ -53,6 +53,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
+- Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.

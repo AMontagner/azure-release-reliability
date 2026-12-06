@@ -15,6 +15,8 @@ def build_review_index(
     commit: str | None = None,
     run_id: str | None = None,
     workflow: str | None = None,
+    event: str | None = None,
+    ref: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
     files = sorted(
@@ -26,7 +28,9 @@ def build_review_index(
         "artifact": "release-review-evidence",
         "checksum_manifest": "SHA256SUMS",
         "commit": commit if commit is not None else os.environ.get("GITHUB_SHA"),
+        "event": event if event is not None else os.environ.get("GITHUB_EVENT_NAME"),
         "files": files,
+        "ref": ref if ref is not None else os.environ.get("GITHUB_REF"),
         "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
         "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
     }
@@ -38,6 +42,8 @@ def main(
     commit: str | None = None,
     run_id: str | None = None,
     workflow: str | None = None,
+    event: str | None = None,
+    ref: str | None = None,
 ) -> int:
     try:
         payload = build_review_index(
@@ -45,6 +51,8 @@ def main(
             commit=commit,
             run_id=run_id,
             workflow=workflow,
+            event=event,
+            ref=ref,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -67,6 +75,8 @@ if __name__ == "__main__":
     parser.add_argument("--commit")
     parser.add_argument("--run-id")
     parser.add_argument("--workflow")
+    parser.add_argument("--event")
+    parser.add_argument("--ref")
     args = parser.parse_args()
     raise SystemExit(
         main(
@@ -75,5 +85,7 @@ if __name__ == "__main__":
             args.commit,
             args.run_id,
             args.workflow,
+            args.event,
+            args.ref,
         )
     )

@@ -19,6 +19,8 @@ class ReviewIndexTests(unittest.TestCase):
                 commit="abc123",
                 run_id="42",
                 workflow="verify",
+                event="push",
+                ref="refs/heads/main",
             )
 
         self.assertEqual(
@@ -27,7 +29,9 @@ class ReviewIndexTests(unittest.TestCase):
                 "artifact": "release-review-evidence",
                 "checksum_manifest": "SHA256SUMS",
                 "commit": "abc123",
+                "event": "push",
                 "files": ["promotion-report.json", "timeline-metrics.prom"],
+                "ref": "refs/heads/main",
                 "run_id": "42",
                 "workflow": "verify",
             },
@@ -47,13 +51,18 @@ class ReviewIndexTests(unittest.TestCase):
                     "commit-sha",
                     "run-id",
                     "workflow-name",
+                    "workflow-event",
+                    "refs/pull/7/merge",
                 )
 
             self.assertEqual(result, 0)
             persisted = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(persisted["files"], ["a-first.json", "z-last.json"])
             self.assertEqual(persisted["commit"], "commit-sha")
-            self.assertEqual(json.loads(stdout.getvalue())["workflow"], "workflow-name")
+            output_payload = json.loads(stdout.getvalue())
+            self.assertEqual(output_payload["workflow"], "workflow-name")
+            self.assertEqual(output_payload["event"], "workflow-event")
+            self.assertEqual(output_payload["ref"], "refs/pull/7/merge")
 
 
 if __name__ == "__main__":

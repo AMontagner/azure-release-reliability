@@ -17,7 +17,9 @@ class ReviewBundleTests(unittest.TestCase):
                     "artifact": "release-review-evidence",
                     "checksum_manifest": "SHA256SUMS",
                     "commit": "abc",
+                    "event": "push",
                     "files": ["handoff.txt", "metrics.prom"],
+                    "ref": "refs/heads/main",
                     "run_id": "42",
                     "workflow": "verify",
                 }
