@@ -93,7 +93,7 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             r"[^/\s]{1,39}/[^/\s]{1,100}", index["repository"]
         ):
             raise ValueError(
-                "review index repository must use owner/name format with bounded names"
+                "review index repository must use owner/name format"
             )
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):

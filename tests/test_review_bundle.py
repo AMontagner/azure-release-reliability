@@ -128,7 +128,7 @@ class ReviewBundleTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn(
-            "review index repository must use owner/name format with bounded names",
+            "review index repository must use owner/name format",
             result["errors"],
         )
 
