@@ -61,6 +61,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Require promotion, SLO-diff, and review-context files before accepting a release-review bundle.
+- Publish the review-context verifier result in the job summary for immediate responder confirmation.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.

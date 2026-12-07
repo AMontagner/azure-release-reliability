@@ -133,6 +133,12 @@ jobs:
             echo '```json'
             echo "$verification"
             echo '```'
+            echo ""
+            echo "### Review context verification"
+            echo ""
+            echo '```json'
+            echo "$context_verification"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload release review evidence
         if: always()
