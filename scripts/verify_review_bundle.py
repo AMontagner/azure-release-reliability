@@ -89,6 +89,8 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             or not 1 <= int(index["retention_days"]) <= 90
         ):
             raise ValueError("review index retention_days must be between 1 and 90")
+        if not re.fullmatch(r"[^/\s]+/[^/\s]+", index["repository"]):
+            raise ValueError("review index repository must use owner/name format")
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")

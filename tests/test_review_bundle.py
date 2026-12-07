@@ -113,6 +113,25 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_invalid_repository_metadata_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index["repository"] = "azure-release-reliability"
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index repository must use owner/name format",
+            result["errors"],
+        )
+
     def test_invalid_metadata_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
