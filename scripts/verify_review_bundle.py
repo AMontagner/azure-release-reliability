@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
@@ -19,23 +20,26 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         digest, separator, name = line.partition("  ")
-        if separator and digest and name:
-            raw_path = Path(name)
-            if raw_path.name != name:
-                try:
-                    normalized = raw_path.relative_to(path.parent)
-                except ValueError as exc:
-                    raise ValueError(
-                        "checksum manifest entries must not contain paths"
-                    ) from exc
-                if len(normalized.parts) != 1:
-                    raise ValueError(
-                        "checksum manifest entries must be direct bundle files"
-                    )
-                name = normalized.name
-            if name in entries:
-                raise ValueError("checksum manifest contains duplicate entries")
-            entries[name] = digest
+        if not separator or not digest or not name:
+            raise ValueError("checksum manifest lines must use SHA-256 format")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("checksum manifest digests must be lowercase SHA-256")
+        raw_path = Path(name)
+        if raw_path.name != name:
+            try:
+                normalized = raw_path.relative_to(path.parent)
+            except ValueError as exc:
+                raise ValueError(
+                    "checksum manifest entries must not contain paths"
+                ) from exc
+            if len(normalized.parts) != 1:
+                raise ValueError(
+                    "checksum manifest entries must be direct bundle files"
+                )
+            name = normalized.name
+        if name in entries:
+            raise ValueError("checksum manifest contains duplicate entries")
+        entries[name] = digest
     return entries
 
 
