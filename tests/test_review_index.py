@@ -23,6 +23,7 @@ class ReviewIndexTests(unittest.TestCase):
                 ref="refs/heads/main",
                 repository="AMontagner/azure-release-reliability",
                 retention_days="7",
+                run_attempt="1",
             )
 
         self.assertEqual(
@@ -36,6 +37,7 @@ class ReviewIndexTests(unittest.TestCase):
                 "ref": "refs/heads/main",
                 "repository": "AMontagner/azure-release-reliability",
                 "retention_days": "7",
+                "run_attempt": "1",
                 "run_id": "42",
                 "workflow": "verify",
             },
@@ -59,6 +61,7 @@ class ReviewIndexTests(unittest.TestCase):
                     "refs/pull/7/merge",
                     "AMontagner/azure-release-reliability",
                     "7",
+                    "1",
                 )
 
             self.assertEqual(result, 0)
@@ -70,6 +73,7 @@ class ReviewIndexTests(unittest.TestCase):
             self.assertEqual(output_payload["event"], "workflow-event")
             self.assertEqual(output_payload["ref"], "refs/pull/7/merge")
             self.assertEqual(output_payload["repository"], "AMontagner/azure-release-reliability")
+            self.assertEqual(output_payload["run_attempt"], "1")
 
 
 if __name__ == "__main__":

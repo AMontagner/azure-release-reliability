@@ -19,6 +19,7 @@ def build_review_index(
     ref: str | None = None,
     repository: str | None = None,
     retention_days: str | None = None,
+    run_attempt: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
     files = sorted(
@@ -35,6 +36,7 @@ def build_review_index(
         "ref": ref if ref is not None else os.environ.get("GITHUB_REF"),
         "repository": repository if repository is not None else os.environ.get("GITHUB_REPOSITORY"),
         "retention_days": retention_days if retention_days is not None else os.environ.get("REVIEW_RETENTION_DAYS"),
+        "run_attempt": run_attempt if run_attempt is not None else os.environ.get("GITHUB_RUN_ATTEMPT"),
         "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
         "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
     }
@@ -50,6 +52,7 @@ def main(
     ref: str | None = None,
     repository: str | None = None,
     retention_days: str | None = None,
+    run_attempt: str | None = None,
 ) -> int:
     try:
         payload = build_review_index(
@@ -61,6 +64,7 @@ def main(
             ref=ref,
             repository=repository,
             retention_days=retention_days,
+            run_attempt=run_attempt,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -87,6 +91,7 @@ if __name__ == "__main__":
     parser.add_argument("--ref")
     parser.add_argument("--repository")
     parser.add_argument("--retention-days")
+    parser.add_argument("--run-attempt")
     args = parser.parse_args()
     raise SystemExit(
         main(
@@ -99,5 +104,6 @@ if __name__ == "__main__":
             args.ref,
             args.repository,
             args.retention_days,
+            args.run_attempt,
         )
     )

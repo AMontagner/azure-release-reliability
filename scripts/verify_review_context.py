@@ -17,6 +17,7 @@ CONTEXT_FIELDS = (
     "ref",
     "repository",
     "retention_days",
+    "run_attempt",
     "run_id",
     "workflow",
 )
@@ -38,6 +39,8 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
                 raise ValueError(f"review index {field} metadata is required")
             if field == "retention_days" and (not value.isdigit() or not 1 <= int(value) <= MAX_RETENTION_DAYS):
                 raise ValueError(f"review index retention_days must be between 1 and {MAX_RETENTION_DAYS}")
+            if field == "run_attempt" and (not value.isdigit() or int(value) < 1):
+                raise ValueError("review index run_attempt must be a positive integer")
             expected[field] = value
         if context != expected:
             errors.append("review context does not match review index")

@@ -19,6 +19,7 @@ CONTEXT_FIELDS = (
     "ref",
     "repository",
     "retention_days",
+    "run_attempt",
     "run_id",
     "workflow",
 )
@@ -34,6 +35,7 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         "ref": env.get("GITHUB_REF", ""),
         "repository": env.get("GITHUB_REPOSITORY", ""),
         "retention_days": env.get("REVIEW_RETENTION_DAYS", ""),
+        "run_attempt": env.get("GITHUB_RUN_ATTEMPT", ""),
         "run_id": env.get("GITHUB_RUN_ID", ""),
         "workflow": env.get("GITHUB_WORKFLOW", ""),
     }
@@ -42,6 +44,8 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         raise ValueError("missing GitHub context: " + ", ".join(missing))
     if not context["retention_days"].isdigit() or not 1 <= int(context["retention_days"]) <= MAX_RETENTION_DAYS:
         raise ValueError(f"retention_days must be between 1 and {MAX_RETENTION_DAYS}")
+    if not context["run_attempt"].isdigit() or int(context["run_attempt"]) < 1:
+        raise ValueError("run_attempt must be a positive integer")
     return context
 
 

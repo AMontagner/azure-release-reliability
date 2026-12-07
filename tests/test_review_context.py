@@ -14,6 +14,7 @@ class ReviewContextTests(unittest.TestCase):
             "GITHUB_EVENT_NAME": "push",
             "GITHUB_REF": "refs/heads/main",
             "GITHUB_REPOSITORY": "AMontagner/azure-release-reliability",
+            "GITHUB_RUN_ATTEMPT": "1",
             "GITHUB_RUN_ID": "42",
             "GITHUB_WORKFLOW": "verify",
             "REVIEW_RETENTION_DAYS": "7",
@@ -29,6 +30,7 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["ref"], "refs/heads/main")
         self.assertEqual(context["repository"], "AMontagner/azure-release-reliability")
         self.assertEqual(context["retention_days"], "7")
+        self.assertEqual(context["run_attempt"], "1")
         self.assertEqual(context["run_id"], "42")
         self.assertEqual(context["workflow"], "verify")
 
@@ -44,6 +46,13 @@ class ReviewContextTests(unittest.TestCase):
         metadata["REVIEW_RETENTION_DAYS"] = "91"
 
         with self.assertRaisesRegex(ValueError, "retention_days must be between 1 and 90"):
+            build_review_context(metadata)
+
+    def test_invalid_run_attempt_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_RUN_ATTEMPT"] = "0"
+
+        with self.assertRaisesRegex(ValueError, "run_attempt must be a positive integer"):
             build_review_context(metadata)
 
     def test_missing_metadata_is_rejected(self):
@@ -65,6 +74,7 @@ class ReviewContextTests(unittest.TestCase):
             "ref": context["ref"],
             "repository": context["repository"],
             "retention_days": context["retention_days"],
+            "run_attempt": context["run_attempt"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
         }
@@ -119,6 +129,7 @@ class ReviewContextTests(unittest.TestCase):
             "ref": context["ref"],
             "repository": context["repository"],
             "retention_days": context["retention_days"],
+            "run_attempt": context["run_attempt"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
         }
