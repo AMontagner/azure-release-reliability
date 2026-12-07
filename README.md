@@ -64,6 +64,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Reject symlinked indexes, manifests, and review files before reading or hashing them.
+- Enforce a bounded review-file size before hashing release artifacts.
 - Require promotion, SLO-diff, and review-context files before accepting a release-review bundle.
 - Publish the review-context verifier result and deterministic review key in the job summary for immediate responder confirmation.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.

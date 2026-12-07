@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.verify_review_bundle import main, verify_bundle
+from scripts.verify_review_bundle import MAX_REVIEW_FILE_BYTES, main, verify_bundle
 
 
 class ReviewBundleTests(unittest.TestCase):
@@ -200,6 +200,20 @@ class ReviewBundleTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn("symlink review file: metrics.prom", result["errors"])
+
+    def test_oversized_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "metrics.prom").write_bytes(b"x" * (MAX_REVIEW_FILE_BYTES + 1))
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"review file exceeds {MAX_REVIEW_FILE_BYTES} bytes: metrics.prom",
+            result["errors"],
+        )
 
     def test_tampered_file_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:

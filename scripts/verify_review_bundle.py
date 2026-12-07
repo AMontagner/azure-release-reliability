@@ -8,6 +8,8 @@ import hashlib
 import json
 from pathlib import Path
 
+MAX_REVIEW_FILE_BYTES = 1_048_576
+
 REQUIRED_REVIEW_FILES = frozenset(
     {"promotion-report.json", "slo-diff.json", "review-context.json"}
 )
@@ -83,6 +85,9 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             continue
         if not path.is_file():
             errors.append(f"missing review file: {name}")
+            continue
+        if path.stat().st_size > MAX_REVIEW_FILE_BYTES:
+            errors.append(f"review file exceeds {MAX_REVIEW_FILE_BYTES} bytes: {name}")
             continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if entries.get(name) != digest:
