@@ -18,7 +18,7 @@ class ReviewBundleTests(unittest.TestCase):
                     "checksum_manifest": "SHA256SUMS",
                     "commit": "abc",
                     "event": "push",
-                    "files": ["handoff.txt", "metrics.prom"],
+                    "files": ["handoff.txt", "metrics.prom", "promotion-report.json", "review-context.json", "slo-diff.json"],
                     "ref": "refs/heads/main",
                     "run_id": "42",
                     "workflow": "verify",
@@ -27,11 +27,21 @@ class ReviewBundleTests(unittest.TestCase):
             + "\n",
             "handoff.txt": "rollback verified\n",
             "metrics.prom": "deployment_health 1\n",
+            "promotion-report.json": "{}\n",
+            "review-context.json": "{}\n",
+            "slo-diff.json": "{}\n",
         }
         for name, content in files.items():
             (root / name).write_text(content, encoding="utf-8")
         lines = []
-        for name in ["handoff.txt", "index.json", "metrics.prom"]:
+        for name in [
+            "handoff.txt",
+            "index.json",
+            "metrics.prom",
+            "promotion-report.json",
+            "review-context.json",
+            "slo-diff.json",
+        ]:
             digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
             lines.append(f"{digest}  {name}")
         (root / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -43,8 +53,37 @@ class ReviewBundleTests(unittest.TestCase):
             result = verify_bundle(root)
 
         self.assertTrue(result["valid"])
-        self.assertEqual(result["files"], ["handoff.txt", "index.json", "metrics.prom"])
+        self.assertEqual(
+            result["files"],
+            [
+                "handoff.txt",
+                "index.json",
+                "metrics.prom",
+                "promotion-report.json",
+                "review-context.json",
+                "slo-diff.json",
+            ],
+        )
         self.assertEqual(result["errors"], [])
+
+    def test_missing_required_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index["files"].remove("slo-diff.json")
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index missing required files: slo-diff.json",
+            result["errors"],
+        )
 
     def test_missing_required_file_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
