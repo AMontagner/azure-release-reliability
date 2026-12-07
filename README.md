@@ -56,6 +56,8 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject missing or out-of-range retention metadata so artifact expiry remains enforceable.
 - Reject unindexed bundle files so every uploaded evidence file is covered by verification.
 - Reject oversized checksum manifests before parsing so CI has a bounded input surface.
+- Fail closed on malformed text encoding so external evidence cannot terminate verification unexpectedly.
+- Return structured invalid results for non-UTF-8 indexes or checksum manifests instead of crashing.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.

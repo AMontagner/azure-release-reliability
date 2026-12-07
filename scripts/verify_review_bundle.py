@@ -100,7 +100,7 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
         if missing:
             raise ValueError("review index missing required files: " + ", ".join(missing))
         entries = _manifest_entries(manifest_path)
-    except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
+    except (KeyError, TypeError, ValueError, OSError, UnicodeError, json.JSONDecodeError) as exc:
         return {"files": [], "valid": False, "errors": [str(exc)]}
 
     expected = set(listed) | {"index.json"}

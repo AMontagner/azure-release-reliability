@@ -381,6 +381,28 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_non_utf8_index_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "index.json").write_bytes(b"\xff")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("decode" in error for error in result["errors"]))
+
+    def test_non_utf8_manifest_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "SHA256SUMS").write_bytes(b"\xff")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("decode" in error for error in result["errors"]))
+
     def test_oversized_manifest_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
