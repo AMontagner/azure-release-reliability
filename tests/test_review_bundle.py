@@ -1,5 +1,6 @@
 import hashlib
 import io
+import os
 import json
 import tempfile
 import unittest
@@ -185,6 +186,20 @@ class ReviewBundleTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn("checksum manifest contains duplicate entries", result["errors"])
+
+    def test_symlinked_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            outside = root / "outside.txt"
+            outside.write_text("deployment_health 1\n", encoding="utf-8")
+            (root / "metrics.prom").unlink()
+            os.symlink(outside, root / "metrics.prom")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("symlink review file: metrics.prom", result["errors"])
 
     def test_tampered_file_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:

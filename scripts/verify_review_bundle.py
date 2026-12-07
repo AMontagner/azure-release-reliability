@@ -41,7 +41,13 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
     root = Path(review_dir)
     errors: list[str] = []
     try:
-        index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+        index_path = root / "index.json"
+        manifest_path = root / "SHA256SUMS"
+        if index_path.is_symlink():
+            raise ValueError("review index must not be a symlink")
+        if manifest_path.is_symlink():
+            raise ValueError("checksum manifest must not be a symlink")
+        index = json.loads(index_path.read_text(encoding="utf-8"))
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")
         if index.get("artifact") != "release-review-evidence":
@@ -62,7 +68,7 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
         missing = sorted(REQUIRED_REVIEW_FILES - set(listed))
         if missing:
             raise ValueError("review index missing required files: " + ", ".join(missing))
-        entries = _manifest_entries(root / "SHA256SUMS")
+        entries = _manifest_entries(manifest_path)
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         return {"files": [], "valid": False, "errors": [str(exc)]}
 
@@ -72,6 +78,9 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
 
     for name in sorted(expected):
         path = root / name
+        if path.is_symlink():
+            errors.append(f"symlink review file: {name}")
+            continue
         if not path.is_file():
             errors.append(f"missing review file: {name}")
             continue
