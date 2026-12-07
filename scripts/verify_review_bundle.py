@@ -20,10 +20,14 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         digest, separator, name = line.partition("  ")
-        if not separator or not digest or not name:
+        if not separator or not digest:
             raise ValueError("checksum manifest lines must use SHA-256 format")
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("checksum manifest digests must be lowercase SHA-256")
+        if not name or name != name.strip() or any(char.isspace() for char in name):
+            raise ValueError(
+                "checksum manifest file names must be non-empty and whitespace-free"
+            )
         raw_path = Path(name)
         if raw_path.name != name:
             try:
