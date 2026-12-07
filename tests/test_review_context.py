@@ -34,7 +34,14 @@ class ReviewContextTests(unittest.TestCase):
         metadata = self._metadata()
         metadata["REVIEW_RETENTION_DAYS"] = "0"
 
-        with self.assertRaisesRegex(ValueError, "retention_days must be a positive integer"):
+        with self.assertRaisesRegex(ValueError, "retention_days must be between 1 and 90"):
+            build_review_context(metadata)
+
+    def test_retention_window_above_platform_limit_is_rejected(self):
+        metadata = self._metadata()
+        metadata["REVIEW_RETENTION_DAYS"] = "91"
+
+        with self.assertRaisesRegex(ValueError, "retention_days must be between 1 and 90"):
             build_review_context(metadata)
 
     def test_missing_metadata_is_rejected(self):
@@ -69,6 +76,32 @@ class ReviewContextTests(unittest.TestCase):
 
         self.assertTrue(result["valid"])
         self.assertEqual(result["errors"], [])
+
+    def test_index_retention_window_above_platform_limit_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": [],
+            "ref": context["ref"],
+            "retention_days": "91",
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index retention_days must be between 1 and 90", result["errors"])
 
     def test_context_drift_is_rejected(self):
         metadata = self._metadata()

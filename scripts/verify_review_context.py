@@ -7,6 +7,8 @@ import argparse
 import json
 from pathlib import Path
 
+MAX_RETENTION_DAYS = 90
+
 CONTEXT_FIELDS = (
     "artifact",
     "checksum_manifest",
@@ -33,6 +35,8 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
             value = index.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"review index {field} metadata is required")
+            if field == "retention_days" and (not value.isdigit() or not 1 <= int(value) <= MAX_RETENTION_DAYS):
+                raise ValueError(f"review index retention_days must be between 1 and {MAX_RETENTION_DAYS}")
             expected[field] = value
         if context != expected:
             errors.append("review context does not match review index")

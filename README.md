@@ -57,6 +57,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.
 - Bind the review context retention window to the CI upload policy so evidence expiry is visible and reviewable.
+- Reject retention windows outside the platform-supported 1–90 day range before packaging evidence.
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.

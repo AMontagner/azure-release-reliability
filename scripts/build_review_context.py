@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 from typing import Mapping
 
+MAX_RETENTION_DAYS = 90
+
 CONTEXT_FIELDS = (
     "artifact",
     "checksum_manifest",
@@ -36,8 +38,8 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
     missing = [field for field in CONTEXT_FIELDS if not context[field].strip()]
     if missing:
         raise ValueError("missing GitHub context: " + ", ".join(missing))
-    if not context["retention_days"].isdigit() or int(context["retention_days"]) < 1:
-        raise ValueError("retention_days must be a positive integer")
+    if not context["retention_days"].isdigit() or not 1 <= int(context["retention_days"]) <= MAX_RETENTION_DAYS:
+        raise ValueError(f"retention_days must be between 1 and {MAX_RETENTION_DAYS}")
     return context
 
 
