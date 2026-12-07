@@ -8,6 +8,10 @@ import hashlib
 import json
 from pathlib import Path
 
+REQUIRED_REVIEW_FILES = frozenset(
+    {"promotion-report.json", "slo-diff.json", "review-context.json"}
+)
+
 
 def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
@@ -55,6 +59,9 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             raise ValueError("index files must not contain paths")
         if len(set(listed)) != len(listed):
             raise ValueError("index files must not contain duplicates")
+        missing = sorted(REQUIRED_REVIEW_FILES - set(listed))
+        if missing:
+            raise ValueError("review index missing required files: " + ", ".join(missing))
         entries = _manifest_entries(root / "SHA256SUMS")
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         return {"files": [], "valid": False, "errors": [str(exc)]}
