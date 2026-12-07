@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
+MAX_REVIEW_MANIFEST_BYTES = 1_048_576
 
 REQUIRED_REVIEW_FILES = frozenset(
     {"promotion-report.json", "slo-diff.json", "review-context.json"}
@@ -57,6 +58,10 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             raise ValueError("review index must not be a symlink")
         if manifest_path.is_symlink():
             raise ValueError("checksum manifest must not be a symlink")
+        if manifest_path.stat().st_size > MAX_REVIEW_MANIFEST_BYTES:
+            raise ValueError(
+                f"checksum manifest exceeds {MAX_REVIEW_MANIFEST_BYTES} bytes"
+            )
         index = json.loads(index_path.read_text(encoding="utf-8"))
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")

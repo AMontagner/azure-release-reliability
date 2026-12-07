@@ -55,6 +55,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject missing or non-positive run attempts so rerun provenance cannot be ambiguous.
 - Reject missing or out-of-range retention metadata so artifact expiry remains enforceable.
 - Reject unindexed bundle files so every uploaded evidence file is covered by verification.
+- Reject oversized checksum manifests before parsing so CI has a bounded input surface.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.
@@ -70,6 +71,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Reject symlinked indexes, manifests, and review files before reading or hashing them.
 - Enforce a bounded review-file size before hashing release artifacts.
+- Enforce a bounded checksum-manifest size before parsing release artifacts.
 - Reject malformed checksum lines and non-SHA-256 digests before bundle verification.
 - Reject empty or whitespace-bearing checksum filenames before bundle verification.
 - Reject files that are present in a review bundle but absent from its index and checksum manifest.

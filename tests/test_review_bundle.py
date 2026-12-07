@@ -7,7 +7,12 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.verify_review_bundle import MAX_REVIEW_FILE_BYTES, main, verify_bundle
+from scripts.verify_review_bundle import (
+    MAX_REVIEW_FILE_BYTES,
+    MAX_REVIEW_MANIFEST_BYTES,
+    main,
+    verify_bundle,
+)
 
 
 class ReviewBundleTests(unittest.TestCase):
@@ -373,6 +378,22 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn(
             "checksum manifest lines must use SHA-256 format",
+            result["errors"],
+        )
+
+    def test_oversized_manifest_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "SHA256SUMS").write_bytes(
+                b"x" * (MAX_REVIEW_MANIFEST_BYTES + 1)
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"checksum manifest exceeds {MAX_REVIEW_MANIFEST_BYTES} bytes",
             result["errors"],
         )
 
