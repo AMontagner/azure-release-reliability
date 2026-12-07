@@ -266,6 +266,20 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn("checksum manifest contains duplicate entries", result["errors"])
 
+    def test_unindexed_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "debug.log").write_text("untracked evidence\n", encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review bundle contains unindexed files: debug.log",
+            result["errors"],
+        )
+
     def test_empty_manifest_filename_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

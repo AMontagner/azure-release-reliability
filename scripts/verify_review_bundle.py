@@ -101,6 +101,10 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
     expected = set(listed) | {"index.json"}
     if set(entries) != expected:
         errors.append("checksum manifest does not match index files")
+    actual = {path.name for path in root.iterdir() if path.name != "SHA256SUMS"}
+    unexpected = sorted(actual - expected)
+    if unexpected:
+        errors.append("review bundle contains unindexed files: " + ", ".join(unexpected))
 
     for name in sorted(expected):
         path = root / name

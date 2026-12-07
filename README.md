@@ -54,6 +54,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Reject missing or non-positive run attempts so rerun provenance cannot be ambiguous.
 - Reject missing or out-of-range retention metadata so artifact expiry remains enforceable.
+- Reject unindexed bundle files so every uploaded evidence file is covered by verification.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.
@@ -71,6 +72,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce a bounded review-file size before hashing release artifacts.
 - Reject malformed checksum lines and non-SHA-256 digests before bundle verification.
 - Reject empty or whitespace-bearing checksum filenames before bundle verification.
+- Reject files that are present in a review bundle but absent from its index and checksum manifest.
 - Require promotion, SLO-diff, and review-context files before accepting a release-review bundle.
 - Publish the review-context verifier result and deterministic review key in the job summary for immediate responder confirmation.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
