@@ -64,12 +64,26 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             raise ValueError("review index artifact name is invalid")
         if index.get("checksum_manifest") != "SHA256SUMS":
             raise ValueError("review index checksum manifest is invalid")
-        for field in ("commit", "run_id", "workflow", "event", "ref", "run_attempt"):
+        for field in (
+            "commit",
+            "event",
+            "ref",
+            "repository",
+            "retention_days",
+            "run_attempt",
+            "run_id",
+            "workflow",
+        ):
             value = index.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"review index {field} metadata is required")
         if not index["run_attempt"].isdigit() or int(index["run_attempt"]) < 1:
             raise ValueError("review index run_attempt must be a positive integer")
+        if (
+            not index["retention_days"].isdigit()
+            or not 1 <= int(index["retention_days"]) <= 90
+        ):
+            raise ValueError("review index retention_days must be between 1 and 90")
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")

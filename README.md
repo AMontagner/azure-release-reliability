@@ -53,11 +53,13 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Reject missing or non-positive run attempts so rerun provenance cannot be ambiguous.
+- Reject missing or out-of-range retention metadata so artifact expiry remains enforceable.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.
 - Record the GitHub run attempt so rerun evidence stays distinguishable without timestamps.
 - Require a positive numeric run attempt before accepting a review index.
+- Require repository identity and a 1–90 day retention window before accepting a review index.
 - Derive a deterministic review key from repository, ref, commit, workflow, run, and attempt metadata for artifact correlation.
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.

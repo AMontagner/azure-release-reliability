@@ -21,6 +21,8 @@ class ReviewBundleTests(unittest.TestCase):
                     "event": "push",
                     "files": ["handoff.txt", "metrics.prom", "promotion-report.json", "review-context.json", "slo-diff.json"],
                     "ref": "refs/heads/main",
+                    "repository": "AMontagner/azure-release-reliability",
+                    "retention_days": "7",
                     "run_attempt": "1",
                     "run_id": "42",
                     "workflow": "verify",
@@ -137,6 +139,44 @@ class ReviewBundleTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn("index files must not contain duplicates", result["errors"])
+
+    def test_missing_retention_metadata_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index.pop("retention_days")
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index retention_days metadata is required",
+            result["errors"],
+        )
+
+    def test_invalid_retention_metadata_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index["retention_days"] = "91"
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index retention_days must be between 1 and 90",
+            result["errors"],
+        )
 
     def test_missing_run_attempt_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
