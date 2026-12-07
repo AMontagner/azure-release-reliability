@@ -54,6 +54,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
+- Bind each review index to the producing repository so copied artifacts retain source identity.
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.
 - Bind the review context retention window to the CI upload policy so evidence expiry is visible and reviewable.

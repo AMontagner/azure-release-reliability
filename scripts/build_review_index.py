@@ -17,6 +17,7 @@ def build_review_index(
     workflow: str | None = None,
     event: str | None = None,
     ref: str | None = None,
+    repository: str | None = None,
     retention_days: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
@@ -32,6 +33,7 @@ def build_review_index(
         "event": event if event is not None else os.environ.get("GITHUB_EVENT_NAME"),
         "files": files,
         "ref": ref if ref is not None else os.environ.get("GITHUB_REF"),
+        "repository": repository if repository is not None else os.environ.get("GITHUB_REPOSITORY"),
         "retention_days": retention_days if retention_days is not None else os.environ.get("REVIEW_RETENTION_DAYS"),
         "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
         "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
@@ -46,6 +48,7 @@ def main(
     workflow: str | None = None,
     event: str | None = None,
     ref: str | None = None,
+    repository: str | None = None,
     retention_days: str | None = None,
 ) -> int:
     try:
@@ -56,6 +59,7 @@ def main(
             workflow=workflow,
             event=event,
             ref=ref,
+            repository=repository,
             retention_days=retention_days,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
@@ -81,6 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("--workflow")
     parser.add_argument("--event")
     parser.add_argument("--ref")
+    parser.add_argument("--repository")
     parser.add_argument("--retention-days")
     args = parser.parse_args()
     raise SystemExit(
@@ -92,6 +97,7 @@ if __name__ == "__main__":
             args.workflow,
             args.event,
             args.ref,
+            args.repository,
             args.retention_days,
         )
     )

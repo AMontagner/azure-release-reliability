@@ -15,6 +15,7 @@ CONTEXT_FIELDS = (
     "commit",
     "event",
     "ref",
+    "repository",
     "retention_days",
     "run_id",
     "workflow",

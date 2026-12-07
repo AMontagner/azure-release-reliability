@@ -13,6 +13,7 @@ class ReviewContextTests(unittest.TestCase):
             "GITHUB_SHA": "abc123",
             "GITHUB_EVENT_NAME": "push",
             "GITHUB_REF": "refs/heads/main",
+            "GITHUB_REPOSITORY": "AMontagner/azure-release-reliability",
             "GITHUB_RUN_ID": "42",
             "GITHUB_WORKFLOW": "verify",
             "REVIEW_RETENTION_DAYS": "7",
@@ -26,6 +27,7 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["commit"], "abc123")
         self.assertEqual(context["event"], "push")
         self.assertEqual(context["ref"], "refs/heads/main")
+        self.assertEqual(context["repository"], "AMontagner/azure-release-reliability")
         self.assertEqual(context["retention_days"], "7")
         self.assertEqual(context["run_id"], "42")
         self.assertEqual(context["workflow"], "verify")
@@ -61,6 +63,7 @@ class ReviewContextTests(unittest.TestCase):
             "event": context["event"],
             "files": ["review-context.json"],
             "ref": context["ref"],
+            "repository": context["repository"],
             "retention_days": context["retention_days"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
@@ -87,6 +90,7 @@ class ReviewContextTests(unittest.TestCase):
             "event": context["event"],
             "files": [],
             "ref": context["ref"],
+            "repository": context["repository"],
             "retention_days": "91",
             "run_id": context["run_id"],
             "workflow": context["workflow"],
@@ -113,6 +117,7 @@ class ReviewContextTests(unittest.TestCase):
             "event": context["event"],
             "files": [],
             "ref": context["ref"],
+            "repository": context["repository"],
             "retention_days": context["retention_days"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
