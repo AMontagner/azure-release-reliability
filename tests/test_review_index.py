@@ -40,6 +40,7 @@ class ReviewIndexTests(unittest.TestCase):
                 "run_attempt": "1",
                 "run_id": "42",
                 "workflow": "verify",
+                "review_key": "a0a461fadab7168390e94475a15a0c7316833551594f42c9127fd2d0028e0a02",
             },
         )
 
@@ -74,6 +75,7 @@ class ReviewIndexTests(unittest.TestCase):
             self.assertEqual(output_payload["ref"], "refs/pull/7/merge")
             self.assertEqual(output_payload["repository"], "AMontagner/azure-release-reliability")
             self.assertEqual(output_payload["run_attempt"], "1")
+            self.assertEqual(len(output_payload["review_key"]), 64)
 
 
 if __name__ == "__main__":

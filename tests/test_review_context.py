@@ -33,6 +33,7 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["run_attempt"], "1")
         self.assertEqual(context["run_id"], "42")
         self.assertEqual(context["workflow"], "verify")
+        self.assertEqual(64, len(context["review_key"]))
 
     def test_invalid_retention_window_is_rejected(self):
         metadata = self._metadata()
@@ -77,6 +78,7 @@ class ReviewContextTests(unittest.TestCase):
             "run_attempt": context["run_attempt"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
+            "review_key": context["review_key"],
         }
 
         with tempfile.TemporaryDirectory() as directory:
@@ -117,6 +119,37 @@ class ReviewContextTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn("review index retention_days must be between 1 and 90", result["errors"])
 
+    def test_invalid_review_key_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+            )
+        }
+        index["review_key"] = "0" * 64
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index review_key does not match metadata", result["errors"])
+
     def test_context_drift_is_rejected(self):
         metadata = self._metadata()
         context = build_review_context(metadata)
@@ -132,6 +165,7 @@ class ReviewContextTests(unittest.TestCase):
             "run_attempt": context["run_attempt"],
             "run_id": context["run_id"],
             "workflow": context["workflow"],
+            "review_key": context["review_key"],
         }
         context["ref"] = "refs/heads/feature"
 

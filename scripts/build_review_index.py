@@ -6,7 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
 
 
 def build_review_index(
@@ -27,7 +32,7 @@ def build_review_index(
         for path in root.iterdir()
         if path.is_file() and path.name != "index.json"
     )
-    return {
+    payload = {
         "artifact": "release-review-evidence",
         "checksum_manifest": "SHA256SUMS",
         "commit": commit if commit is not None else os.environ.get("GITHUB_SHA"),
@@ -40,6 +45,8 @@ def build_review_index(
         "run_id": run_id if run_id is not None else os.environ.get("GITHUB_RUN_ID"),
         "workflow": workflow if workflow is not None else os.environ.get("GITHUB_WORKFLOW"),
     }
+    payload["review_key"] = build_review_key(payload)
+    return payload
 
 
 def main(

@@ -6,23 +6,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Mapping
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
+
 MAX_RETENTION_DAYS = 90
 
-CONTEXT_FIELDS = (
-    "artifact",
-    "checksum_manifest",
-    "commit",
-    "event",
-    "ref",
-    "repository",
-    "retention_days",
-    "run_attempt",
-    "run_id",
-    "workflow",
-)
 
 
 def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, str]:
@@ -46,6 +39,7 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         raise ValueError(f"retention_days must be between 1 and {MAX_RETENTION_DAYS}")
     if not context["run_attempt"].isdigit() or int(context["run_attempt"]) < 1:
         raise ValueError("run_attempt must be a positive integer")
+    context["review_key"] = build_review_key(context)
     return context
 
 

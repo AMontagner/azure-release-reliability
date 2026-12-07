@@ -126,6 +126,7 @@ jobs:
           printf '%s\n' "$verification"
           context_verification="$(python scripts/verify_review_context.py artifacts/release-review/index.json artifacts/release-review/review-context.json)"
           printf '%s\n' "$context_verification"
+          grep -q '"review_key":' artifacts/release-review/index.json
           {
             echo ""
             echo "### Offline verifier result"

@@ -56,6 +56,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.
 - Record the GitHub run attempt so rerun evidence stays distinguishable without timestamps.
+- Derive a deterministic review key from repository, ref, commit, workflow, run, and attempt metadata for artifact correlation.
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.
 - Bind the review context retention window to the CI upload policy so evidence expiry is visible and reviewable.
@@ -63,7 +64,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject checksum manifest path traversal and duplicate entries before hashing retained evidence.
 - Reject duplicate file declarations in the review index before checksum comparison.
 - Require promotion, SLO-diff, and review-context files before accepting a release-review bundle.
-- Publish the review-context verifier result in the job summary for immediate responder confirmation.
+- Publish the review-context verifier result and deterministic review key in the job summary for immediate responder confirmation.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
@@ -148,7 +149,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
 12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, and deploymentMaxLatencyMs.
-13. Allow manual reruns, serialize verification runs per ref, and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, use the tested review-index script and offline bundle verifier to package and validate the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata as a second checksum-verified review artifact, and publish its link, checksum manifest, and structured verifier result in the job summary.
+13. Allow manual reruns, serialize verification runs per ref, and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, use the tested review-index script and offline bundle verifier to package and validate the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata and a deterministic review key as a second checksum-verified review artifact, and publish its link, checksum manifest, and structured verifier result in the job summary.
 14. Compare candidate evidence with the stable revision before shifting traffic.
 15. Render the promotion report with the deployment ID, environment, candidate revision, commit SHA, and both verdicts.
 16. Render the SLO diff to quantify success-rate and latency movement.

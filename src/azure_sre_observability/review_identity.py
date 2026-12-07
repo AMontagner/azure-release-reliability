@@ -1,0 +1,37 @@
+"""Deterministic identity for release-review artifacts."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from typing import Any
+
+CONTEXT_FIELDS = (
+    "artifact",
+    "checksum_manifest",
+    "commit",
+    "event",
+    "ref",
+    "repository",
+    "retention_days",
+    "run_attempt",
+    "run_id",
+    "workflow",
+)
+
+
+def build_review_key(context: Mapping[str, Any]) -> str:
+    """Hash review provenance fields so reruns share a stable correlation key."""
+    missing = [
+        field
+        for field in CONTEXT_FIELDS
+        if not isinstance(context.get(field), str) or not context[field].strip()
+    ]
+    if missing:
+        raise ValueError("review context fields must be non-empty: " + ", ".join(missing))
+    canonical = {field: context[field] for field in CONTEXT_FIELDS}
+    payload = json.dumps(
+        canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()

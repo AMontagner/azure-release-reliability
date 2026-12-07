@@ -5,22 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-MAX_RETENTION_DAYS = 90
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-CONTEXT_FIELDS = (
-    "artifact",
-    "checksum_manifest",
-    "commit",
-    "event",
-    "ref",
-    "repository",
-    "retention_days",
-    "run_attempt",
-    "run_id",
-    "workflow",
-)
+from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
+
+MAX_RETENTION_DAYS = 90
 
 
 def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str, object]:
@@ -42,6 +34,12 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
             if field == "run_attempt" and (not value.isdigit() or int(value) < 1):
                 raise ValueError("review index run_attempt must be a positive integer")
             expected[field] = value
+        declared_key = index.get("review_key")
+        if not isinstance(declared_key, str) or not declared_key.strip():
+            raise ValueError("review index review_key metadata is required")
+        if declared_key != build_review_key(expected):
+            raise ValueError("review index review_key does not match metadata")
+        expected["review_key"] = declared_key
         if context != expected:
             errors.append("review context does not match review index")
     except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
