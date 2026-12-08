@@ -71,6 +71,20 @@ def verify_context(
         if declared_key != build_review_key(expected):
             raise ValueError("review index review_key does not match metadata")
         expected["review_key"] = declared_key
+        listed_files = index.get("files")
+        if not isinstance(listed_files, list) or not all(
+            isinstance(item, str) for item in listed_files
+        ):
+            errors.append("review index files must be a list of names")
+        else:
+            if "review-context.json" not in listed_files:
+                errors.append("review index files must include review-context.json")
+            if listed_files != sorted(listed_files):
+                errors.append("review index files must be sorted")
+            if len(set(listed_files)) != len(listed_files):
+                errors.append("review index files must not contain duplicates")
+            if any(Path(item).name != item for item in listed_files):
+                errors.append("review index files must not contain paths")
         if context != expected:
             errors.append("review context does not match review index")
         expected_metadata = (

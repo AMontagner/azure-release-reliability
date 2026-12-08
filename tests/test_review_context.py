@@ -488,5 +488,42 @@ class ReviewContextTests(unittest.TestCase):
         )
 
 
+    def test_index_files_are_sorted_unique_and_include_context(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+
+        for files, expected_error in (
+            ([], "review index files must include review-context.json"),
+            (["z.json", "review-context.json"], "review index files must be sorted"),
+            (["review-context.json", "review-context.json"], "review index files must not contain duplicates"),
+            (["nested/review-context.json"], "review index files must include review-context.json"),
+        ):
+            with self.subTest(files=files):
+                index = {
+                    "artifact": context["artifact"],
+                    "checksum_manifest": context["checksum_manifest"],
+                    "commit": context["commit"],
+                    "event": context["event"],
+                    "files": files,
+                    "ref": context["ref"],
+                    "repository": context["repository"],
+                    "retention_days": context["retention_days"],
+                    "run_attempt": context["run_attempt"],
+                    "run_id": context["run_id"],
+                    "workflow": context["workflow"],
+                    "review_key": context["review_key"],
+                }
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    index_path = root / "index.json"
+                    context_path = root / "review-context.json"
+                    index_path.write_text(json.dumps(index), encoding="utf-8")
+                    context_path.write_text(json.dumps(context), encoding="utf-8")
+                    result = verify_context(index_path, context_path)
+
+                self.assertFalse(result["valid"])
+                self.assertIn(expected_error, result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
