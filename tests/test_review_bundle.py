@@ -814,5 +814,23 @@ class ReviewBundleTests(unittest.TestCase):
         )
 
 
+    def test_symlinked_bundle_directory_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "bundle-target"
+            target.mkdir()
+            self._write_bundle(target)
+            bundle_link = root / "bundle-link"
+            bundle_link.symlink_to(target, target_is_directory=True)
+
+            result = verify_bundle(bundle_link)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review bundle directory must not be a symlink",
+            result["errors"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -78,6 +78,10 @@ def verify_bundle(
     root = Path(review_dir)
     errors: list[str] = []
     try:
+        if root.is_symlink():
+            raise ValueError("review bundle directory must not be a symlink")
+        if not root.is_dir():
+            raise ValueError("review bundle directory must be a directory")
         index_path = root / "index.json"
         manifest_path = root / "SHA256SUMS"
         if index_path.is_symlink():
