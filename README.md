@@ -62,6 +62,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject punctuation-bounded repository identities so canonical provenance is unambiguous.
 - Reject unsupported repository identity characters before release evidence is retained.
 - Support exact repository matching when a release pipeline supplies its expected owner/name.
+- Enforce the workflow repository identity during CI release-review verification.
 - Return structured invalid results for non-UTF-8 indexes or checksum manifests instead of crashing.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
