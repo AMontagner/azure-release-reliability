@@ -4,7 +4,11 @@ import unittest
 from pathlib import Path
 
 from scripts.build_review_context import build_review_context
-from scripts.verify_review_context import verify_context
+from scripts.verify_review_context import (
+    MAX_REVIEW_CONTEXT_BYTES,
+    MAX_REVIEW_INDEX_BYTES,
+    verify_context,
+)
 
 
 class ReviewContextTests(unittest.TestCase):
@@ -179,6 +183,117 @@ class ReviewContextTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn("review context does not match review index", result["errors"])
+
+
+    def test_oversized_review_index_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "files",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            index_path.write_bytes(
+                index_path.read_bytes() + b" " * (MAX_REVIEW_INDEX_BYTES + 1)
+            )
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"review index exceeds {MAX_REVIEW_INDEX_BYTES} bytes",
+            result["errors"],
+        )
+
+    def test_oversized_review_context_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "files",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            context_path.write_bytes(
+                context_path.read_bytes() + b" " * (MAX_REVIEW_CONTEXT_BYTES + 1)
+            )
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"review context exceeds {MAX_REVIEW_CONTEXT_BYTES} bytes",
+            result["errors"],
+        )
+
+    def test_symlinked_review_context_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "files",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            target_path = root / "context-target.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            target_path.write_text(json.dumps(context), encoding="utf-8")
+            context_path.symlink_to(target_path)
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review context must not be a symlink", result["errors"])
 
 
 if __name__ == "__main__":

@@ -13,13 +13,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
 
 MAX_RETENTION_DAYS = 90
+MAX_REVIEW_INDEX_BYTES = 1_048_576
+MAX_REVIEW_CONTEXT_BYTES = 1_048_576
+
+
+def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError(f"{label} must not be a symlink")
+    if target.stat().st_size > max_bytes:
+        raise ValueError(f"{label} exceeds {max_bytes} bytes")
+    return json.loads(target.read_text(encoding="utf-8"))
 
 
 def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str, object]:
     errors: list[str] = []
     try:
-        index = json.loads(Path(index_path).read_text(encoding="utf-8"))
-        context = json.loads(Path(context_path).read_text(encoding="utf-8"))
+        index = _read_bounded_json(index_path, "review index", MAX_REVIEW_INDEX_BYTES)
+        context = _read_bounded_json(context_path, "review context", MAX_REVIEW_CONTEXT_BYTES)
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")
         if not isinstance(context, dict):
