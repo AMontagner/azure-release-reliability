@@ -12,6 +12,7 @@ from pathlib import Path
 MAX_REVIEW_FILE_BYTES = 1_048_576
 MAX_REVIEW_INDEX_BYTES = 1_048_576
 MAX_REVIEW_MANIFEST_BYTES = 1_048_576
+MAX_REVIEW_FILES = 128
 
 REQUIRED_REVIEW_FILES = frozenset(
     {"promotion-report.json", "slo-diff.json", "review-context.json"}
@@ -54,6 +55,10 @@ def _manifest_entries(path: Path) -> dict[str, str]:
             name = normalized.name
         if name in entries:
             raise ValueError("checksum manifest contains duplicate entries")
+        if len(entries) >= MAX_REVIEW_FILES:
+            raise ValueError(
+                f"checksum manifest contains more than {MAX_REVIEW_FILES} files"
+            )
         entries[name] = digest
     return entries
 
@@ -159,6 +164,10 @@ def verify_bundle(
             raise ValueError("index files must not contain paths")
         if len(set(listed)) != len(listed):
             raise ValueError("index files must not contain duplicates")
+        if len(listed) > MAX_REVIEW_FILES:
+            raise ValueError(
+                f"review index contains more than {MAX_REVIEW_FILES} files"
+            )
         missing = sorted(REQUIRED_REVIEW_FILES - set(listed))
         if missing:
             raise ValueError("review index missing required files: " + ", ".join(missing))

@@ -11,6 +11,7 @@ from scripts.verify_review_bundle import (
     MAX_REVIEW_FILE_BYTES,
     MAX_REVIEW_INDEX_BYTES,
     MAX_REVIEW_MANIFEST_BYTES,
+    MAX_REVIEW_FILES,
     main,
     verify_bundle,
 )
@@ -693,6 +694,55 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn(
             "review JSON contains duplicate key: workflow",
+            result["errors"],
+        )
+
+
+    def test_index_file_count_limit_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["files"] = [
+                "promotion-report.json",
+                "review-context.json",
+                "slo-diff.json",
+            ] + [
+                "extra-index-" + str(number) + ".json"
+                for number in range(MAX_REVIEW_FILES)
+            ]
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"review index contains more than {MAX_REVIEW_FILES} files",
+            result["errors"],
+        )
+
+    def test_manifest_file_count_limit_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            manifest_path = root / "SHA256SUMS"
+            extra_lines = [
+                ("0" * 64) + "  extra-manifest-" + str(number)
+                for number in range(MAX_REVIEW_FILES)
+            ]
+            manifest_path.write_text(
+                manifest_path.read_text(encoding="utf-8")
+                + "\n".join(extra_lines)
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"checksum manifest contains more than {MAX_REVIEW_FILES} files",
             result["errors"],
         )
 
