@@ -30,7 +30,7 @@ def build_review_index(
     files = sorted(
         path.name
         for path in root.iterdir()
-        if path.is_file() and path.name != "index.json"
+        if path.is_file() and path.name not in {"index.json", "SHA256SUMS"}
     )
     payload = {
         "artifact": "release-review-evidence",

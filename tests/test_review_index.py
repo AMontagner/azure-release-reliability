@@ -49,6 +49,7 @@ class ReviewIndexTests(unittest.TestCase):
             root = Path(directory)
             (root / "z-last.json").write_text("{}\n", encoding="utf-8")
             (root / "a-first.json").write_text("{}\n", encoding="utf-8")
+            (root / "SHA256SUMS").write_text("stale manifest\n", encoding="utf-8")
             output = root / "nested" / "index.json"
             stdout = io.StringIO()
             with redirect_stdout(stdout):

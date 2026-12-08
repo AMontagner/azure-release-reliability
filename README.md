@@ -110,6 +110,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Report missing or unexpected context keys explicitly so release-review failures are actionable.
 - Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.
 - Reject empty context provenance values with field-specific diagnostics before release review.
+- Exclude a stale `SHA256SUMS` file when rebuilding the review index so reruns cannot self-reference their manifest.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
