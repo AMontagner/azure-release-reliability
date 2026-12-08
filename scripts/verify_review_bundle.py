@@ -60,6 +60,8 @@ def _manifest_entries(path: Path) -> dict[str, str]:
                 f"checksum manifest contains more than {MAX_REVIEW_FILES} files"
             )
         entries[name] = digest
+    if list(entries) != sorted(entries):
+        raise ValueError("checksum manifest entries must be sorted")
     return entries
 
 
@@ -168,6 +170,8 @@ def verify_bundle(
             raise ValueError(
                 f"review index contains more than {MAX_REVIEW_FILES} files"
             )
+        if listed != sorted(listed):
+            raise ValueError("review index files must be sorted")
         missing = sorted(REQUIRED_REVIEW_FILES - set(listed))
         if missing:
             raise ValueError("review index missing required files: " + ", ".join(missing))
