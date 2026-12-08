@@ -778,5 +778,23 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertIn("checksum manifest entries must be sorted", result["errors"])
 
 
+    def test_whitespace_index_filename_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["files"][0] = " handoff.txt"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "index files must be non-empty and whitespace-free",
+            result["errors"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

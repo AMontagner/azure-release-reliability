@@ -60,6 +60,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject oversized review indexes before parsing so CI has a bounded input surface.
 - Cap review-index and checksum-manifest file counts so artifact verification has predictable work.
 - Require sorted review-index and checksum-manifest entries so evidence diffs remain deterministic.
+- Reject empty, padded, or whitespace-bearing index filenames so artifact references remain canonical.
 - Reject duplicate JSON keys in review indexes so conflicting provenance cannot be silently overwritten.
 - Fail closed on malformed text encoding so external evidence cannot terminate verification unexpectedly.
 - Reject malformed repository identity values so provenance remains attributable.
@@ -206,7 +207,7 @@ This repository intentionally uses local fixtures instead of paid Azure resource
 
 ## Validation
 
-GitHub Actions runs the standard-library test suite, the Python compilation check, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle with strict manifest, filename, duplicate-key, file-count, and ordering checks, retention metadata, symlink checks, and Prometheus health/SLO/rollback metrics, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
+GitHub Actions runs the standard-library test suite, the Python compilation check, monitor normalization, producer compatibility reporting, legacy evidence upgrade, schema and version validation, policy drift checks, evidence provenance attestation, evidence-selected policy evaluation, the production profile gate, deployment and SLO burn-rate metric rendering, rollback verification, incident triage, the healthy evidence fixture, the Azure DevOps gate, always-run checksum verification, retained healthy/failed incident-summary artifacts with a manifest even after gate failures, and the checksum-verified release-review artifact bundle with strict manifest, filename, duplicate-key, file-count, ordering, and whitespace checks, retention metadata, symlink checks, and Prometheus health/SLO/rollback metrics, the promotion report, the SLO diff, the incident timeline and its Prometheus metrics, evidence sanitization, the handoff renderer, and the canary comparison on every push and pull request.
 
 ## Next increments
 

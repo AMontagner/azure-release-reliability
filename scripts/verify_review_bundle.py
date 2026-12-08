@@ -162,6 +162,13 @@ def verify_bundle(
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")
+        if any(
+            not item
+            or item != item.strip()
+            or any(char.isspace() for char in item)
+            for item in listed
+        ):
+            raise ValueError("index files must be non-empty and whitespace-free")
         if any(Path(item).name != item for item in listed):
             raise ValueError("index files must not contain paths")
         if len(set(listed)) != len(listed):
