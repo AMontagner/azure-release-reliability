@@ -55,6 +55,29 @@ class ReviewBundleTests(unittest.TestCase):
             lines.append(f"{digest}  {name}")
         (root / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    def test_expected_repository_match_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(root, "AMontagner/azure-release-reliability")
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_expected_repository_mismatch_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(root, "AMontagner/other-repository")
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index repository does not match expected repository",
+            result["errors"],
+        )
+
     def test_valid_bundle_matches_index_and_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -48,7 +48,9 @@ def _manifest_entries(path: Path) -> dict[str, str]:
     return entries
 
 
-def verify_bundle(review_dir: str | Path) -> dict[str, object]:
+def verify_bundle(
+    review_dir: str | Path, expected_repository: str | None = None
+) -> dict[str, object]:
     root = Path(review_dir)
     errors: list[str] = []
     try:
@@ -97,6 +99,13 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
             raise ValueError(
                 "review index repository must use owner/name format"
             )
+        if (
+            expected_repository is not None
+            and index["repository"] != expected_repository
+        ):
+            raise ValueError(
+                "review index repository does not match expected repository"
+            )
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")
@@ -137,8 +146,10 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
     return {"files": sorted(expected), "valid": not errors, "errors": errors}
 
 
-def main(review_dir: str) -> int:
-    result = verify_bundle(review_dir)
+def main(
+    review_dir: str, expected_repository: str | None = None
+) -> int:
+    result = verify_bundle(review_dir, expected_repository)
     print(json.dumps(result, sort_keys=True))
     return 0 if result["valid"] else 1
 
@@ -146,5 +157,9 @@ def main(review_dir: str) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review_dir")
+    parser.add_argument(
+        "--expected-repository",
+        help="require the index repository to match this owner/name",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.review_dir))
+    raise SystemExit(main(args.review_dir, args.expected_repository))

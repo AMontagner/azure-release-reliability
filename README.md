@@ -61,10 +61,12 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject overlong repository identity components so review provenance stays canonical.
 - Reject punctuation-bounded repository identities so canonical provenance is unambiguous.
 - Reject unsupported repository identity characters before release evidence is retained.
+- Support exact repository matching when a release pipeline supplies its expected owner/name.
 - Return structured invalid results for non-UTF-8 indexes or checksum manifests instead of crashing.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
 - Bind each review index to the producing repository so copied artifacts retain source identity.
+- Optionally require an exact expected repository so downstream gates can reject copied evidence.
 - Record the GitHub run attempt so rerun evidence stays distinguishable without timestamps.
 - Require a positive numeric run attempt before accepting a review index.
 - Require repository identity and a 1–90 day retention window before accepting a review index.
@@ -130,6 +132,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/verify_retention.py /tmp/retention-manifest.json --as-of 2026-12-05T12:00:00Z
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
+    python scripts/verify_review_bundle.py /tmp/review-bundle --expected-repository AMontagner/azure-release-reliability
 
 The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before release evaluation, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands or a machine-readable incident summary, optionally persist that summary for retention, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff with its normalized triage assessment, and compare canary promotion evidence.
 
