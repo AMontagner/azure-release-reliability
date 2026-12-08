@@ -518,6 +518,40 @@ class ReviewContextTests(unittest.TestCase):
         )
 
 
+    def test_empty_context_metadata_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": ["review-context.json"],
+            "ref": context["ref"],
+            "repository": context["repository"],
+            "retention_days": context["retention_days"],
+            "run_attempt": context["run_attempt"],
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+            "review_key": context["review_key"],
+        }
+        context["run_id"] = ""
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review context run_id metadata is required",
+            result["errors"],
+        )
+
+
     def test_context_key_drift_reports_missing_and_unexpected_fields(self):
         metadata = self._metadata()
         context = build_review_context(metadata)

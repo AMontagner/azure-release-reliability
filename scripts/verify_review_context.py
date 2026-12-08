@@ -101,6 +101,10 @@ def verify_context(
                 "review context contains unexpected fields: "
                 + ", ".join(unexpected_context_fields)
             )
+        for field in sorted(set(expected) & set(context)):
+            value = context[field]
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"review context {field} metadata is required")
         if context != expected:
             errors.append("review context does not match review index")
         expected_metadata = (

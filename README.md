@@ -109,6 +109,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Require the standalone context index to list a sorted, duplicate-free `review-context.json` entry.
 - Report missing or unexpected context keys explicitly so release-review failures are actionable.
 - Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.
+- Reject empty context provenance values with field-specific diagnostics before release review.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
