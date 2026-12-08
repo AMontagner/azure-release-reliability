@@ -56,7 +56,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject missing or out-of-range retention metadata so artifact expiry remains enforceable.
 - Reject unindexed bundle files so every uploaded evidence file is covered by verification.
 - Reject oversized checksum manifests before parsing so CI has a bounded input surface.
-- Bound review indexes and contexts and reject symlinks before parsing so provenance checks have a bounded, regular-file input surface.
+- Bound review indexes and contexts, reject symlinks, and reject duplicate JSON keys before parsing so provenance checks have a bounded, unambiguous, regular-file input surface.
 - Reject oversized review indexes before parsing so CI has a bounded input surface.
 - Fail closed on malformed text encoding so external evidence cannot terminate verification unexpectedly.
 - Reject malformed repository identity values so provenance remains attributable.
@@ -94,6 +94,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce a bounded review-file size before hashing release artifacts.
 - Enforce a bounded review-index size before parsing release artifacts.
 - Enforce bounded review-context and index inputs before parsing release artifacts.
+- Reject duplicate JSON keys so conflicting provenance fields cannot be silently overwritten by a parser.
 - Enforce a bounded checksum-manifest size before parsing release artifacts.
 - Reject malformed checksum lines and non-SHA-256 digests before bundle verification.
 - Reject empty or whitespace-bearing checksum filenames before bundle verification.

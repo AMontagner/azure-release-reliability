@@ -293,5 +293,77 @@ class ReviewContextTests(unittest.TestCase):
         self.assertIn("review context must not be a symlink", result["errors"])
 
 
+    def test_duplicate_index_key_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "files",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(
+                json.dumps(index)[:-1] + ', "workflow": "forged"}',
+                encoding="utf-8",
+            )
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review JSON contains duplicate key: workflow", result["errors"])
+
+    def test_duplicate_context_key_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "files",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_text = json.dumps(context)
+            context_path.write_text(
+                context_text[:-1] + ', "workflow": "forged"}',
+                encoding="utf-8",
+            )
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review JSON contains duplicate key: workflow", result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()

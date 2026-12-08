@@ -17,13 +17,25 @@ MAX_REVIEW_INDEX_BYTES = 1_048_576
 MAX_REVIEW_CONTEXT_BYTES = 1_048_576
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"review JSON contains duplicate key: {key}")
+        result[key] = value
+    return result
+
+
 def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     target = Path(path)
     if target.is_symlink():
         raise ValueError(f"{label} must not be a symlink")
     if target.stat().st_size > max_bytes:
         raise ValueError(f"{label} exceeds {max_bytes} bytes")
-    return json.loads(target.read_text(encoding="utf-8"))
+    return json.loads(
+        target.read_text(encoding="utf-8"),
+        object_pairs_hook=_reject_duplicate_keys,
+    )
 
 
 def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str, object]:
