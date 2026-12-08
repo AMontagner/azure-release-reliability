@@ -44,6 +44,11 @@ def verify_context(
     expected_workflow: str | None = None,
     expected_run_id: str | None = None,
     expected_run_attempt: str | None = None,
+    expected_repository: str | None = None,
+    expected_commit: str | None = None,
+    expected_ref: str | None = None,
+    expected_event: str | None = None,
+    expected_retention_days: str | None = None,
 ) -> dict[str, object]:
     errors: list[str] = []
     try:
@@ -102,6 +107,11 @@ def verify_context(
             ("workflow", expected_workflow, "workflow"),
             ("run_id", expected_run_id, "run ID"),
             ("run_attempt", expected_run_attempt, "run attempt"),
+            ("repository", expected_repository, "repository"),
+            ("commit", expected_commit, "commit"),
+            ("ref", expected_ref, "ref"),
+            ("event", expected_event, "event"),
+            ("retention_days", expected_retention_days, "retention days"),
         )
         for field, value, label in expected_metadata:
             if value is not None and expected[field] != value:
@@ -124,6 +134,11 @@ def main(
     expected_workflow: str | None = None,
     expected_run_id: str | None = None,
     expected_run_attempt: str | None = None,
+    expected_repository: str | None = None,
+    expected_commit: str | None = None,
+    expected_ref: str | None = None,
+    expected_event: str | None = None,
+    expected_retention_days: str | None = None,
 ) -> int:
     result = verify_context(
         index_path,
@@ -131,6 +146,11 @@ def main(
         expected_workflow,
         expected_run_id,
         expected_run_attempt,
+        expected_repository,
+        expected_commit,
+        expected_ref,
+        expected_event,
+        expected_retention_days,
     )
     print(json.dumps(result, sort_keys=True))
     return 0 if result["valid"] else 1
@@ -152,6 +172,26 @@ if __name__ == "__main__":
         "--expected-run-attempt",
         help="require the context run attempt to match this workflow attempt",
     )
+    parser.add_argument(
+        "--expected-repository",
+        help="require the context repository to match this owner/name",
+    )
+    parser.add_argument(
+        "--expected-commit",
+        help="require the context commit to match this SHA",
+    )
+    parser.add_argument(
+        "--expected-ref",
+        help="require the context ref to match this Git ref",
+    )
+    parser.add_argument(
+        "--expected-event",
+        help="require the context event to match this trigger",
+    )
+    parser.add_argument(
+        "--expected-retention-days",
+        help="require the context retention window to match this policy",
+    )
     args = parser.parse_args()
     raise SystemExit(
         main(
@@ -160,5 +200,10 @@ if __name__ == "__main__":
             args.expected_workflow,
             args.expected_run_id,
             args.expected_run_attempt,
+            args.expected_repository,
+            args.expected_commit,
+            args.expected_ref,
+            args.expected_event,
+            args.expected_retention_days,
         )
     )

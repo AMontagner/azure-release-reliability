@@ -108,6 +108,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Bind the standalone review-context verifier to the active workflow name, run ID, and run attempt.
 - Require the standalone context index to list a sorted, duplicate-free `review-context.json` entry.
 - Report missing or unexpected context keys explicitly so release-review failures are actionable.
+- Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
@@ -152,7 +153,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
     python scripts/verify_review_bundle.py /tmp/review-bundle --expected-repository AMontagner/azure-release-reliability --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME" --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT"
-    python scripts/verify_review_context.py /tmp/review-bundle/index.json /tmp/review-bundle/review-context.json --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT"
+    python scripts/verify_review_context.py /tmp/review-bundle/index.json /tmp/review-bundle/review-context.json --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT" --expected-repository "$GITHUB_REPOSITORY" --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME" --expected-retention-days "$REVIEW_RETENTION_DAYS"
 
 The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before release evaluation, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands or a machine-readable incident summary, optionally persist that summary for retention, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff with its normalized triage assessment, and compare canary promotion evidence.
 

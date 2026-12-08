@@ -124,7 +124,7 @@ jobs:
           sha256sum --check artifacts/release-review/SHA256SUMS
           verification="$(python scripts/verify_review_bundle.py artifacts/release-review --expected-repository "$GITHUB_REPOSITORY" --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME" --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT")"
           printf '%s\n' "$verification"
-          context_verification="$(python scripts/verify_review_context.py artifacts/release-review/index.json artifacts/release-review/review-context.json --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT")"
+          context_verification="$(python scripts/verify_review_context.py artifacts/release-review/index.json artifacts/release-review/review-context.json --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT" --expected-repository "$GITHUB_REPOSITORY" --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME" --expected-retention-days "$REVIEW_RETENTION_DAYS")"
           printf '%s\n' "$context_verification"
           grep -q '"review_key":' artifacts/release-review/index.json
           {

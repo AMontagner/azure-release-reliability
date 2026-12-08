@@ -436,6 +436,11 @@ class ReviewContextTests(unittest.TestCase):
                 expected_workflow="verify",
                 expected_run_id="42",
                 expected_run_attempt="1",
+                expected_repository="AMontagner/azure-release-reliability",
+                expected_commit="abc123",
+                expected_ref="refs/heads/main",
+                expected_event="push",
+                expected_retention_days="7",
             )
 
         self.assertTrue(result["valid"])
@@ -471,6 +476,11 @@ class ReviewContextTests(unittest.TestCase):
                 expected_workflow="release",
                 expected_run_id="43",
                 expected_run_attempt="2",
+                expected_repository="other/repository",
+                expected_commit="def456",
+                expected_ref="refs/heads/release",
+                expected_event="pull_request",
+                expected_retention_days="8",
             )
 
         self.assertFalse(result["valid"])
@@ -484,6 +494,26 @@ class ReviewContextTests(unittest.TestCase):
         )
         self.assertIn(
             "review context run_attempt does not match expected run attempt",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context repository does not match expected repository",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context commit does not match expected commit",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context ref does not match expected ref",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context event does not match expected event",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context retention_days does not match expected retention days",
             result["errors"],
         )
 
