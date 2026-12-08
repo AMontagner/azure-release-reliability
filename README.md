@@ -65,9 +65,11 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Support exact repository matching when a release pipeline supplies its expected owner/name.
 - Support exact commit and ref matching when a release pipeline supplies its expected provenance.
 - Support exact event matching when a release pipeline supplies its expected provenance.
+- Support exact workflow, run ID, and run-attempt matching so copied or rerun evidence cannot pass under a different CI identity.
 - Enforce the workflow repository identity during CI release-review verification.
 - Enforce the triggering commit and Git ref during CI release-review verification.
 - Enforce the triggering event during CI release-review verification.
+- Enforce the current workflow name, run ID, and run attempt during CI release-review verification.
 - Return structured invalid results for non-UTF-8 indexes or checksum manifests instead of crashing.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
@@ -139,7 +141,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/verify_retention.py /tmp/retention-manifest.json --as-of 2026-12-05T12:00:00Z
     python scripts/render_handoff.py examples/deployment-evidence.json examples/incident-context.json --profile production
     python scripts/compare_canary.py examples/stable-evidence.json examples/candidate-evidence.json
-    python scripts/verify_review_bundle.py /tmp/review-bundle --expected-repository AMontagner/azure-release-reliability --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME"
+    python scripts/verify_review_bundle.py /tmp/review-bundle --expected-repository AMontagner/azure-release-reliability --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME" --expected-workflow "$GITHUB_WORKFLOW" --expected-run-id "$GITHUB_RUN_ID" --expected-run-attempt "$GITHUB_RUN_ATTEMPT"
 
 The example commands normalize monitor results, report producer compatibility, upgrade legacy evidence, validate the evidence schema and producer version, check policy drift before release evaluation, create an evidence provenance digest, evaluate evidence-selected and production release policies, export deployment and SLO burn-rate metrics, verify rollback recovery, classify incident severity and responder action, emit Azure DevOps task commands or a machine-readable incident summary, optionally persist that summary for retention, render promotion and SLO-diff artifacts, render an incident timeline, sanitize evidence with a retention window, verify the retained evidence digest, print an incident-ready handoff with its normalized triage assessment, and compare canary promotion evidence.
 

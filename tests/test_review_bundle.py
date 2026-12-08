@@ -636,5 +636,37 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertIn("checksum mismatch: metrics.prom", result["errors"])
 
 
+    def test_expected_run_metadata_match_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(
+                root,
+                expected_workflow="verify",
+                expected_run_id="42",
+                expected_run_attempt="1",
+            )
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_expected_run_metadata_mismatch_fails_verification(self):
+        cases = (
+            ("expected_workflow", "release", "review index workflow does not match expected workflow"),
+            ("expected_run_id", "43", "review index run_id does not match expected run ID"),
+            ("expected_run_attempt", "2", "review index run_attempt does not match expected run attempt"),
+        )
+        for field, value, message in cases:
+            with self.subTest(field=field):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    self._write_bundle(root)
+                    result = verify_bundle(root, **{field: value})
+
+                self.assertFalse(result["valid"])
+                self.assertIn(message, result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,9 @@ def verify_bundle(
     expected_commit: str | None = None,
     expected_ref: str | None = None,
     expected_event: str | None = None,
+    expected_workflow: str | None = None,
+    expected_run_id: str | None = None,
+    expected_run_attempt: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
     errors: list[str] = []
@@ -127,6 +130,16 @@ def verify_bundle(
             raise ValueError(
                 "review index event does not match expected event"
             )
+        expected_metadata = (
+            ("workflow", expected_workflow, "workflow"),
+            ("run_id", expected_run_id, "run ID"),
+            ("run_attempt", expected_run_attempt, "run attempt"),
+        )
+        for field, expected, label in expected_metadata:
+            if expected is not None and index[field] != expected:
+                raise ValueError(
+                    f"review index {field} does not match expected {label}"
+                )
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")
@@ -173,6 +186,9 @@ def main(
     expected_commit: str | None = None,
     expected_ref: str | None = None,
     expected_event: str | None = None,
+    expected_workflow: str | None = None,
+    expected_run_id: str | None = None,
+    expected_run_attempt: str | None = None,
 ) -> int:
     result = verify_bundle(
         review_dir,
@@ -180,6 +196,9 @@ def main(
         expected_commit,
         expected_ref,
         expected_event,
+        expected_workflow,
+        expected_run_id,
+        expected_run_attempt,
     )
     print(json.dumps(result, sort_keys=True))
     return 0 if result["valid"] else 1
@@ -204,6 +223,18 @@ if __name__ == "__main__":
         "--expected-event",
         help="require the index event to match this trigger",
     )
+    parser.add_argument(
+        "--expected-workflow",
+        help="require the index workflow to match this workflow name",
+    )
+    parser.add_argument(
+        "--expected-run-id",
+        help="require the index run ID to match this workflow run",
+    )
+    parser.add_argument(
+        "--expected-run-attempt",
+        help="require the index run attempt to match this workflow attempt",
+    )
     args = parser.parse_args()
     raise SystemExit(
         main(
@@ -212,5 +243,8 @@ if __name__ == "__main__":
             args.expected_commit,
             args.expected_ref,
             args.expected_event,
+            args.expected_workflow,
+            args.expected_run_id,
+            args.expected_run_attempt,
         )
     )
