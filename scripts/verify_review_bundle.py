@@ -117,6 +117,8 @@ def verify_bundle(
                 raise ValueError(f"review index {field} metadata is required")
         if not index["run_attempt"].isdigit() or int(index["run_attempt"]) < 1:
             raise ValueError("review index run_attempt must be a positive integer")
+        if not index["run_id"].isdigit() or int(index["run_id"]) < 1:
+            raise ValueError("review index run_id must be a positive integer")
         if (
             not index["retention_days"].isdigit()
             or not 1 <= int(index["retention_days"]) <= 90

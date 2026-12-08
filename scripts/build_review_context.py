@@ -39,6 +39,8 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         raise ValueError(f"retention_days must be between 1 and {MAX_RETENTION_DAYS}")
     if not context["run_attempt"].isdigit() or int(context["run_attempt"]) < 1:
         raise ValueError("run_attempt must be a positive integer")
+    if not context["run_id"].isdigit() or int(context["run_id"]) < 1:
+        raise ValueError("run_id must be a positive integer")
     context["review_key"] = build_review_key(context)
     return context
 

@@ -56,6 +56,8 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
                 raise ValueError(f"review index retention_days must be between 1 and {MAX_RETENTION_DAYS}")
             if field == "run_attempt" and (not value.isdigit() or int(value) < 1):
                 raise ValueError("review index run_attempt must be a positive integer")
+            if field == "run_id" and (not value.isdigit() or int(value) < 1):
+                raise ValueError("review index run_id must be a positive integer")
             expected[field] = value
         declared_key = index.get("review_key")
         if not isinstance(declared_key, str) or not declared_key.strip():

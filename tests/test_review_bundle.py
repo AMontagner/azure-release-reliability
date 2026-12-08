@@ -796,5 +796,23 @@ class ReviewBundleTests(unittest.TestCase):
         )
 
 
+    def test_invalid_run_id_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["run_id"] = "0"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index run_id must be a positive integer",
+            result["errors"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
