@@ -60,6 +60,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject malformed repository identity values so provenance remains attributable.
 - Reject overlong repository identity components so review provenance stays canonical.
 - Reject punctuation-bounded repository identities so canonical provenance is unambiguous.
+- Reject unsupported repository identity characters before release evidence is retained.
 - Return structured invalid results for non-UTF-8 indexes or checksum manifests instead of crashing.
 - Require commit, workflow-run, and workflow metadata in review indexes so every packaged decision retains provenance context.
 - Bind the triggering event and Git ref to each review index so operators can trace the exact CI context.
@@ -70,6 +71,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Require repository provenance to use owner/name format before accepting a review index.
 - Bound repository owner and name lengths before accepting review provenance.
 - Reject repository owner or name components with punctuation at their boundaries.
+- Allow only GitHub-safe alphanumeric, dash, underscore, and dot characters in provenance names.
 - Derive a deterministic review key from repository, ref, commit, workflow, run, and attempt metadata for artifact correlation.
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.

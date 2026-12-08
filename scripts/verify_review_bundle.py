@@ -90,7 +90,8 @@ def verify_bundle(review_dir: str | Path) -> dict[str, object]:
         ):
             raise ValueError("review index retention_days must be between 1 and 90")
         if not re.fullmatch(
-            r"(?![-_.])[^/\s]{1,39}(?<![-_.])/(?![-_.])[^/\s]{1,100}(?<![-_.])",
+            r"(?![-_.])[A-Za-z0-9][A-Za-z0-9_.-]{0,38}(?<![-_.])"
+            r"/(?![-_.])[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(?<![-_.])",
             index["repository"],
         ):
             raise ValueError(
