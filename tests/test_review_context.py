@@ -406,5 +406,87 @@ class ReviewContextTests(unittest.TestCase):
         )
 
 
+    def test_expected_run_metadata_match_succeeds(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": ["review-context.json"],
+            "ref": context["ref"],
+            "repository": context["repository"],
+            "retention_days": context["retention_days"],
+            "run_attempt": context["run_attempt"],
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+            "review_key": context["review_key"],
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(
+                index_path,
+                context_path,
+                expected_workflow="verify",
+                expected_run_id="42",
+                expected_run_attempt="1",
+            )
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_expected_run_metadata_mismatch_fails_verification(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            "artifact": context["artifact"],
+            "checksum_manifest": context["checksum_manifest"],
+            "commit": context["commit"],
+            "event": context["event"],
+            "files": ["review-context.json"],
+            "ref": context["ref"],
+            "repository": context["repository"],
+            "retention_days": context["retention_days"],
+            "run_attempt": context["run_attempt"],
+            "run_id": context["run_id"],
+            "workflow": context["workflow"],
+            "review_key": context["review_key"],
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(
+                index_path,
+                context_path,
+                expected_workflow="release",
+                expected_run_id="43",
+                expected_run_attempt="2",
+            )
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review context workflow does not match expected workflow",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context run_id does not match expected run ID",
+            result["errors"],
+        )
+        self.assertIn(
+            "review context run_attempt does not match expected run attempt",
+            result["errors"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

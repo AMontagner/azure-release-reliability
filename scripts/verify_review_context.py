@@ -38,7 +38,13 @@ def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     )
 
 
-def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str, object]:
+def verify_context(
+    index_path: str | Path,
+    context_path: str | Path,
+    expected_workflow: str | None = None,
+    expected_run_id: str | None = None,
+    expected_run_attempt: str | None = None,
+) -> dict[str, object]:
     errors: list[str] = []
     try:
         index = _read_bounded_json(index_path, "review index", MAX_REVIEW_INDEX_BYTES)
@@ -67,6 +73,16 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
         expected["review_key"] = declared_key
         if context != expected:
             errors.append("review context does not match review index")
+        expected_metadata = (
+            ("workflow", expected_workflow, "workflow"),
+            ("run_id", expected_run_id, "run ID"),
+            ("run_attempt", expected_run_attempt, "run attempt"),
+        )
+        for field, value, label in expected_metadata:
+            if value is not None and expected[field] != value:
+                errors.append(
+                    f"review context {field} does not match expected {label}"
+                )
     except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {"fields": [], "valid": False, "errors": [str(exc)]}
 
@@ -77,8 +93,20 @@ def verify_context(index_path: str | Path, context_path: str | Path) -> dict[str
     }
 
 
-def main(index_path: str, context_path: str) -> int:
-    result = verify_context(index_path, context_path)
+def main(
+    index_path: str,
+    context_path: str,
+    expected_workflow: str | None = None,
+    expected_run_id: str | None = None,
+    expected_run_attempt: str | None = None,
+) -> int:
+    result = verify_context(
+        index_path,
+        context_path,
+        expected_workflow,
+        expected_run_id,
+        expected_run_attempt,
+    )
     print(json.dumps(result, sort_keys=True))
     return 0 if result["valid"] else 1
 
@@ -87,5 +115,25 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index_path")
     parser.add_argument("context_path")
+    parser.add_argument(
+        "--expected-workflow",
+        help="require the context workflow to match this workflow name",
+    )
+    parser.add_argument(
+        "--expected-run-id",
+        help="require the context run ID to match this workflow run",
+    )
+    parser.add_argument(
+        "--expected-run-attempt",
+        help="require the context run attempt to match this workflow attempt",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.index_path, args.context_path))
+    raise SystemExit(
+        main(
+            args.index_path,
+            args.context_path,
+            args.expected_workflow,
+            args.expected_run_id,
+            args.expected_run_attempt,
+        )
+    )
