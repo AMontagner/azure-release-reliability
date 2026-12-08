@@ -88,6 +88,27 @@ class ReviewIndexTests(unittest.TestCase):
                     run_attempt="1",
                 )
 
+    def test_nested_directory_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "nested").mkdir()
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index cannot include directory: nested",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_main_persists_sorted_index(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

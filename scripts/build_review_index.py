@@ -33,6 +33,8 @@ def build_review_index(
             continue
         if path.is_symlink():
             raise ValueError(f"review index cannot include symlink: {path.name}")
+        if path.is_dir():
+            raise ValueError(f"review index cannot include directory: {path.name}")
         if path.is_file():
             if (
                 not path.name
