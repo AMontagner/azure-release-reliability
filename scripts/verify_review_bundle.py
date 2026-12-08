@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
+MAX_REVIEW_INDEX_BYTES = 1_048_576
 MAX_REVIEW_MANIFEST_BYTES = 1_048_576
 
 REQUIRED_REVIEW_FILES = frozenset(
@@ -58,6 +59,10 @@ def verify_bundle(
         manifest_path = root / "SHA256SUMS"
         if index_path.is_symlink():
             raise ValueError("review index must not be a symlink")
+        if index_path.stat().st_size > MAX_REVIEW_INDEX_BYTES:
+            raise ValueError(
+                f"review index exceeds {MAX_REVIEW_INDEX_BYTES} bytes"
+            )
         if manifest_path.is_symlink():
             raise ValueError("checksum manifest must not be a symlink")
         if manifest_path.stat().st_size > MAX_REVIEW_MANIFEST_BYTES:

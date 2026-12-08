@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.verify_review_bundle import (
     MAX_REVIEW_FILE_BYTES,
+    MAX_REVIEW_INDEX_BYTES,
     MAX_REVIEW_MANIFEST_BYTES,
     main,
     verify_bundle,
@@ -133,6 +134,24 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn(
             "review index missing required files: slo-diff.json",
+            result["errors"],
+        )
+
+    def test_oversized_index_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index_path.write_bytes(
+                index_path.read_bytes()
+                + b" " * (MAX_REVIEW_INDEX_BYTES + 1)
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"review index exceeds {MAX_REVIEW_INDEX_BYTES} bytes",
             result["errors"],
         )
 
