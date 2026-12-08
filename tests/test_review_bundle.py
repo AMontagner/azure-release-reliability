@@ -93,6 +93,29 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(result["errors"], [])
 
+    def test_expected_event_match_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(root, expected_event="push")
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_expected_event_mismatch_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(root, expected_event="pull_request")
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index event does not match expected event",
+            result["errors"],
+        )
+
     def test_expected_commit_or_ref_mismatch_fails_verification(self):
         for expected_commit, expected_ref, message in (
             ("def", "refs/heads/main", "review index commit does not match expected commit"),

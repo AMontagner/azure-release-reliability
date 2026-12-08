@@ -122,7 +122,7 @@ jobs:
         run: |
           sha256sum artifacts/release-review/* > artifacts/release-review/SHA256SUMS
           sha256sum --check artifacts/release-review/SHA256SUMS
-          verification="$(python scripts/verify_review_bundle.py artifacts/release-review --expected-repository "$GITHUB_REPOSITORY" --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF")"
+          verification="$(python scripts/verify_review_bundle.py artifacts/release-review --expected-repository "$GITHUB_REPOSITORY" --expected-commit "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --expected-event "$GITHUB_EVENT_NAME")"
           printf '%s\n' "$verification"
           context_verification="$(python scripts/verify_review_context.py artifacts/release-review/index.json artifacts/release-review/review-context.json)"
           printf '%s\n' "$context_verification"
