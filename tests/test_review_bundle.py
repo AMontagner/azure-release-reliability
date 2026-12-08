@@ -668,5 +668,34 @@ class ReviewBundleTests(unittest.TestCase):
                 self.assertIn(message, result["errors"])
 
 
+    def test_duplicate_index_key_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index_text = index_path.read_text(encoding="utf-8").rstrip()
+            index_path.write_text(
+                index_text[:-1]
+                + ", "
+                + chr(34)
+                + "workflow"
+                + chr(34)
+                + ": "
+                + chr(34)
+                + "forged"
+                + chr(34)
+                + "}\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review JSON contains duplicate key: workflow",
+            result["errors"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

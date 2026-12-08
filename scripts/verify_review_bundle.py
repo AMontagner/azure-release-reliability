@@ -18,6 +18,15 @@ REQUIRED_REVIEW_FILES = frozenset(
 )
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"review JSON contains duplicate key: {key}")
+        result[key] = value
+    return result
+
+
 def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -76,7 +85,10 @@ def verify_bundle(
             raise ValueError(
                 f"checksum manifest exceeds {MAX_REVIEW_MANIFEST_BYTES} bytes"
             )
-        index = json.loads(index_path.read_text(encoding="utf-8"))
+        index = json.loads(
+            index_path.read_text(encoding="utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+        )
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")
         if index.get("artifact") != "release-review-evidence":
