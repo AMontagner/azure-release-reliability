@@ -27,11 +27,15 @@ def build_review_index(
     run_attempt: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
-    files = sorted(
-        path.name
-        for path in root.iterdir()
-        if path.is_file() and path.name not in {"index.json", "SHA256SUMS"}
-    )
+    files = []
+    for path in root.iterdir():
+        if path.name in {"index.json", "SHA256SUMS"}:
+            continue
+        if path.is_symlink():
+            raise ValueError(f"review index cannot include symlink: {path.name}")
+        if path.is_file():
+            files.append(path.name)
+    files.sort()
     payload = {
         "artifact": "release-review-evidence",
         "checksum_manifest": "SHA256SUMS",

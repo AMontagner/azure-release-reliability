@@ -44,6 +44,29 @@ class ReviewIndexTests(unittest.TestCase):
             },
         )
 
+    def test_symlinked_file_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target.json"
+            target.write_text("{}\n", encoding="utf-8")
+            (root / "review-context.json").symlink_to(target)
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index cannot include symlink: review-context.json",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_main_persists_sorted_index(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
