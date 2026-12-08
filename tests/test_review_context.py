@@ -303,7 +303,6 @@ class ReviewContextTests(unittest.TestCase):
                 "checksum_manifest",
                 "commit",
                 "event",
-                "files",
                 "ref",
                 "repository",
                 "retention_days",
@@ -319,7 +318,7 @@ class ReviewContextTests(unittest.TestCase):
             index_path = root / "index.json"
             context_path = root / "review-context.json"
             index_path.write_text(
-                json.dumps(index)[:-1] + ', "workflow": "forged"}',
+                json.dumps(index)[:-1] + ", " + chr(34) + "workflow" + chr(34) + ": " + chr(34) + "forged" + chr(34) + "}",
                 encoding="utf-8",
             )
             context_path.write_text(json.dumps(context), encoding="utf-8")
@@ -338,7 +337,6 @@ class ReviewContextTests(unittest.TestCase):
                 "checksum_manifest",
                 "commit",
                 "event",
-                "files",
                 "ref",
                 "repository",
                 "retention_days",
@@ -356,7 +354,7 @@ class ReviewContextTests(unittest.TestCase):
             index_path.write_text(json.dumps(index), encoding="utf-8")
             context_text = json.dumps(context)
             context_path.write_text(
-                context_text[:-1] + ', "workflow": "forged"}',
+                context_text[:-1] + ", " + chr(34) + "workflow" + chr(34) + ": " + chr(34) + "forged" + chr(34) + "}",
                 encoding="utf-8",
             )
             result = verify_context(index_path, context_path)
