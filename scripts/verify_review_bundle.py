@@ -50,7 +50,10 @@ def _manifest_entries(path: Path) -> dict[str, str]:
 
 
 def verify_bundle(
-    review_dir: str | Path, expected_repository: str | None = None
+    review_dir: str | Path,
+    expected_repository: str | None = None,
+    expected_commit: str | None = None,
+    expected_ref: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
     errors: list[str] = []
@@ -111,6 +114,14 @@ def verify_bundle(
             raise ValueError(
                 "review index repository does not match expected repository"
             )
+        if expected_commit is not None and index["commit"] != expected_commit:
+            raise ValueError(
+                "review index commit does not match expected commit"
+            )
+        if expected_ref is not None and index["ref"] != expected_ref:
+            raise ValueError(
+                "review index ref does not match expected ref"
+            )
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")
@@ -152,9 +163,14 @@ def verify_bundle(
 
 
 def main(
-    review_dir: str, expected_repository: str | None = None
+    review_dir: str,
+    expected_repository: str | None = None,
+    expected_commit: str | None = None,
+    expected_ref: str | None = None,
 ) -> int:
-    result = verify_bundle(review_dir, expected_repository)
+    result = verify_bundle(
+        review_dir, expected_repository, expected_commit, expected_ref
+    )
     print(json.dumps(result, sort_keys=True))
     return 0 if result["valid"] else 1
 
@@ -166,5 +182,20 @@ if __name__ == "__main__":
         "--expected-repository",
         help="require the index repository to match this owner/name",
     )
+    parser.add_argument(
+        "--expected-commit",
+        help="require the index commit to match this SHA",
+    )
+    parser.add_argument(
+        "--expected-ref",
+        help="require the index ref to match this Git ref",
+    )
     args = parser.parse_args()
-    raise SystemExit(main(args.review_dir, args.expected_repository))
+    raise SystemExit(
+        main(
+            args.review_dir,
+            args.expected_repository,
+            args.expected_commit,
+            args.expected_ref,
+        )
+    )

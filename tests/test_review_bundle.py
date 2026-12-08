@@ -79,6 +79,39 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_expected_commit_and_ref_match_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+
+            result = verify_bundle(
+                root,
+                expected_commit="abc",
+                expected_ref="refs/heads/main",
+            )
+
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_expected_commit_or_ref_mismatch_fails_verification(self):
+        for expected_commit, expected_ref, message in (
+            ("def", "refs/heads/main", "review index commit does not match expected commit"),
+            ("abc", "refs/heads/release", "review index ref does not match expected ref"),
+        ):
+            with self.subTest(expected_commit=expected_commit, expected_ref=expected_ref):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    self._write_bundle(root)
+
+                    result = verify_bundle(
+                        root,
+                        expected_commit=expected_commit,
+                        expected_ref=expected_ref,
+                    )
+
+                self.assertFalse(result["valid"])
+                self.assertIn(message, result["errors"])
+
     def test_valid_bundle_matches_index_and_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
