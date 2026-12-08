@@ -34,6 +34,14 @@ def build_review_index(
         if path.is_symlink():
             raise ValueError(f"review index cannot include symlink: {path.name}")
         if path.is_file():
+            if (
+                not path.name
+                or path.name != path.name.strip()
+                or any(char.isspace() for char in path.name)
+            ):
+                raise ValueError(
+                    "review index file names must be non-empty and whitespace-free"
+                )
             files.append(path.name)
     files.sort()
     payload = {

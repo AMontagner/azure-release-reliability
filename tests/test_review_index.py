@@ -67,6 +67,27 @@ class ReviewIndexTests(unittest.TestCase):
                     run_attempt="1",
                 )
 
+    def test_whitespace_filename_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "bad name.json").write_text("{}\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index file names must be non-empty and whitespace-free",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_main_persists_sorted_index(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
