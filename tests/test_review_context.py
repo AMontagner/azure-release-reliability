@@ -380,7 +380,6 @@ class ReviewContextTests(unittest.TestCase):
                 "checksum_manifest",
                 "commit",
                 "event",
-                "files",
                 "ref",
                 "repository",
                 "retention_days",
