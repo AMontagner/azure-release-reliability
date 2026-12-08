@@ -85,6 +85,17 @@ def verify_context(
                 errors.append("review index files must not contain duplicates")
             if any(Path(item).name != item for item in listed_files):
                 errors.append("review index files must not contain paths")
+        missing_context_fields = sorted(set(expected) - set(context))
+        unexpected_context_fields = sorted(set(context) - set(expected))
+        if missing_context_fields:
+            errors.append(
+                "review context missing fields: " + ", ".join(missing_context_fields)
+            )
+        if unexpected_context_fields:
+            errors.append(
+                "review context contains unexpected fields: "
+                + ", ".join(unexpected_context_fields)
+            )
         if context != expected:
             errors.append("review context does not match review index")
         expected_metadata = (

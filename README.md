@@ -107,6 +107,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish the review-context verifier result and deterministic review key in the job summary for immediate responder confirmation.
 - Bind the standalone review-context verifier to the active workflow name, run ID, and run attempt.
 - Require the standalone context index to list a sorted, duplicate-free `review-context.json` entry.
+- Report missing or unexpected context keys explicitly so release-review failures are actionable.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
