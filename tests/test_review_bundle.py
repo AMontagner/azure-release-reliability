@@ -888,7 +888,7 @@ class ReviewBundleTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn(
-            "index file names must not contain control characters",
+            "index files must not contain control characters",
             result["errors"],
         )
 
