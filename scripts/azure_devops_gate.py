@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import argparse
 import sys
 from pathlib import Path
@@ -36,6 +37,32 @@ def incident_summary(verdict, provenance, policy_profile: str | None) -> dict[st
         "success_rate": verdict.success_rate,
         "max_latency_ms": verdict.max_latency_ms,
     }
+
+def _reject_symlinked_parent(target: Path) -> None:
+    """Reject symlinked parent directories before writing a gate artifact."""
+    parent = target.parent
+    while parent != parent.parent:
+        if parent.is_symlink():
+            raise ValueError("summary output parent must not be symlink")
+        parent = parent.parent
+
+
+def _write_summary(path: str | Path, content: str) -> None:
+    """Write a summary only through a regular, non-symlinked output path."""
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError("summary output must not be a symlink")
+    _reject_symlinked_parent(target)
+    if target.exists() and not target.is_file():
+        raise ValueError("summary output must be a regular file")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(target, flags, 0o644)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        stream.write(content)
+
 
 def main(
     path: str,
@@ -79,9 +106,13 @@ def main(
             sort_keys=True,
         ) + "\n"
         if summary_path:
-            target = Path(summary_path)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(summary, encoding="utf-8")
+            try:
+                _write_summary(summary_path, summary)
+            except (OSError, ValueError) as exc:
+                print(
+                    f"##vso[task.complete result=Failed;]cannot write incident summary: {exc}"
+                )
+                return 2
         print(summary, end="")
     else:
         for command in pipeline_commands(
@@ -121,3 +152,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     raise SystemExit(main(args.path, args.profile, args.producer, args.output_format, args.summary_path))
+

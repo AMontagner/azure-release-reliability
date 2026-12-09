@@ -36,6 +36,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Record and verify a deterministic digest for sanitized evidence before incident use.
 - Check that retained evidence is still inside its approved retention window.
 - Emit a machine-readable verdict that can gate an Azure DevOps or GitHub Actions deployment.
+- Write incident summaries only to regular, non-symlinked paths so health-gate artifacts cannot redirect or block the runner.
 - Include the effective policy profile and thresholds in the standalone gate summary.
 - Emit Azure DevOps logging commands that set output variables and complete the task as succeeded or failed.
 - Publish the evidence SHA-256 as an Azure DevOps output variable for downstream correlation.
@@ -236,6 +237,7 @@ GitHub Actions runs the standard-library test suite, the Python compilation chec
 - Add an evidence retention manifest for incident storage providers.
 - Add environment-specific profile overrides for service tiers.
 - Add signed evidence provenance for release decisions.
+
 
 
 

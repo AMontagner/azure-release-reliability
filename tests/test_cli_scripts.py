@@ -56,6 +56,60 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertEqual(summary["incident"]["severity"], "critical")
         self.assertFalse(summary["incident"]["recovered"])
 
+    def test_summary_output_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            destination = root / "destination.json"
+            destination.write_text("sentinel", encoding="utf-8")
+            summary_path = root / "summary.json"
+            summary_path.symlink_to(destination)
+
+            result = main(
+                "examples/profiled-deployment-evidence.json",
+                "staging",
+                "azure-monitor",
+                "json",
+                str(summary_path),
+            )
+
+            self.assertEqual(result, 2)
+            self.assertEqual(destination.read_text(encoding="utf-8"), "sentinel")
+
+    def test_summary_output_fifo_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "summary.json"
+            os.mkfifo(summary_path)
+
+            result = main(
+                "examples/profiled-deployment-evidence.json",
+                "staging",
+                "azure-monitor",
+                "json",
+                str(summary_path),
+            )
+
+            self.assertEqual(result, 2)
+
+    def test_summary_output_parent_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            destination = root / "destination"
+            destination.mkdir()
+            linked_parent = root / "linked-artifacts"
+            linked_parent.symlink_to(destination, target_is_directory=True)
+
+            result = main(
+                "examples/profiled-deployment-evidence.json",
+                "staging",
+                "azure-monitor",
+                "json",
+                str(linked_parent / "summary.json"),
+            )
+
+            self.assertEqual(result, 2)
+            self.assertFalse((destination / "summary.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
+
