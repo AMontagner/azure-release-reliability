@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from azure_sre_observability.safe_io import read_json
+from azure_sre_observability.safe_io import read_json, write_json
 
 
 class SafeIoTests(unittest.TestCase):
@@ -40,6 +40,22 @@ class SafeIoTests(unittest.TestCase):
             linked_parent.symlink_to(target, target_is_directory=True)
             with self.assertRaises(ValueError):
                 read_json(linked_parent / "evidence.json")
+
+    def test_writes_regular_json_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "normalized.json"
+            write_json(path, {"healthy": True})
+            self.assertEqual(read_json(path), {"healthy": True})
+
+    def test_rejects_symlinked_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target.json"
+            target.write_text("sentinel", encoding="utf-8")
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(ValueError):
+                write_json(link, {})
 
 
 if __name__ == "__main__":

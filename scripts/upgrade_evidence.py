@@ -11,16 +11,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability import DEFAULT_SCHEMA_VERSION, normalize_evidence  # noqa: E402
+from azure_sre_observability.safe_io import read_json, write_json  # noqa: E402
 
 
 def main(input_path: str, output_path: str) -> int:
     try:
-        payload = json.loads(Path(input_path).read_text(encoding="utf-8"))
+        payload = read_json(input_path)
         normalized = normalize_evidence(payload)
-        Path(output_path).write_text(
-            json.dumps(normalized, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        write_json(output_path, normalized)
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"normalized": False, "error": str(exc)}))
         return 1
@@ -47,3 +45,4 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     raise SystemExit(main(args.input_path, args.output_path))
+

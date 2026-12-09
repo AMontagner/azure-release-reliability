@@ -38,3 +38,26 @@ def read_json(path: str | Path) -> Any:
     finally:
         if descriptor >= 0:
             os.close(descriptor)
+
+
+def write_json(path: str | Path, payload: Any) -> None:
+    """Write JSON only through a regular, non-symlinked output path."""
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError("evidence output must not be a symlink")
+    _reject_symlinked_parents(target)
+    if target.exists() and not stat.S_ISREG(os.lstat(target).st_mode):
+        raise ValueError("evidence output must be a regular file")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(target, flags, 0o644)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            descriptor = -1
+            json.dump(payload, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
