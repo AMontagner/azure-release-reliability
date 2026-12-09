@@ -74,6 +74,8 @@ def main(output_path: str) -> int:
         if target.is_symlink():
             raise ValueError("review context output must not be symlink")
         _reject_symlinked_parent(target)
+        if target.exists() and not target.is_file():
+            raise ValueError("review context output must be a regular file")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(context, indent=2, sort_keys=True) + "\n",
@@ -92,6 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("output_path")
     args = parser.parse_args()
     raise SystemExit(main(args.output_path))
+
 
 
 

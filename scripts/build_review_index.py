@@ -119,6 +119,8 @@ def main(
         if target.is_symlink():
             raise ValueError("review index output must not be symlink")
         _reject_symlinked_parent(target)
+        if target.exists() and not target.is_file():
+            raise ValueError("review index output must be a regular file")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(payload, indent=2, sort_keys=True) + "\n",
@@ -159,5 +161,6 @@ if __name__ == "__main__":
             args.run_attempt,
         )
     )
+
 
 

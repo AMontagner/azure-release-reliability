@@ -138,6 +138,33 @@ class ReviewIndexTests(unittest.TestCase):
             self.assertFalse((external / "index.json").exists())
             self.assertIn("review index output parent must not be symlink", stdout.getvalue())
 
+
+    def test_non_regular_index_output_fails_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            review_dir = root / "review"
+            review_dir.mkdir()
+            output = root / "index.pipe"
+            os.mkfifo(output)
+
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                result = main(
+                    str(review_dir),
+                    output_path=str(output),
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
+            self.assertEqual(result, 2)
+            self.assertIn("review index output must be a regular file", stdout.getvalue())
+
     def test_symlinked_file_fails_index_generation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -334,5 +361,6 @@ class ReviewIndexTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

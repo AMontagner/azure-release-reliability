@@ -124,6 +124,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject case-colliding review filenames so artifacts remain portable across case-sensitive and case-insensitive filesystems.
 - Enforce the 128-file review-index limit during generation so oversized evidence fails before packaging.
 - Refuse symlinked index outputs so generation cannot overwrite files outside the review directory.
+- Reject FIFO and other non-regular index outputs so artifact generation cannot block a health gate.
 - Refuse symlinked context outputs so provenance generation cannot overwrite files outside the review directory.
 - Refuse symlinked output parents so generated review artifacts cannot escape the intended directory.
 - Reject non-string GitHub context values with field-specific diagnostics so malformed provenance cannot crash the generator.
@@ -238,6 +239,7 @@ GitHub Actions runs the standard-library test suite, the Python compilation chec
 - Add an evidence retention manifest for incident storage providers.
 - Add environment-specific profile overrides for service tiers.
 - Add signed evidence provenance for release decisions.
+
 
 
 

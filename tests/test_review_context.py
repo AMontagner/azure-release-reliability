@@ -99,6 +99,20 @@ class ReviewContextTests(unittest.TestCase):
                 stdout.getvalue(),
             )
 
+
+    def test_non_regular_context_output_fails_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "review-context.pipe"
+            os.mkfifo(output)
+
+            stdout = io.StringIO()
+            with patch.dict(os.environ, self._metadata(), clear=True):
+                with redirect_stdout(stdout):
+                    result = main(str(output))
+
+            self.assertEqual(result, 2)
+            self.assertIn("review context output must be a regular file", stdout.getvalue())
+
     def test_invalid_retention_window_is_rejected(self):
         metadata = self._metadata()
         metadata["REVIEW_RETENTION_DAYS"] = "0"
@@ -804,6 +818,7 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
