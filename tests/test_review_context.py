@@ -771,6 +771,7 @@ class ReviewContextTests(unittest.TestCase):
             (["z.json", "review-context.json"], "review index files must be sorted"),
             (["review-context.json", "review-context.json"], "review index files must not contain duplicates"),
             (["bad name.json", "review-context.json"], "review index files must be non-empty and whitespace-free"),
+            (["bad\u0000name.json", "review-context.json"], "review index files must not contain control characters"),
             (["Foo.json", "foo.json", "review-context.json"], "review index files must not collide ignoring case: Foo.json, foo.json"),
             (["nested/review-context.json"], "review index files must include review-context.json"),
         ):
@@ -803,6 +804,7 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

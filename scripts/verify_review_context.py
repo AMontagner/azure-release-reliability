@@ -103,6 +103,13 @@ def verify_context(
                 errors.append(
                     "review index files must be non-empty and whitespace-free"
                 )
+            if any(
+                any(ord(char) < 32 or ord(char) == 127 for char in item)
+                for item in listed_files
+            ):
+                errors.append(
+                    "review index files must not contain control characters"
+                )
             if any(Path(item).name != item for item in listed_files):
                 errors.append("review index files must not contain paths")
             folded_names: dict[str, str] = {}
@@ -240,6 +247,7 @@ if __name__ == "__main__":
             args.expected_retention_days,
         )
     )
+
 
 
 
