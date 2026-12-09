@@ -21,6 +21,7 @@ from azure_sre_observability import (  # noqa: E402
     render_incident_timeline,
     render_incident_timeline_metrics,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(
@@ -32,11 +33,11 @@ def main(
     label_values: list[str] | None = None,
 ) -> int:
     try:
-        evidence = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+        evidence = read_json(evidence_path)
         context = IncidentContext(
-            **json.loads(Path(context_path).read_text(encoding="utf-8"))
+            **read_json(context_path)
         )
-        records = json.loads(Path(events_path).read_text(encoding="utf-8"))
+        records = read_json(events_path)
         probes = [ProbeResult(**item) for item in evidence["probes"]]
         policy = evidence.get("policy", {})
         selected_profile = profile or policy.get("profile")
@@ -120,3 +121,4 @@ if __name__ == "__main__":
             args.label,
         )
     )
+

@@ -14,10 +14,11 @@ from azure_sre_observability import (  # noqa: E402
     compare_canary,
     evaluate_deployment,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def load_verdict(path: str):
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload = read_json(path)
     probes = [ProbeResult(**item) for item in payload["probes"]]
     policy = payload.get("policy", {})
     return evaluate_deployment(
@@ -47,3 +48,4 @@ def main(stable_path: str, candidate_path: str) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(*sys.argv[1:]) if len(sys.argv) == 3 else 2)
+
