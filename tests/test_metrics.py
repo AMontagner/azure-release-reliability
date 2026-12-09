@@ -30,6 +30,20 @@ class MetricsTests(unittest.TestCase):
             metrics,
         )
 
+    def test_carriage_return_is_escaped_in_label_values(self):
+        metrics = render_prometheus_metrics(
+            DeploymentVerdict(True, 1.0, 211, ()),
+            labels={"environment": "prod\rblue"},
+        )
+        self.assertIn('environment="prod\\rblue"', metrics)
+
+    def test_invalid_label_name_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_prometheus_metrics(
+                DeploymentVerdict(True, 1.0, 211, ()),
+                labels={"deployment.env": "prod"},
+            )
+
     def test_unhealthy_metrics_expose_rollback(self):
         verdict = DeploymentVerdict(
             healthy=False,

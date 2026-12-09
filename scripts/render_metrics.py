@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,13 +22,19 @@ from azure_sre_observability import (  # noqa: E402
 )
 
 
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+
+
 def _labels(values: list[str]) -> dict[str, str]:
     labels: dict[str, str] = {}
     for value in values:
         key, separator, label_value = value.partition("=")
-        if not separator or not key.strip():
-            raise ValueError(f"label must use KEY=VALUE format: {value!r}")
-        labels[key.strip()] = label_value
+        key = key.strip()
+        if not separator or not key or not _PROMETHEUS_LABEL_NAME.fullmatch(key):
+            raise ValueError(f"label must use a valid Prometheus KEY=VALUE format: {value!r}")
+        if key in labels:
+            raise ValueError(f"duplicate Prometheus label: {key!r}")
+        labels[key] = label_value
     return labels
 
 

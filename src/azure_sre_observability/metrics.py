@@ -2,14 +2,28 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 from .health import DeploymentVerdict
 from .policy_profiles import get_policy_profile
 
 
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+
+
+def _validate_label_name(name: str) -> None:
+    if not _PROMETHEUS_LABEL_NAME.fullmatch(name):
+        raise ValueError(f"invalid Prometheus label name: {name!r}")
+
+
 def _escape_label(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
 
 
 def render_prometheus_metrics(
@@ -22,6 +36,8 @@ def render_prometheus_metrics(
 ) -> str:
     """Return deterministic health-gate metrics for a scrape endpoint."""
     label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    for name in label_values:
+        _validate_label_name(name)
     if policy_profile is not None:
         selected = get_policy_profile(policy_profile)
         selected_profile = selected.name
@@ -67,7 +83,7 @@ def render_prometheus_metrics(
     if policy_max_latency_ms is not None:
         lines.extend(
             (
-                "# HELP azure_deployment_policy_max_latency_ms Configured maximum probe latency.",
+                "# HELP azure_deployment_policy_max_latency_ms Configured maximum latency.",
                 "# TYPE azure_deployment_policy_max_latency_ms gauge",
                 sample("azure_deployment_policy_max_latency_ms", policy_max_latency_ms),
             )
