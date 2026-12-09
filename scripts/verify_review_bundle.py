@@ -28,6 +28,16 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+def _validate_file_name(name: str, label: str) -> None:
+    """Reject ambiguous or unsafe bundle filenames before path handling."""
+    if not name or name != name.strip() or any(char.isspace() for char in name):
+        raise ValueError(
+            f"{label} file names must be non-empty and whitespace-free"
+        )
+    if any(ord(char) < 32 or ord(char) == 127 for char in name):
+        raise ValueError(f"{label} file names must not contain control characters")
+
+
 def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -36,10 +46,7 @@ def _manifest_entries(path: Path) -> dict[str, str]:
             raise ValueError("checksum manifest lines must use SHA-256 format")
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("checksum manifest digests must be lowercase SHA-256")
-        if not name or name != name.strip() or any(char.isspace() for char in name):
-            raise ValueError(
-                "checksum manifest file names must be non-empty and whitespace-free"
-            )
+        _validate_file_name(name, "checksum manifest")
         raw_path = Path(name)
         if raw_path.name != name:
             try:
@@ -172,13 +179,8 @@ def verify_bundle(
         listed = index["files"]
         if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
             raise ValueError("index files must be a list of names")
-        if any(
-            not item
-            or item != item.strip()
-            or any(char.isspace() for char in item)
-            for item in listed
-        ):
-            raise ValueError("index files must be non-empty and whitespace-free")
+        for item in listed:
+            _validate_file_name(item, "index")
         if any(Path(item).name != item for item in listed):
             raise ValueError("index files must not contain paths")
         if len(set(listed)) != len(listed):
@@ -293,4 +295,5 @@ if __name__ == "__main__":
             args.expected_run_attempt,
         )
     )
+
 

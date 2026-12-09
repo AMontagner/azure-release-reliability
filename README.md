@@ -112,6 +112,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject empty, whitespace-bearing, and case-colliding standalone context index filenames.
 - Reject FIFOs and other non-regular context inputs before reading so health gates cannot hang on special files.
 - Reject special-file review indexes and checksum manifests before reading the bundle.
+- Reject control characters in review filenames so malformed evidence returns a deterministic gate failure.
 - Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.
 - Reject empty context provenance values with field-specific diagnostics before release review.
 - Exclude a stale `SHA256SUMS` file when rebuilding the review index so reruns cannot self-reference their manifest.
@@ -237,6 +238,7 @@ GitHub Actions runs the standard-library test suite, the Python compilation chec
 - Add an evidence retention manifest for incident storage providers.
 - Add environment-specific profile overrides for service tiers.
 - Add signed evidence provenance for release decisions.
+
 
 
 
