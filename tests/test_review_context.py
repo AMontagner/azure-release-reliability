@@ -69,6 +69,27 @@ class ReviewContextTests(unittest.TestCase):
             self.assertEqual(external.read_text(encoding="utf-8"), "untouched\n")
             self.assertIn("review context output must not be symlink", stdout.getvalue())
 
+    def test_symlinked_context_output_parent_fails_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external"
+            external.mkdir()
+            output_parent = root / "output"
+            output_parent.symlink_to(external, target_is_directory=True)
+            output = output_parent / "review-context.json"
+
+            stdout = io.StringIO()
+            with patch.dict(os.environ, self._metadata(), clear=True):
+                with redirect_stdout(stdout):
+                    result = main(str(output))
+
+            self.assertEqual(result, 2)
+            self.assertFalse((external / "review-context.json").exists())
+            self.assertIn(
+                "review context output parent must not be symlink",
+                stdout.getvalue(),
+            )
+
     def test_invalid_retention_window_is_rejected(self):
         metadata = self._metadata()
         metadata["REVIEW_RETENTION_DAYS"] = "0"
@@ -657,4 +678,5 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

@@ -18,6 +18,14 @@ MAX_RETENTION_DAYS = 90
 
 
 
+def _reject_symlinked_parent(target: Path) -> None:
+    parent = target.parent
+    while parent != parent.parent:
+        if parent.is_symlink():
+            raise ValueError("review context output parent must not be symlink")
+        parent = parent.parent
+
+
 def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     env = os.environ if environ is None else environ
     context = {
@@ -58,6 +66,7 @@ def main(output_path: str) -> int:
         target = Path(output_path)
         if target.is_symlink():
             raise ValueError("review context output must not be symlink")
+        _reject_symlinked_parent(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(context, indent=2, sort_keys=True) + "\n",
@@ -76,4 +85,5 @@ if __name__ == "__main__":
     parser.add_argument("output_path")
     args = parser.parse_args()
     raise SystemExit(main(args.output_path))
+
 
