@@ -43,6 +43,15 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["workflow"], "verify")
         self.assertEqual(64, len(context["review_key"]))
 
+    def test_non_string_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_RUN_ID"] = 42
+
+        with self.assertRaisesRegex(
+            ValueError, "GitHub context values must be strings: run_id"
+        ):
+            build_review_context(metadata)
+
     def test_symlinked_context_output_fails_main(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -648,3 +657,4 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -32,6 +32,13 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         "run_id": env.get("GITHUB_RUN_ID", ""),
         "workflow": env.get("GITHUB_WORKFLOW", ""),
     }
+    invalid_types = [
+        field for field in CONTEXT_FIELDS if not isinstance(context[field], str)
+    ]
+    if invalid_types:
+        raise ValueError(
+            "GitHub context values must be strings: " + ", ".join(invalid_types)
+        )
     missing = [field for field in CONTEXT_FIELDS if not context[field].strip()]
     if missing:
         raise ValueError("missing GitHub context: " + ", ".join(missing))
@@ -69,3 +76,4 @@ if __name__ == "__main__":
     parser.add_argument("output_path")
     args = parser.parse_args()
     raise SystemExit(main(args.output_path))
+
