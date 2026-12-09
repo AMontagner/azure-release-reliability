@@ -6,6 +6,7 @@ from azure_sre_observability import (
     assess_burn_rate,
     render_slo_metrics,
 )
+from scripts.render_slo_burn import _labels
 
 
 def _verdict(success_rate):
@@ -58,6 +59,28 @@ class SloBurnRateTests(unittest.TestCase):
             metrics,
         )
 
+    def test_metric_labels_escape_carriage_returns(self):
+        assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
+
+        metrics = render_slo_metrics(
+            assessment,
+            labels={"service": "orders\rblue"},
+        )
+
+        self.assertIn('service="orders\\rblue"', metrics)
+
+    def test_metric_label_names_are_prometheus_identifiers(self):
+        assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
+
+        with self.assertRaisesRegex(ValueError, "Prometheus identifier syntax"):
+            render_slo_metrics(assessment, labels={"service.name": "orders"})
+
+    def test_cli_metric_labels_reject_duplicates_and_invalid_names(self):
+        with self.assertRaisesRegex(ValueError, "duplicate metric label"):
+            _labels(["service=orders", "service=payments"])
+        with self.assertRaisesRegex(ValueError, "not a Prometheus identifier"):
+            _labels(["service.name=orders"])
+
     def test_profile_is_exported_with_target(self):
         assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
 
@@ -87,3 +110,4 @@ class SloBurnRateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,9 +27,14 @@ def _labels(values: list[str]) -> dict[str, str]:
     labels: dict[str, str] = {}
     for value in values:
         key, separator, label_value = value.partition("=")
-        if not separator or not key.strip():
+        key = key.strip()
+        if not separator or not key:
             raise ValueError(f"label must use KEY=VALUE format: {value!r}")
-        labels[key.strip()] = label_value
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\Z", key):
+            raise ValueError(f"label name is not a Prometheus identifier: {key!r}")
+        if key in labels:
+            raise ValueError(f"duplicate metric label: {key}")
+        labels[key] = label_value
     return labels
 
 
@@ -113,3 +119,4 @@ if __name__ == "__main__":
             args.critical_burn_rate,
         )
     )
+

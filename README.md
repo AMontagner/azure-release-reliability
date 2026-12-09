@@ -19,6 +19,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Export health, observed and configured SLO, latency, rollback, and policy-profile metrics in Prometheus text format.
 - Calculate SLO error-budget burn rate and alert severity for observability systems.
 - Export the target success rate and policy profile with SLO burn-rate metrics.
+- Validate Prometheus metric label names, duplicate CLI labels, and carriage-return escaping before export.
 - Verify that a rollback target restores healthy evidence under the same policy profile before traffic is considered recovered.
 - Export rollback verification and follow-up-required gauges for incident dashboards.
 - Classify failed deployment evidence into deterministic severity and responder actions.
@@ -239,6 +240,7 @@ GitHub Actions runs the standard-library test suite, the Python compilation chec
 - Add an evidence retention manifest for incident storage providers.
 - Add environment-specific profile overrides for service tiers.
 - Add signed evidence provenance for release decisions.
+
 
 
 

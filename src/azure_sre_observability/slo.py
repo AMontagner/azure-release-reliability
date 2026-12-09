@@ -3,11 +3,22 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .health import DeploymentVerdict
 from .policy_profiles import get_policy_profile
+
+
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+
+
+def _validate_label_name(name: str) -> None:
+    if not _PROMETHEUS_LABEL_NAME.fullmatch(name):
+        raise ValueError(
+            "metric label names must match Prometheus identifier syntax"
+        )
 
 
 @dataclass(frozen=True)
@@ -76,7 +87,7 @@ def assess_burn_rate(
 
 
 def _escape_label(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
 
 
 def render_slo_metrics(
@@ -87,6 +98,8 @@ def render_slo_metrics(
 ) -> str:
     """Render deterministic SLO burn-rate gauges in Prometheus format."""
     label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    for name in label_values:
+        _validate_label_name(name)
     if policy_profile is not None:
         selected_profile = get_policy_profile(policy_profile).name
         existing_profile = label_values.get("policy_profile")
@@ -124,3 +137,4 @@ def render_slo_metrics(
         sample("azure_slo_burn_severity", severity_value),
     ]
     return "\n".join(lines) + "\n"
+
