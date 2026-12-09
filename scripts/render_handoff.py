@@ -20,6 +20,7 @@ from azure_sre_observability import (  # noqa: E402
     get_policy_profile,
     render_incident_handoff,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(
@@ -29,9 +30,9 @@ def main(
     producer: str = "render-handoff",
 ) -> int:
     try:
-        evidence = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+        evidence = read_json(evidence_path)
         context = IncidentContext(
-            **json.loads(Path(context_path).read_text(encoding="utf-8"))
+            **read_json(context_path)
         )
         probes = [ProbeResult(**item) for item in evidence["probes"]]
         policy = evidence.get("policy", {})
@@ -87,3 +88,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     raise SystemExit(main(args.evidence_path, args.context_path, args.profile, args.producer))
+

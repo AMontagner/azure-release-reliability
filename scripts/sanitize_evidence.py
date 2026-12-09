@@ -10,12 +10,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability import build_retention_manifest  # noqa: E402
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(evidence_path: str, policy_path: str) -> int:
     try:
-        evidence = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
-        policy = json.loads(Path(policy_path).read_text(encoding="utf-8"))
+        evidence = read_json(evidence_path)
+        policy = read_json(policy_path)
         manifest = build_retention_manifest(
             artifact_name=policy["artifact_name"],
             classification=policy["classification"],
@@ -33,3 +34,4 @@ def main(evidence_path: str, policy_path: str) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(*sys.argv[1:]) if len(sys.argv) == 3 else 2)
+

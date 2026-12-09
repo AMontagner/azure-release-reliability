@@ -14,10 +14,11 @@ from azure_sre_observability import (  # noqa: E402
     build_promotion_report,
     evaluate_deployment,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def load_verdict(path: str):
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload = read_json(path)
     probes = [ProbeResult(**item) for item in payload["probes"]]
     policy = payload.get("policy", {})
     return evaluate_deployment(
@@ -29,7 +30,7 @@ def load_verdict(path: str):
 
 def main(stable_path: str, candidate_path: str, metadata_path: str) -> int:
     try:
-        metadata = json.loads(Path(metadata_path).read_text(encoding="utf-8"))
+        metadata = read_json(metadata_path)
         report = build_promotion_report(
             deployment_id=metadata["deployment_id"],
             environment=metadata["environment"],
@@ -48,3 +49,4 @@ def main(stable_path: str, candidate_path: str, metadata_path: str) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(*sys.argv[1:]) if len(sys.argv) == 4 else 2)
+
