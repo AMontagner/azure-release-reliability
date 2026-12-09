@@ -50,6 +50,7 @@ def build_review_index(
                 "review index file names must be non-empty and whitespace-free"
             )
         files.append(path.name)
+    files.sort()
     folded_names = {}
     for name in files:
         folded = name.casefold()
@@ -59,7 +60,6 @@ def build_review_index(
                 f"{folded_names[folded]}, {name}"
             )
         folded_names[folded] = name
-    files.sort()
     payload = {
         "artifact": "release-review-evidence",
         "checksum_manifest": "SHA256SUMS",
