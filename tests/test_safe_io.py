@@ -1,0 +1,46 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from azure_sre_observability.safe_io import read_json
+
+
+class SafeIoTests(unittest.TestCase):
+    def test_reads_regular_json_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text('{"healthy": true}', encoding="utf-8")
+            self.assertEqual(read_json(path), {"healthy": True})
+
+    def test_rejects_symlinked_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target.json"
+            target.write_text("{}", encoding="utf-8")
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(ValueError):
+                read_json(link)
+
+    def test_rejects_fifo_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            os.mkfifo(path)
+            with self.assertRaises(ValueError):
+                read_json(path)
+
+    def test_rejects_symlinked_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target"
+            target.mkdir()
+            (target / "evidence.json").write_text("{}", encoding="utf-8")
+            linked_parent = root / "linked"
+            linked_parent.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                read_json(linked_parent / "evidence.json")
+
+
+if __name__ == "__main__":
+    unittest.main()

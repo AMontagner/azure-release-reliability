@@ -20,6 +20,7 @@ from azure_sre_observability import (  # noqa: E402
     render_prometheus_metrics,
     validate_evidence,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 _PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
@@ -40,7 +41,7 @@ def _labels(values: list[str]) -> dict[str, str]:
 
 def main(path: str, profile: str | None = None, label_values: list[str] | None = None) -> int:
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json(path)
         validate_evidence(payload)
         policy = payload.get("policy", {})
         selected_profile = profile or policy.get("profile")
@@ -102,3 +103,4 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     raise SystemExit(main(args.path, args.profile, args.label))
+
