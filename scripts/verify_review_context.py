@@ -92,8 +92,27 @@ def verify_context(
                 errors.append("review index files must be sorted")
             if len(set(listed_files)) != len(listed_files):
                 errors.append("review index files must not contain duplicates")
+            if any(
+                not item
+                or item != item.strip()
+                or any(char.isspace() for char in item)
+                for item in listed_files
+            ):
+                errors.append(
+                    "review index files must be non-empty and whitespace-free"
+                )
             if any(Path(item).name != item for item in listed_files):
                 errors.append("review index files must not contain paths")
+            folded_names: dict[str, str] = {}
+            for item in listed_files:
+                folded = item.casefold()
+                previous = folded_names.get(folded)
+                if previous is not None and previous != item:
+                    errors.append(
+                        "review index files must not collide ignoring case: "
+                        f"{previous}, {item}"
+                    )
+                folded_names.setdefault(folded, item)
         missing_context_fields = sorted(set(expected) - set(context))
         unexpected_context_fields = sorted(set(context) - set(expected))
         if missing_context_fields:
@@ -219,4 +238,5 @@ if __name__ == "__main__":
             args.expected_retention_days,
         )
     )
+
 

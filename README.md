@@ -108,6 +108,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Bind the standalone review-context verifier to the active workflow name, run ID, and run attempt.
 - Require the standalone context index to list a sorted, duplicate-free `review-context.json` entry.
 - Report missing or unexpected context keys explicitly so release-review failures are actionable.
+- Reject empty, whitespace-bearing, and case-colliding standalone context index filenames.
 - Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.
 - Reject empty context provenance values with field-specific diagnostics before release review.
 - Exclude a stale `SHA256SUMS` file when rebuilding the review index so reruns cannot self-reference their manifest.
@@ -233,6 +234,7 @@ GitHub Actions runs the standard-library test suite, the Python compilation chec
 - Add an evidence retention manifest for incident storage providers.
 - Add environment-specific profile overrides for service tiers.
 - Add signed evidence provenance for release decisions.
+
 
 
 
