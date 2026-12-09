@@ -30,6 +30,8 @@ def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     target = Path(path)
     if target.is_symlink():
         raise ValueError(f"{label} must not be a symlink")
+    if not target.is_file():
+        raise ValueError(f"{label} must be a regular file")
     if target.stat().st_size > max_bytes:
         raise ValueError(f"{label} exceeds {max_bytes} bytes")
     return json.loads(
@@ -238,5 +240,6 @@ if __name__ == "__main__":
             args.expected_retention_days,
         )
     )
+
 
 

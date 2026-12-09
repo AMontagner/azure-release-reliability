@@ -422,6 +422,50 @@ class ReviewContextTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn("review context must not be a symlink", result["errors"])
 
+    def test_non_regular_index_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.pipe"
+            context_path = root / "review-context.json"
+            os.mkfifo(index_path)
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index must be a regular file", result["errors"])
+
+    def test_non_regular_context_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "context.pipe"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            os.mkfifo(context_path)
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review context must be a regular file", result["errors"])
+
 
     def test_duplicate_index_key_is_rejected(self):
         metadata = self._metadata()
@@ -759,6 +803,7 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
