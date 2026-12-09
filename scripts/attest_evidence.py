@@ -15,11 +15,12 @@ from azure_sre_observability import (  # noqa: E402
     build_provenance,
     verify_provenance,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(path: str, producer: str, expected_sha256: str | None = None) -> int:
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json(path)
         provenance = build_provenance(payload, producer)
         matches = True
         if expected_sha256 is not None:
@@ -53,3 +54,4 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     raise SystemExit(main(args.path, args.producer, args.expected_sha256))
+

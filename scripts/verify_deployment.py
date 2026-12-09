@@ -19,11 +19,12 @@ from azure_sre_observability import (  # noqa: E402
     get_policy_profile,
     validate_evidence,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(path: str, profile: str | None = None) -> int:
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json(path)
         validate_evidence(payload)
         policy = payload.get("policy", {})
         selected_profile = profile or policy.get("profile")
@@ -82,3 +83,4 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     raise SystemExit(main(args.path, args.profile))
+

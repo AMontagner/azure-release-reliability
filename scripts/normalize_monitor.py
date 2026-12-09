@@ -14,11 +14,12 @@ from azure_sre_observability import (  # noqa: E402
     evaluate_deployment,
     probes_from_monitor,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(path: str) -> int:
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json(path)
         probes = probes_from_monitor(
             payload["results"],
             threshold_ms=payload.get("threshold_ms", 500),
@@ -49,3 +50,4 @@ def main(path: str) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1]) if len(sys.argv) == 2 else 2)
+

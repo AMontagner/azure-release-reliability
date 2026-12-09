@@ -15,11 +15,12 @@ from azure_sre_observability import (  # noqa: E402
     SUPPORTED_SCHEMA_VERSIONS,
     validate_evidence,
 )
+from azure_sre_observability.safe_io import read_json  # noqa: E402
 
 
 def main(path: str, expected_version: str = DEFAULT_SCHEMA_VERSION) -> int:
     try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = read_json(path)
         schema_version = validate_evidence(
             payload,
             expected_version=expected_version,
@@ -55,3 +56,4 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     raise SystemExit(main(args.path, args.expected_version))
+
