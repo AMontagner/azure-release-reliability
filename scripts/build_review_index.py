@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
 
+MAX_REVIEW_FILES = 128
+
 
 def build_review_index(
     review_dir: str | Path,
@@ -51,6 +53,10 @@ def build_review_index(
             )
         files.append(path.name)
     files.sort()
+    if len(files) > MAX_REVIEW_FILES:
+        raise ValueError(
+            f"review index contains more than {MAX_REVIEW_FILES} files"
+        )
     folded_names = {}
     for name in files:
         folded = name.casefold()
