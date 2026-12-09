@@ -27,6 +27,10 @@ def build_review_index(
     run_attempt: str | None = None,
 ) -> dict[str, object]:
     root = Path(review_dir)
+    if root.is_symlink():
+        raise ValueError("review index directory must not be symlink")
+    if not root.is_dir():
+        raise ValueError("review index directory must be a directory")
     files = []
     for path in root.iterdir():
         if path.name in {"index.json", "SHA256SUMS"}:

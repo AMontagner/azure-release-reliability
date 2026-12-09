@@ -10,6 +10,50 @@ from scripts.build_review_index import build_review_index, main
 
 
 class ReviewIndexTests(unittest.TestCase):
+    def test_missing_review_directory_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "missing"
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index directory must be a directory",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
+    def test_symlinked_review_directory_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target"
+            target.mkdir()
+            link = root / "link"
+            link.symlink_to(target, target_is_directory=True)
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index directory must not be symlink",
+            ):
+                build_review_index(
+                    link,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_index_lists_files_and_context(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
