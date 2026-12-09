@@ -179,6 +179,9 @@ def verify_bundle(
             raise ValueError("index files must not contain paths")
         if len(set(listed)) != len(listed):
             raise ValueError("index files must not contain duplicates")
+        folded = [item.casefold() for item in listed]
+        if len(set(folded)) != len(folded):
+            raise ValueError("index files must not collide ignoring case")
         if len(listed) > MAX_REVIEW_FILES:
             raise ValueError(
                 f"review index contains more than {MAX_REVIEW_FILES} files"

@@ -50,6 +50,15 @@ def build_review_index(
                 "review index file names must be non-empty and whitespace-free"
             )
         files.append(path.name)
+    folded_names = {}
+    for name in files:
+        folded = name.casefold()
+        if folded in folded_names:
+            raise ValueError(
+                "review index file names must not collide ignoring case: "
+                f"{folded_names[folded]}, {name}"
+            )
+        folded_names[folded] = name
     files.sort()
     payload = {
         "artifact": "release-review-evidence",
