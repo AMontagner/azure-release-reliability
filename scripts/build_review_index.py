@@ -108,6 +108,8 @@ def main(
             run_attempt=run_attempt,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
+        if target.is_symlink():
+            raise ValueError("review index output must not be symlink")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(payload, indent=2, sort_keys=True) + "\n",

@@ -222,6 +222,32 @@ class ReviewIndexTests(unittest.TestCase):
                     run_attempt="1",
                 )
 
+    def test_symlinked_index_output_fails_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external-index.json"
+            external.write_text("untouched\n", encoding="utf-8")
+            (root / "index.json").symlink_to(external)
+
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                result = main(
+                    str(root),
+                    None,
+                    "commit-sha",
+                    "run-id",
+                    "workflow-name",
+                    "workflow-event",
+                    "refs/heads/main",
+                    "AMontagner/azure-release-reliability",
+                    "7",
+                    "1",
+                )
+
+            self.assertEqual(result, 2)
+            self.assertEqual(external.read_text(encoding="utf-8"), "untouched\n")
+            self.assertIn("review index output must not be symlink", stdout.getvalue())
+
     def test_main_persists_sorted_index(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
