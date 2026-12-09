@@ -52,6 +52,15 @@ class ReviewContextTests(unittest.TestCase):
         ):
             build_review_context(metadata)
 
+    def test_padded_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_REF"] = " refs/heads/main"
+
+        with self.assertRaisesRegex(
+            ValueError, "GitHub context values must not be padded: ref"
+        ):
+            build_review_context(metadata)
+
     def test_symlinked_context_output_fails_main(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -146,6 +155,76 @@ class ReviewContextTests(unittest.TestCase):
 
         self.assertTrue(result["valid"])
         self.assertEqual(result["errors"], [])
+
+    def test_padded_index_metadata_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+        index["workflow"] = " verify"
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review index workflow metadata must not be padded",
+            result["errors"],
+        )
+
+    def test_padded_context_metadata_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+        context["workflow"] = "verify "
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review context workflow metadata must not be padded",
+            result["errors"],
+        )
 
     def test_index_retention_window_above_platform_limit_is_rejected(self):
         metadata = self._metadata()
@@ -678,5 +757,6 @@ class ReviewContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

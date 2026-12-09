@@ -30,8 +30,16 @@ def build_review_key(context: Mapping[str, Any]) -> str:
     ]
     if missing:
         raise ValueError("review context fields must be non-empty: " + ", ".join(missing))
+    padded = [
+        field for field in CONTEXT_FIELDS if context[field] != context[field].strip()
+    ]
+    if padded:
+        raise ValueError(
+            "review context fields must not be padded: " + ", ".join(padded)
+        )
     canonical = {field: context[field] for field in CONTEXT_FIELDS}
     payload = json.dumps(
         canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")
     ).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+

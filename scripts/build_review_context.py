@@ -47,6 +47,13 @@ def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, 
         raise ValueError(
             "GitHub context values must be strings: " + ", ".join(invalid_types)
         )
+    padded = [
+        field for field in CONTEXT_FIELDS if context[field] != context[field].strip()
+    ]
+    if padded:
+        raise ValueError(
+            "GitHub context values must not be padded: " + ", ".join(padded)
+        )
     missing = [field for field in CONTEXT_FIELDS if not context[field].strip()]
     if missing:
         raise ValueError("missing GitHub context: " + ", ".join(missing))
@@ -85,5 +92,6 @@ if __name__ == "__main__":
     parser.add_argument("output_path")
     args = parser.parse_args()
     raise SystemExit(main(args.output_path))
+
 
 

@@ -63,6 +63,10 @@ def verify_context(
             value = index.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"review index {field} metadata is required")
+            if value != value.strip():
+                raise ValueError(
+                    f"review index {field} metadata must not be padded"
+                )
             if field == "retention_days" and (not value.isdigit() or not 1 <= int(value) <= MAX_RETENTION_DAYS):
                 raise ValueError(f"review index retention_days must be between 1 and {MAX_RETENTION_DAYS}")
             if field == "run_attempt" and (not value.isdigit() or int(value) < 1):
@@ -105,6 +109,10 @@ def verify_context(
             value = context[field]
             if not isinstance(value, str) or not value.strip():
                 errors.append(f"review context {field} metadata is required")
+            elif value != value.strip():
+                errors.append(
+                    f"review context {field} metadata must not be padded"
+                )
         if context != expected:
             errors.append("review context does not match review index")
         expected_metadata = (
@@ -211,3 +219,4 @@ if __name__ == "__main__":
             args.expected_retention_days,
         )
     )
+

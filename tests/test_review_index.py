@@ -89,6 +89,25 @@ class ReviewIndexTests(unittest.TestCase):
             },
         )
 
+    def test_padded_metadata_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(
+                ValueError,
+                "review context fields must not be padded: commit",
+            ):
+                build_review_index(
+                    root,
+                    commit=" abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_symlinked_index_output_parent_fails_main(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -315,4 +334,5 @@ class ReviewIndexTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
