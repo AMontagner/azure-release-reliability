@@ -229,6 +229,33 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_non_regular_index_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "index.json").unlink()
+            os.mkfifo(root / "index.json")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index must be a regular file", result["errors"])
+
+    def test_non_regular_manifest_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "SHA256SUMS").unlink()
+            os.mkfifo(root / "SHA256SUMS")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "checksum manifest must be a regular file",
+            result["errors"],
+        )
+
     def test_oversized_repository_metadata_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -851,3 +878,4 @@ class ReviewBundleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -86,12 +86,16 @@ def verify_bundle(
         manifest_path = root / "SHA256SUMS"
         if index_path.is_symlink():
             raise ValueError("review index must not be a symlink")
+        if not index_path.is_file():
+            raise ValueError("review index must be a regular file")
         if index_path.stat().st_size > MAX_REVIEW_INDEX_BYTES:
             raise ValueError(
                 f"review index exceeds {MAX_REVIEW_INDEX_BYTES} bytes"
             )
         if manifest_path.is_symlink():
             raise ValueError("checksum manifest must not be a symlink")
+        if not manifest_path.is_file():
+            raise ValueError("checksum manifest must be a regular file")
         if manifest_path.stat().st_size > MAX_REVIEW_MANIFEST_BYTES:
             raise ValueError(
                 f"checksum manifest exceeds {MAX_REVIEW_MANIFEST_BYTES} bytes"
@@ -289,3 +293,4 @@ if __name__ == "__main__":
             args.expected_run_attempt,
         )
     )
+
