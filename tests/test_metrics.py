@@ -44,6 +44,13 @@ class MetricsTests(unittest.TestCase):
                 labels={"deployment.env": "prod"},
             )
 
+    def test_canonical_label_name_collision_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_prometheus_metrics(
+                DeploymentVerdict(True, 1.0, 211, ()),
+                labels={1: "numeric", "1": "text"},
+            )
+
     def test_unhealthy_metrics_expose_rollback(self):
         verdict = DeploymentVerdict(
             healthy=False,

@@ -35,9 +35,13 @@ def render_prometheus_metrics(
     policy_max_latency_ms: float | None = None,
 ) -> str:
     """Return deterministic health-gate metrics for a scrape endpoint."""
-    label_values = {str(key): str(value) for key, value in (labels or {}).items()}
-    for name in label_values:
+    label_values: dict[str, str] = {}
+    for key, value in (labels or {}).items():
+        name = str(key)
         _validate_label_name(name)
+        if name in label_values:
+            raise ValueError(f"duplicate Prometheus label after string conversion: {name!r}")
+        label_values[name] = str(value)
     if policy_profile is not None:
         selected = get_policy_profile(policy_profile)
         selected_profile = selected.name
