@@ -1,4 +1,5 @@
 import io
+import os
 import json
 import tempfile
 import unittest
@@ -96,6 +97,27 @@ class ReviewIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 ValueError,
                 "review index cannot include directory: nested",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
+    def test_non_regular_entry_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            os.mkfifo(root / "review.pipe")
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index cannot include non-regular entry: review.pipe",
             ):
                 build_review_index(
                     root,

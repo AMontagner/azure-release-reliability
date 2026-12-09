@@ -114,6 +114,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject symlinked review files during index generation so unsafe artifacts fail before packaging.
 - Reject whitespace-bearing review filenames during index generation so producer and verifier contracts stay aligned.
 - Reject nested review directories during index generation so every packaged file is explicitly indexed.
+- Reject non-regular review entries during index generation so FIFOs and sockets cannot be silently omitted.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
