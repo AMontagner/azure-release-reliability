@@ -119,6 +119,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject case-colliding review filenames so artifacts remain portable across case-sensitive and case-insensitive filesystems.
 - Enforce the 128-file review-index limit during generation so oversized evidence fails before packaging.
 - Refuse symlinked index outputs so generation cannot overwrite files outside the review directory.
+- Refuse symlinked context outputs so provenance generation cannot overwrite files outside the review directory.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.

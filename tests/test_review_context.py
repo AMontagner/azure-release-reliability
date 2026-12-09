@@ -1,9 +1,13 @@
+import io
 import json
+import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 
-from scripts.build_review_context import build_review_context
+from scripts.build_review_context import build_review_context, main
 from scripts.verify_review_context import (
     MAX_REVIEW_CONTEXT_BYTES,
     MAX_REVIEW_INDEX_BYTES,
@@ -38,6 +42,23 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context["run_id"], "42")
         self.assertEqual(context["workflow"], "verify")
         self.assertEqual(64, len(context["review_key"]))
+
+    def test_symlinked_context_output_fails_main(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external-context.json"
+            external.write_text("untouched\n", encoding="utf-8")
+            output = root / "review-context.json"
+            output.symlink_to(external)
+
+            stdout = io.StringIO()
+            with patch.dict(os.environ, self._metadata(), clear=True):
+                with redirect_stdout(stdout):
+                    result = main(str(output))
+
+            self.assertEqual(result, 2)
+            self.assertEqual(external.read_text(encoding="utf-8"), "untouched\n")
+            self.assertIn("review context output must not be symlink", stdout.getvalue())
 
     def test_invalid_retention_window_is_rejected(self):
         metadata = self._metadata()

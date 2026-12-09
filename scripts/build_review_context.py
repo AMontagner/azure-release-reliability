@@ -49,6 +49,8 @@ def main(output_path: str) -> int:
     try:
         context = build_review_context()
         target = Path(output_path)
+        if target.is_symlink():
+            raise ValueError("review context output must not be symlink")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(context, indent=2, sort_keys=True) + "\n",
