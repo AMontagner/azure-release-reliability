@@ -1,4 +1,4 @@
-"""Bounded, regular-file reads and atomic writes for release evidence inputs."""
+"""Bounded, regular-file reads and durable atomic writes for release evidence."""
 
 from __future__ import annotations
 
@@ -32,6 +32,17 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
 
 def _reject_nonstandard_constant(value: str) -> None:
     raise ValueError(f"evidence JSON contains non-standard constant: {value}")
+
+
+def _sync_parent_directory(parent: Path) -> None:
+    """Persist an atomic rename when the host supports directory fsync."""
+    if not hasattr(os, "O_DIRECTORY"):
+        return
+    descriptor = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 def read_json(path: str | Path) -> Any:
@@ -68,7 +79,7 @@ def read_json(path: str | Path) -> Any:
 
 
 def write_json(path: str | Path, payload: Any) -> None:
-    """Atomically write strict, bounded JSON through a safe output path."""
+    """Durably atomically write strict, bounded JSON through a safe path."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence output must not be a symlink")
@@ -96,6 +107,7 @@ def write_json(path: str | Path, payload: Any) -> None:
             os.fsync(stream.fileno())
         os.replace(temporary_name, target)
         temporary_name = ""
+        _sync_parent_directory(target.parent)
     finally:
         if descriptor >= 0:
             os.close(descriptor)
