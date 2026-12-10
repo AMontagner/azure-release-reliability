@@ -38,7 +38,12 @@ def _sync_parent_directory(parent: Path) -> None:
     """Persist an atomic rename when the host supports directory fsync."""
     if not hasattr(os, "O_DIRECTORY"):
         return
-    descriptor = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+    flags = os.O_RDONLY | os.O_DIRECTORY
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(parent, flags)
     try:
         os.fsync(descriptor)
     finally:

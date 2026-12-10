@@ -6,10 +6,39 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from azure_sre_observability.safe_io import MAX_JSON_BYTES, read_json, write_json
+from azure_sre_observability.safe_io import (
+    MAX_JSON_BYTES,
+    _sync_parent_directory,
+    read_json,
+    write_json,
+)
 
 
 class SafeIoTests(unittest.TestCase):
+    @unittest.skipUnless(
+        hasattr(os, "O_DIRECTORY")
+        and hasattr(os, "O_CLOEXEC")
+        and hasattr(os, "O_NOFOLLOW"),
+        "directory safety flags unavailable",
+    )
+    def test_sync_parent_directory_requests_safe_open_flags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original_open = os.open
+            captured = {}
+
+            def capture_flags(target, flags):
+                captured["flags"] = flags
+                return original_open(target, flags)
+
+            with patch(
+                "azure_sre_observability.safe_io.os.open",
+                side_effect=capture_flags,
+            ):
+                _sync_parent_directory(Path(directory))
+
+            self.assertTrue(captured["flags"] & os.O_CLOEXEC)
+            self.assertTrue(captured["flags"] & os.O_NOFOLLOW)
+
     def test_reads_regular_json_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "evidence.json"
