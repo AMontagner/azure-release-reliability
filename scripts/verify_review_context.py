@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import stat
 import sys
 from pathlib import Path
 
@@ -26,18 +28,38 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+def _reject_symlinked_parent(target: Path, label: str) -> None:
+    parent = target.parent
+    while parent != parent.parent:
+        if parent.is_symlink():
+            raise ValueError(f"{label} parent must not be symlink")
+        parent = parent.parent
+
+
 def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     target = Path(path)
     if target.is_symlink():
         raise ValueError(f"{label} must not be a symlink")
-    if not target.is_file():
-        raise ValueError(f"{label} must be a regular file")
-    if target.stat().st_size > max_bytes:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes")
-    return json.loads(
-        target.read_text(encoding="utf-8"),
-        object_pairs_hook=_reject_duplicate_keys,
-    )
+    _reject_symlinked_parent(target, label)
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(target, flags)
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError(f"{label} must be a regular file")
+        if metadata.st_size > max_bytes:
+            raise ValueError(f"{label} exceeds {max_bytes} bytes")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            raw = stream.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            raise ValueError(f"{label} exceeds {max_bytes} bytes")
+        return json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
 
 
 def verify_context(

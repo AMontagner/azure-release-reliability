@@ -27,6 +27,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce the same byte bound during JSON serialization so generated evidence remains readable by the health gate.
 - Preserve existing evidence file permissions when atomically replacing artifacts for downstream readers.
 - Sync the evidence directory after atomic replacement so completed health-gate writes are durable across host restarts.
+- Use descriptor-bounded reads for review contexts so size checks cannot race with artifact changes.
 - Verify that a rollback target restores healthy evidence under the same policy profile before traffic is considered recovered.
 - Export rollback verification and follow-up-required gauges for incident dashboards.
 - Classify failed deployment evidence into deterministic severity and responder actions.

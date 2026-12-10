@@ -816,6 +816,21 @@ class ReviewContextTests(unittest.TestCase):
                 self.assertIn(expected_error, result["errors"])
 
 
+    def test_symlinked_review_context_parent_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            index_path.write_text("{}", encoding="utf-8")
+            external = root / "external"
+            external.mkdir()
+            linked_parent = root / "linked"
+            linked_parent.symlink_to(external, target_is_directory=True)
+            result = verify_context(index_path, linked_parent / "review-context.json")
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review context parent must not be symlink", result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
