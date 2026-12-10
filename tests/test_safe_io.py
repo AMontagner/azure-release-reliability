@@ -4,6 +4,7 @@ import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from azure_sre_observability.safe_io import MAX_JSON_BYTES, read_json, write_json
 
@@ -52,6 +53,21 @@ class SafeIoTests(unittest.TestCase):
             link.symlink_to(target)
             with self.assertRaises(ValueError):
                 read_json(link)
+
+    def test_rejects_fifo_created_during_open_without_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text("{}", encoding="utf-8")
+            original_open = os.open
+
+            def replace_with_fifo(target, flags):
+                Path(target).unlink()
+                os.mkfifo(target)
+                return original_open(target, flags)
+
+            with patch("azure_sre_observability.safe_io.os.open", side_effect=replace_with_fifo):
+                with self.assertRaises(ValueError):
+                    read_json(path)
 
     def test_rejects_fifo_input(self):
         with tempfile.TemporaryDirectory() as directory:
