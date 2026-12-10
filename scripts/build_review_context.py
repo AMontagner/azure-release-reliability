@@ -13,6 +13,7 @@ from typing import Mapping
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
+from azure_sre_observability.safe_io import write_json  # noqa: E402
 
 MAX_RETENTION_DAYS = 90
 
@@ -71,16 +72,7 @@ def main(output_path: str) -> int:
     try:
         context = build_review_context()
         target = Path(output_path)
-        if target.is_symlink():
-            raise ValueError("review context output must not be symlink")
-        _reject_symlinked_parent(target)
-        if target.exists() and not target.is_file():
-            raise ValueError("review context output must be a regular file")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(context, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        write_json(target, context)
     except (OSError, TypeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))
         return 2
@@ -94,6 +86,7 @@ if __name__ == "__main__":
     parser.add_argument("output_path")
     args = parser.parse_args()
     raise SystemExit(main(args.output_path))
+
 
 
 

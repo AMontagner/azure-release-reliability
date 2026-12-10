@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
+from azure_sre_observability.safe_io import write_json  # noqa: E402
 
 MAX_REVIEW_FILES = 128
 
@@ -116,16 +117,7 @@ def main(
             run_attempt=run_attempt,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
-        if target.is_symlink():
-            raise ValueError("review index output must not be symlink")
-        _reject_symlinked_parent(target)
-        if target.exists() and not target.is_file():
-            raise ValueError("review index output must be a regular file")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(payload, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        write_json(target, payload)
     except (OSError, TypeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))
         return 2
@@ -161,6 +153,7 @@ if __name__ == "__main__":
             args.run_attempt,
         )
     )
+
 
 
 
