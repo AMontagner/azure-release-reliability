@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 from pathlib import Path
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
@@ -28,6 +30,33 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+def _read_bounded_bytes(path: str | Path, label: str, max_bytes: int) -> bytes:
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError(f"{label} must not be a symlink")
+    if not stat.S_ISREG(os.lstat(target).st_mode):
+        raise ValueError(f"{label} must be a regular file")
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(target, flags)
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError(f"{label} must be a regular file")
+        if metadata.st_size > max_bytes:
+            raise ValueError(f"{label} exceeds {max_bytes} bytes")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = -1
+            raw = stream.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            raise ValueError(f"{label} exceeds {max_bytes} bytes")
+        return raw
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+
+
 def _validate_file_name(name: str, label: str) -> None:
     """Reject ambiguous or unsafe bundle filenames before path handling."""
     if not name or name != name.strip() or any(char.isspace() for char in name):
@@ -40,7 +69,8 @@ def _validate_file_name(name: str, label: str) -> None:
 
 def _manifest_entries(path: Path) -> dict[str, str]:
     entries: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    manifest = _read_bounded_bytes(path, "checksum manifest", MAX_REVIEW_MANIFEST_BYTES)
+    for line in manifest.decode("utf-8").splitlines():
         digest, separator, name = line.partition("  ")
         if not separator or not digest:
             raise ValueError("checksum manifest lines must use SHA-256 format")
@@ -108,7 +138,7 @@ def verify_bundle(
                 f"checksum manifest exceeds {MAX_REVIEW_MANIFEST_BYTES} bytes"
             )
         index = json.loads(
-            index_path.read_text(encoding="utf-8"),
+            _read_bounded_bytes(index_path, "review index", MAX_REVIEW_INDEX_BYTES),
             object_pairs_hook=_reject_duplicate_keys,
         )
         if not isinstance(index, dict):
