@@ -25,6 +25,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Enforce strict JSON parsing and serialization so NaN and Infinity cannot enter health-gate evidence.
 - Enforce the byte limit on the descriptor read itself so evidence cannot grow past the parser bound after validation.
 - Enforce the same byte bound during JSON serialization so generated evidence remains readable by the health gate.
+- Preserve existing evidence file permissions when atomically replacing artifacts for downstream readers.
 - Verify that a rollback target restores healthy evidence under the same policy profile before traffic is considered recovered.
 - Export rollback verification and follow-up-required gauges for incident dashboards.
 - Classify failed deployment evidence into deterministic severity and responder actions.

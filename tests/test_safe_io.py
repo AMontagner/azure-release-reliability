@@ -1,5 +1,6 @@
 import math
 import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -75,13 +76,16 @@ class SafeIoTests(unittest.TestCase):
             path = Path(directory) / "normalized.json"
             write_json(path, {"healthy": True})
             self.assertEqual(read_json(path), {"healthy": True})
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
 
-    def test_atomic_write_replaces_previous_payload(self):
+    def test_atomic_write_replaces_previous_payload_and_mode(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "normalized.json"
             write_json(path, {"healthy": False})
+            os.chmod(path, 0o640)
             write_json(path, {"healthy": True})
             self.assertEqual(read_json(path), {"healthy": True})
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
             self.assertEqual(list(path.parent.glob(".normalized.json.*.tmp")), [])
 
     def test_rejects_symlinked_output(self):

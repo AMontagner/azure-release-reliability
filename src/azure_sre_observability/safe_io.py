@@ -73,8 +73,11 @@ def write_json(path: str | Path, payload: Any) -> None:
     if target.is_symlink():
         raise ValueError("evidence output must not be a symlink")
     _reject_symlinked_parents(target)
-    if target.exists() and not stat.S_ISREG(os.lstat(target).st_mode):
-        raise ValueError("evidence output must be a regular file")
+    existing_mode = None
+    if target.exists():
+        if not stat.S_ISREG(os.lstat(target).st_mode):
+            raise ValueError("evidence output must be a regular file")
+        existing_mode = stat.S_IMODE(os.lstat(target).st_mode)
     serialized = (
         json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
     ).encode("utf-8")
@@ -85,6 +88,7 @@ def write_json(path: str | Path, payload: Any) -> None:
         prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
     )
     try:
+        os.fchmod(descriptor, existing_mode if existing_mode is not None else 0o644)
         with os.fdopen(descriptor, "wb") as stream:
             descriptor = -1
             stream.write(serialized)
