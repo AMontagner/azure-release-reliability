@@ -1,10 +1,11 @@
-"""Bounded, regular-file reads for release evidence inputs."""
+"""Bounded, regular-file reads and atomic writes for release evidence inputs."""
 
 from __future__ import annotations
 
 import json
 import os
 import stat
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +57,7 @@ def read_json(path: str | Path) -> Any:
 
 
 def write_json(path: str | Path, payload: Any) -> None:
-    """Write JSON only through a regular, non-symlinked output path."""
+    """Atomically write JSON through a regular, non-symlinked output path."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence output must not be a symlink")
@@ -64,15 +65,23 @@ def write_json(path: str | Path, payload: Any) -> None:
     if target.exists() and not stat.S_ISREG(os.lstat(target).st_mode):
         raise ValueError("evidence output must be a regular file")
     target.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    descriptor = os.open(target, flags, 0o644)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+    )
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             descriptor = -1
             json.dump(payload, stream, indent=2, sort_keys=True)
             stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, target)
+        temporary_name = ""
     finally:
         if descriptor >= 0:
             os.close(descriptor)
+        if temporary_name:
+            try:
+                os.unlink(temporary_name)
+            except FileNotFoundError:
+                pass

@@ -54,6 +54,14 @@ class SafeIoTests(unittest.TestCase):
             write_json(path, {"healthy": True})
             self.assertEqual(read_json(path), {"healthy": True})
 
+    def test_atomic_write_replaces_previous_payload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "normalized.json"
+            write_json(path, {"healthy": False})
+            write_json(path, {"healthy": True})
+            self.assertEqual(read_json(path), {"healthy": True})
+            self.assertEqual(list(path.parent.glob(".normalized.json.*.tmp")), [])
+
     def test_rejects_symlinked_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
