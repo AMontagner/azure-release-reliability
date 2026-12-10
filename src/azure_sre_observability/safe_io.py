@@ -30,8 +30,12 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+def _reject_nonstandard_constant(value: str) -> None:
+    raise ValueError(f"evidence JSON contains non-standard constant: {value}")
+
+
 def read_json(path: str | Path) -> Any:
-    """Read JSON only from a regular, non-symlinked evidence file."""
+    """Read strict JSON only from a regular, non-symlinked evidence file."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence input must not be a symlink")
@@ -50,14 +54,18 @@ def read_json(path: str | Path) -> Any:
             raise ValueError(f"evidence input exceeds {MAX_JSON_BYTES} bytes")
         with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
             descriptor = -1
-            return json.load(stream, object_pairs_hook=_reject_duplicate_keys)
+            return json.load(
+                stream,
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_nonstandard_constant,
+            )
     finally:
         if descriptor >= 0:
             os.close(descriptor)
 
 
 def write_json(path: str | Path, payload: Any) -> None:
-    """Atomically write JSON through a regular, non-symlinked output path."""
+    """Atomically write strict JSON through a regular, non-symlinked path."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence output must not be a symlink")
@@ -71,7 +79,7 @@ def write_json(path: str | Path, payload: Any) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             descriptor = -1
-            json.dump(payload, stream, indent=2, sort_keys=True)
+            json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())

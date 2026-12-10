@@ -1,3 +1,4 @@
+import math
 import os
 import tempfile
 import unittest
@@ -19,6 +20,20 @@ class SafeIoTests(unittest.TestCase):
             path.write_text('{"healthy": true, "healthy": false}', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate key: healthy"):
                 read_json(path)
+
+    def test_rejects_nonstandard_numeric_constants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text('{"error_rate": NaN}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "non-standard constant: NaN"):
+                read_json(path)
+
+    def test_rejects_nonfinite_output_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            with self.assertRaises(ValueError):
+                write_json(path, {"error_rate": math.inf})
+            self.assertFalse(path.exists())
 
     def test_rejects_symlinked_input(self):
         with tempfile.TemporaryDirectory() as directory:
