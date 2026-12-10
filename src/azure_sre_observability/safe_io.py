@@ -20,6 +20,15 @@ def _reject_symlinked_parents(target: Path) -> None:
         parent = parent.parent
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"evidence JSON contains duplicate key: {key}")
+        result[key] = value
+    return result
+
+
 def read_json(path: str | Path) -> Any:
     """Read JSON only from a regular, non-symlinked evidence file."""
     target = Path(path)
@@ -40,7 +49,7 @@ def read_json(path: str | Path) -> Any:
             raise ValueError(f"evidence input exceeds {MAX_JSON_BYTES} bytes")
         with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
             descriptor = -1
-            return json.load(stream)
+            return json.load(stream, object_pairs_hook=_reject_duplicate_keys)
     finally:
         if descriptor >= 0:
             os.close(descriptor)

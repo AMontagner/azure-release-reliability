@@ -13,6 +13,13 @@ class SafeIoTests(unittest.TestCase):
             path.write_text('{"healthy": true}', encoding="utf-8")
             self.assertEqual(read_json(path), {"healthy": True})
 
+    def test_rejects_duplicate_json_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text('{"healthy": true, "healthy": false}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate key: healthy"):
+                read_json(path)
+
     def test_rejects_symlinked_input(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
