@@ -61,6 +61,10 @@ def build_review_index(
             raise ValueError(f"review index cannot include directory: {path.name}")
         if not path.is_file():
             raise ValueError(f"review index cannot include non-regular entry: {path.name}")
+        if any(ord(char) < 32 or ord(char) == 127 for char in path.name):
+            raise ValueError(
+                "review index file names must not contain control characters"
+            )
         if (
             not path.name
             or path.name != path.name.strip()
