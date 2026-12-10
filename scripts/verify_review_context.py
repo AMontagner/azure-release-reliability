@@ -41,6 +41,8 @@ def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     if target.is_symlink():
         raise ValueError(f"{label} must not be a symlink")
     _reject_symlinked_parent(target, label)
+    if not stat.S_ISREG(os.lstat(target).st_mode):
+        raise ValueError(f"{label} must be a regular file")
     flags = os.O_RDONLY
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
