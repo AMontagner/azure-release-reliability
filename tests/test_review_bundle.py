@@ -489,6 +489,24 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_absolute_manifest_path_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            manifest = (root / "SHA256SUMS").read_text(encoding="utf-8")
+            (root / "SHA256SUMS").write_text(
+                manifest.replace("  handoff.txt", f"  {root / 'handoff.txt'}"),
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "checksum manifest entries must not contain paths",
+            result["errors"],
+        )
+
     def test_duplicate_manifest_entry_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

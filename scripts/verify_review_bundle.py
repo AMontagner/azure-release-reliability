@@ -98,6 +98,10 @@ def _manifest_entries(path: Path) -> dict[str, str]:
             raise ValueError("checksum manifest digests must be lowercase SHA-256")
         _validate_file_name(name, "checksum manifest file names")
         raw_path = Path(name)
+        if raw_path.is_absolute():
+            raise ValueError(
+                "checksum manifest entries must not contain paths"
+            )
         if raw_path.name != name:
             try:
                 normalized = raw_path.relative_to(path.parent)
