@@ -12,7 +12,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
+from azure_sre_observability.review_identity import (  # noqa: E402
+    CONTEXT_FIELDS,
+    MAX_CONTEXT_FIELD_BYTES,
+    build_review_key,
+)
 
 MAX_RETENTION_DAYS = 90
 MAX_REVIEW_INDEX_BYTES = 1_048_576
@@ -178,6 +182,11 @@ def verify_context(
             elif any(ord(char) < 32 or ord(char) == 127 for char in value):
                 errors.append(
                     f"review context {field} metadata must not contain control characters"
+                )
+            elif len(value.encode("utf-8")) > MAX_CONTEXT_FIELD_BYTES:
+                errors.append(
+                    f"review context {field} metadata must not exceed "
+                    f"{MAX_CONTEXT_FIELD_BYTES} UTF-8 bytes"
                 )
         if context != expected:
             errors.append("review context does not match review index")

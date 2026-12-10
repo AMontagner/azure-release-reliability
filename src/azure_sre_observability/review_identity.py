@@ -7,6 +7,8 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+MAX_CONTEXT_FIELD_BYTES = 256
+
 CONTEXT_FIELDS = (
     "artifact",
     "checksum_manifest",
@@ -46,6 +48,18 @@ def build_review_key(context: Mapping[str, Any]) -> str:
         raise ValueError(
             "review context fields must not contain control characters: "
             + ", ".join(controls)
+        )
+    oversized = [
+        field
+        for field in CONTEXT_FIELDS
+        if len(context[field].encode("utf-8")) > MAX_CONTEXT_FIELD_BYTES
+    ]
+    if oversized:
+        raise ValueError(
+            "review context fields must not exceed "
+            + str(MAX_CONTEXT_FIELD_BYTES)
+            + " UTF-8 bytes: "
+            + ", ".join(oversized)
         )
     canonical = {field: context[field] for field in CONTEXT_FIELDS}
     payload = json.dumps(

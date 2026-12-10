@@ -8,6 +8,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from scripts.build_review_context import build_review_context, main
+from azure_sre_observability.review_identity import MAX_CONTEXT_FIELD_BYTES
 from scripts.verify_review_context import (
     MAX_REVIEW_CONTEXT_BYTES,
     MAX_REVIEW_INDEX_BYTES,
@@ -59,6 +60,15 @@ class ReviewContextTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             ValueError, "fields must not contain control characters: ref"
+        ):
+            build_review_context(metadata)
+
+    def test_oversized_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_WORKFLOW"] = "x" * (MAX_CONTEXT_FIELD_BYTES + 1)
+
+        with self.assertRaisesRegex(
+            ValueError, "fields must not exceed 256 UTF-8 bytes: workflow"
         ):
             build_review_context(metadata)
 
@@ -376,6 +386,27 @@ class ReviewContextTests(unittest.TestCase):
             "review context ref metadata must not contain control characters",
             result["errors"],
         )
+
+    def test_oversized_context_metadata_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            metadata = self._metadata()
+            context = build_review_context(metadata)
+            index = dict(context)
+            index["files"] = ["review-context.json"]
+            context["workflow"] = "x" * (MAX_CONTEXT_FIELD_BYTES + 1)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+
+            result = verify_context(index_path, context_path)
+
+            self.assertFalse(result["valid"])
+            self.assertIn(
+                "review context workflow metadata must not exceed 256 UTF-8 bytes",
+                result["errors"],
+            )
 
     def test_context_drift_is_rejected(self):
         metadata = self._metadata()
