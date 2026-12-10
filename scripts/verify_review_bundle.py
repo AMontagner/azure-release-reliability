@@ -41,6 +41,8 @@ def _read_bounded_bytes(path: str | Path, label: str, max_bytes: int) -> bytes:
     # during a time-of-check/time-of-use race.
     if hasattr(os, "O_NONBLOCK"):
         flags |= os.O_NONBLOCK
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)

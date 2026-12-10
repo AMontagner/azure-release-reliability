@@ -57,6 +57,8 @@ def read_json(path: str | Path) -> Any:
     # Keep a raced path from blocking if it becomes a FIFO before open.
     if hasattr(os, "O_NONBLOCK"):
         flags |= os.O_NONBLOCK
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)

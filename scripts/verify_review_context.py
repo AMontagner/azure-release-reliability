@@ -48,6 +48,8 @@ def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     # Keep special-file races non-blocking while the descriptor is validated.
     if hasattr(os, "O_NONBLOCK"):
         flags |= os.O_NONBLOCK
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)

@@ -54,6 +54,23 @@ class SafeIoTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_json(link)
 
+    @unittest.skipUnless(hasattr(os, "O_CLOEXEC"), "close-on-exec flag unavailable")
+    def test_read_json_requests_close_on_exec(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text("{}", encoding="utf-8")
+            original_open = os.open
+            captured = {}
+
+            def capture_flags(target, flags):
+                captured["flags"] = flags
+                return original_open(target, flags)
+
+            with patch("azure_sre_observability.safe_io.os.open", side_effect=capture_flags):
+                self.assertEqual(read_json(path), {})
+
+            self.assertTrue(captured["flags"] & os.O_CLOEXEC)
+
     def test_rejects_fifo_created_during_open_without_blocking(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "evidence.json"
