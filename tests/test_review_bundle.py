@@ -573,6 +573,18 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn("symlink review file: metrics.prom", result["errors"])
 
+    def test_non_regular_review_file_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            (root / "metrics.prom").unlink()
+            os.mkfifo(root / "metrics.prom")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("missing review file: metrics.prom", result["errors"])
+
     def test_invalid_manifest_digest_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

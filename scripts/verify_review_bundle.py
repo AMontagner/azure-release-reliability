@@ -37,6 +37,10 @@ def _read_bounded_bytes(path: str | Path, label: str, max_bytes: int) -> bytes:
     if not stat.S_ISREG(os.lstat(target).st_mode):
         raise ValueError(f"{label} must be a regular file")
     flags = os.O_RDONLY
+    # Open special files in non-blocking mode so a FIFO cannot stall the gate
+    # during a time-of-check/time-of-use race.
+    if hasattr(os, "O_NONBLOCK"):
+        flags |= os.O_NONBLOCK
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)
@@ -241,16 +245,30 @@ def verify_bundle(
 
     for name in sorted(expected):
         path = root / name
-        if path.is_symlink():
-            errors.append(f"symlink review file: {name}")
-            continue
-        if not path.is_file():
+        try:
+            raw = _read_bounded_bytes(
+                path,
+                f"review file {name}",
+                MAX_REVIEW_FILE_BYTES,
+            )
+        except FileNotFoundError:
             errors.append(f"missing review file: {name}")
             continue
-        if path.stat().st_size > MAX_REVIEW_FILE_BYTES:
-            errors.append(f"review file exceeds {MAX_REVIEW_FILE_BYTES} bytes: {name}")
+        except ValueError as exc:
+            message = str(exc)
+            if "symlink" in message:
+                errors.append(f"symlink review file: {name}")
+            elif "exceeds" in message:
+                errors.append(f"review file exceeds {MAX_REVIEW_FILE_BYTES} bytes: {name}")
+            elif "regular file" in message:
+                errors.append(f"missing review file: {name}")
+            else:
+                errors.append(f"unable to read review file: {name}")
             continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError:
+            errors.append(f"unable to read review file: {name}")
+            continue
+        digest = hashlib.sha256(raw).hexdigest()
         if entries.get(name) != digest:
             errors.append(f"checksum mismatch: {name}")
 
