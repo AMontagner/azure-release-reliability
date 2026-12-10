@@ -175,6 +175,10 @@ def verify_context(
                 errors.append(
                     f"review context {field} metadata must not be padded"
                 )
+            elif any(ord(char) < 32 or ord(char) == 127 for char in value):
+                errors.append(
+                    f"review context {field} metadata must not contain control characters"
+                )
         if context != expected:
             errors.append("review context does not match review index")
         expected_metadata = (

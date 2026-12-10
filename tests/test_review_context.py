@@ -342,6 +342,41 @@ class ReviewContextTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn("review index review_key does not match metadata", result["errors"])
 
+    def test_control_character_context_metadata_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+        context["ref"] = "refs/heads/main" + chr(10) + "review"
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "review context ref metadata must not contain control characters",
+            result["errors"],
+        )
+
     def test_context_drift_is_rejected(self):
         metadata = self._metadata()
         context = build_review_context(metadata)
