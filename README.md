@@ -124,6 +124,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject special-file review indexes and checksum manifests before reading the bundle.
 - Reject control characters in review filenames during generation and verification so producer and verifier contracts stay aligned.
 - Bound review filenames to 255 UTF-8 bytes so retained evidence remains portable across filesystems.
+- Reject symlinked bundle parents so evidence verification cannot follow an unexpected directory during a race.
 - Bind standalone context verification to the expected repository, commit, ref, event, and retention policy.\n- Cap standalone context index file declarations so provenance checks have predictable work.\n- Keep standalone context reads non-blocking when a review path changes to a special file during verification.
 - Reject empty context provenance values with field-specific diagnostics before release review.
 - Exclude a stale `SHA256SUMS` file when rebuilding the review index so reruns cannot self-reference their manifest.

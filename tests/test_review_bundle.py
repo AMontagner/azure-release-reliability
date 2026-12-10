@@ -930,6 +930,22 @@ class ReviewBundleTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_symlinked_file_parent_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "external"
+            external.mkdir()
+            bundle = external / "bundle"
+            bundle.mkdir()
+            self._write_bundle(bundle)
+            link = root / "link"
+            link.symlink_to(external, target_is_directory=True)
+
+            result = verify_bundle(link / "bundle")
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index parent must not be symlink", result["errors"])
+
     def test_control_character_index_filename_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

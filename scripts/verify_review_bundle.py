@@ -31,10 +31,19 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+def _reject_symlinked_parent(target: Path, label: str) -> None:
+    parent = target.parent
+    while parent != parent.parent:
+        if parent.is_symlink():
+            raise ValueError(f"{label} parent must not be symlink")
+        parent = parent.parent
+
+
 def _read_bounded_bytes(path: str | Path, label: str, max_bytes: int) -> bytes:
     target = Path(path)
     if target.is_symlink():
         raise ValueError(f"{label} must not be a symlink")
+    _reject_symlinked_parent(target, label)
     if not stat.S_ISREG(os.lstat(target).st_mode):
         raise ValueError(f"{label} must be a regular file")
     flags = os.O_RDONLY
