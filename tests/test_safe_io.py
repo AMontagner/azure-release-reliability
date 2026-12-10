@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from azure_sre_observability.safe_io import read_json, write_json
+from azure_sre_observability.safe_io import MAX_JSON_BYTES, read_json, write_json
 
 
 class SafeIoTests(unittest.TestCase):
@@ -56,6 +56,13 @@ class SafeIoTests(unittest.TestCase):
             link.symlink_to(target)
             with self.assertRaises(ValueError):
                 write_json(link, {})
+
+    def test_rejects_oversized_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large.json"
+            path.write_bytes(b"{" + b"a" * MAX_JSON_BYTES + b"}")
+            with self.assertRaises(ValueError):
+                read_json(path)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 
+MAX_JSON_BYTES = 1_048_576
+
+
 def _reject_symlinked_parents(target: Path) -> None:
     parent = target.parent
     while parent != parent.parent:
@@ -30,8 +33,11 @@ def read_json(path: str | Path) -> Any:
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)
     try:
-        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
             raise ValueError("evidence input must be a regular file")
+        if metadata.st_size > MAX_JSON_BYTES:
+            raise ValueError(f"evidence input exceeds {MAX_JSON_BYTES} bytes")
         with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
             descriptor = -1
             return json.load(stream)
