@@ -68,22 +68,26 @@ def read_json(path: str | Path) -> Any:
 
 
 def write_json(path: str | Path, payload: Any) -> None:
-    """Atomically write strict JSON through a regular, non-symlinked path."""
+    """Atomically write strict, bounded JSON through a safe output path."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence output must not be a symlink")
     _reject_symlinked_parents(target)
     if target.exists() and not stat.S_ISREG(os.lstat(target).st_mode):
         raise ValueError("evidence output must be a regular file")
+    serialized = (
+        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    ).encode("utf-8")
+    if len(serialized) > MAX_JSON_BYTES:
+        raise ValueError(f"evidence output exceeds {MAX_JSON_BYTES} bytes")
     target.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
     )
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        with os.fdopen(descriptor, "wb") as stream:
             descriptor = -1
-            json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-            stream.write("\n")
+            stream.write(serialized)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_name, target)

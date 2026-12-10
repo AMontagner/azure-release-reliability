@@ -35,6 +35,13 @@ class SafeIoTests(unittest.TestCase):
                 write_json(path, {"error_rate": math.inf})
             self.assertFalse(path.exists())
 
+    def test_rejects_oversized_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            with self.assertRaisesRegex(ValueError, "evidence output exceeds"):
+                write_json(path, {"payload": "x" * MAX_JSON_BYTES})
+            self.assertFalse(path.exists())
+
     def test_rejects_symlinked_input(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
