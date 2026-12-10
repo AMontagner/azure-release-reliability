@@ -44,6 +44,9 @@ def _read_bounded_json(path: str | Path, label: str, max_bytes: int) -> object:
     if not stat.S_ISREG(os.lstat(target).st_mode):
         raise ValueError(f"{label} must be a regular file")
     flags = os.O_RDONLY
+    # Keep special-file races non-blocking while the descriptor is validated.
+    if hasattr(os, "O_NONBLOCK"):
+        flags |= os.O_NONBLOCK
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(target, flags)

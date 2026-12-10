@@ -11,6 +11,7 @@ from scripts.build_review_context import build_review_context, main
 from scripts.verify_review_context import (
     MAX_REVIEW_CONTEXT_BYTES,
     MAX_REVIEW_INDEX_BYTES,
+    _read_bounded_json,
     verify_context,
 )
 
@@ -435,6 +436,14 @@ class ReviewContextTests(unittest.TestCase):
 
         self.assertFalse(result["valid"])
         self.assertIn("review context must not be a symlink", result["errors"])
+
+    def test_bounded_reader_rejects_special_file_without_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "review.pipe"
+            os.mkfifo(path)
+
+            with self.assertRaisesRegex(ValueError, "review input must be a regular file"):
+                _read_bounded_json(path, "review input", MAX_REVIEW_INDEX_BYTES)
 
     def test_non_regular_index_is_rejected(self):
         metadata = self._metadata()
