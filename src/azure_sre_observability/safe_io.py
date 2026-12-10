@@ -35,7 +35,7 @@ def _reject_nonstandard_constant(value: str) -> None:
 
 
 def read_json(path: str | Path) -> Any:
-    """Read strict JSON only from a regular, non-symlinked evidence file."""
+    """Read strict, bounded JSON from a regular, non-symlinked file."""
     target = Path(path)
     if target.is_symlink():
         raise ValueError("evidence input must not be a symlink")
@@ -52,13 +52,16 @@ def read_json(path: str | Path) -> Any:
             raise ValueError("evidence input must be a regular file")
         if metadata.st_size > MAX_JSON_BYTES:
             raise ValueError(f"evidence input exceeds {MAX_JSON_BYTES} bytes")
-        with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
+        with os.fdopen(descriptor, "rb") as stream:
             descriptor = -1
-            return json.load(
-                stream,
-                object_pairs_hook=_reject_duplicate_keys,
-                parse_constant=_reject_nonstandard_constant,
-            )
+            raw = stream.read(MAX_JSON_BYTES + 1)
+        if len(raw) > MAX_JSON_BYTES:
+            raise ValueError(f"evidence input exceeds {MAX_JSON_BYTES} bytes")
+        return json.loads(
+            raw,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_nonstandard_constant,
+        )
     finally:
         if descriptor >= 0:
             os.close(descriptor)

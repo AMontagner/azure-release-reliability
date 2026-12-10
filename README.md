@@ -23,6 +23,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Reject duplicate JSON keys during evidence reads so ambiguous health signals cannot silently override one another.
 - Atomically replace generated JSON artifacts so interrupted writes cannot leave partial health-gate evidence behind.
 - Enforce strict JSON parsing and serialization so NaN and Infinity cannot enter health-gate evidence.
+- Enforce the byte limit on the descriptor read itself so evidence cannot grow past the parser bound after validation.
 - Verify that a rollback target restores healthy evidence under the same policy profile before traffic is considered recovered.
 - Export rollback verification and follow-up-required gauges for incident dashboards.
 - Classify failed deployment evidence into deterministic severity and responder actions.
