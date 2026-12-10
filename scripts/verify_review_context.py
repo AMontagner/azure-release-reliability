@@ -17,6 +17,7 @@ from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review
 MAX_RETENTION_DAYS = 90
 MAX_REVIEW_INDEX_BYTES = 1_048_576
 MAX_REVIEW_CONTEXT_BYTES = 1_048_576
+MAX_REVIEW_FILES = 128
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -117,6 +118,10 @@ def verify_context(
         else:
             if "review-context.json" not in listed_files:
                 errors.append("review index files must include review-context.json")
+            if len(listed_files) > MAX_REVIEW_FILES:
+                errors.append(
+                    f"review index contains more than {MAX_REVIEW_FILES} files"
+                )
             if listed_files != sorted(listed_files):
                 errors.append("review index files must be sorted")
             if len(set(listed_files)) != len(listed_files):

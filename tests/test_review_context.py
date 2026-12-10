@@ -241,6 +241,40 @@ class ReviewContextTests(unittest.TestCase):
             result["errors"],
         )
 
+    def test_index_file_count_limit_is_rejected(self):
+        metadata = self._metadata()
+        context = build_review_context(metadata)
+        index = {
+            field: context[field]
+            for field in (
+                "artifact",
+                "checksum_manifest",
+                "commit",
+                "event",
+                "ref",
+                "repository",
+                "retention_days",
+                "run_attempt",
+                "run_id",
+                "workflow",
+                "review_key",
+            )
+        }
+        index["files"] = ["review-context.json"] + [
+            f"extra-{number:03d}.json" for number in range(128)
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index_path = root / "index.json"
+            context_path = root / "review-context.json"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+            context_path.write_text(json.dumps(context), encoding="utf-8")
+            result = verify_context(index_path, context_path)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index contains more than 128 files", result["errors"])
+
     def test_index_retention_window_above_platform_limit_is_rejected(self):
         metadata = self._metadata()
         context = build_review_context(metadata)
