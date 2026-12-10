@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.verify_review_bundle import (
     MAX_REVIEW_FILE_BYTES,
+    MAX_REVIEW_FILENAME_BYTES,
     MAX_REVIEW_INDEX_BYTES,
     MAX_REVIEW_MANIFEST_BYTES,
     MAX_REVIEW_FILES,
@@ -884,6 +885,48 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertIn(
             "review bundle directory must not be a symlink",
+            result["errors"],
+        )
+
+    def test_oversized_index_filename_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["files"][0] = "a" * (MAX_REVIEW_FILENAME_BYTES + 1)
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"index files must not exceed {MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes",
+            result["errors"],
+        )
+
+    def test_oversized_manifest_filename_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            manifest_path = root / "SHA256SUMS"
+            manifest = manifest_path.read_text(encoding="utf-8")
+            digest, _, name = next(
+                line.partition("  ")
+                for line in manifest.splitlines()
+                if line.endswith("  handoff.txt")
+            )
+            oversized = "a" * (MAX_REVIEW_FILENAME_BYTES + 1)
+            manifest_path.write_text(
+                manifest.replace(f"{digest}  {name}", f"{digest}  {oversized}"),
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            f"checksum manifest file names must not exceed {MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes",
             result["errors"],
         )
 
