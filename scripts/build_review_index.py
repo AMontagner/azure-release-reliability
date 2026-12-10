@@ -25,6 +25,15 @@ def _reject_symlinked_parent(target: Path) -> None:
         parent = parent.parent
 
 
+def _validate_output_target(target: Path) -> None:
+    """Preserve the CLI's stable diagnostics before delegating to safe_io."""
+    if target.is_symlink():
+        raise ValueError("review index output must not be symlink")
+    _reject_symlinked_parent(target)
+    if target.exists() and not target.is_file():
+        raise ValueError("review index output must be a regular file")
+
+
 def build_review_index(
     review_dir: str | Path,
     *,
@@ -117,6 +126,7 @@ def main(
             run_attempt=run_attempt,
         )
         target = Path(output_path) if output_path else Path(review_dir) / "index.json"
+        _validate_output_target(target)
         write_json(target, payload)
     except (OSError, TypeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))

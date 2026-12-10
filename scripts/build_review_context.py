@@ -27,6 +27,15 @@ def _reject_symlinked_parent(target: Path) -> None:
         parent = parent.parent
 
 
+def _validate_output_target(target: Path) -> None:
+    """Preserve the CLI's stable diagnostics before delegating to safe_io."""
+    if target.is_symlink():
+        raise ValueError("review context output must not be symlink")
+    _reject_symlinked_parent(target)
+    if target.exists() and not target.is_file():
+        raise ValueError("review context output must be a regular file")
+
+
 def build_review_context(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     env = os.environ if environ is None else environ
     context = {
@@ -72,6 +81,7 @@ def main(output_path: str) -> int:
     try:
         context = build_review_context()
         target = Path(output_path)
+        _validate_output_target(target)
         write_json(target, context)
     except (OSError, TypeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "valid": False}, sort_keys=True))
