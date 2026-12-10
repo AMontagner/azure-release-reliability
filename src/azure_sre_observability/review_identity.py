@@ -37,6 +37,16 @@ def build_review_key(context: Mapping[str, Any]) -> str:
         raise ValueError(
             "review context fields must not be padded: " + ", ".join(padded)
         )
+    controls = [
+        field
+        for field in CONTEXT_FIELDS
+        if any(ord(char) < 32 or ord(char) == 127 for char in context[field])
+    ]
+    if controls:
+        raise ValueError(
+            "review context fields must not contain control characters: "
+            + ", ".join(controls)
+        )
     canonical = {field: context[field] for field in CONTEXT_FIELDS}
     payload = json.dumps(
         canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")

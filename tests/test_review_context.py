@@ -53,6 +53,15 @@ class ReviewContextTests(unittest.TestCase):
         ):
             build_review_context(metadata)
 
+    def test_control_character_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_REF"] = "refs/heads/main\\nreview"
+
+        with self.assertRaisesRegex(
+            ValueError, "fields must not contain control characters: ref"
+        ):
+            build_review_context(metadata)
+
     def test_padded_context_value_is_rejected(self):
         metadata = self._metadata()
         metadata["GITHUB_REF"] = " refs/heads/main"

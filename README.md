@@ -138,7 +138,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Refuse symlinked context outputs so provenance generation cannot overwrite files outside the review directory.
 - Refuse symlinked output parents so generated review artifacts cannot escape the intended directory.
 - Reject non-string GitHub context values with field-specific diagnostics so malformed provenance cannot crash the generator.
-- Reject padded GitHub context metadata so review keys and provenance comparisons remain canonical.
+- Reject padded GitHub context metadata so review keys and provenance comparisons remain canonical.\n- Reject control characters in review provenance metadata so summaries and correlation keys remain unambiguous.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.
