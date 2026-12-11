@@ -147,6 +147,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Bound review provenance fields to 256 UTF-8 bytes so correlation keys stay predictable.
 - Bound standalone review-index filenames to 255 UTF-8 bytes for filesystem portability.
 - Reject backslash path separators so evidence names behave consistently on Linux and Windows agents.
+- Bound generated review-index filenames to 255 UTF-8 bytes before packaging.
 - Publish the review artifact, commit, run link, and checksum manifest in the GitHub Actions job summary for fast responder orientation.
 - Surface the offline bundle verifier's structured result in the job summary so responders can confirm artifact validity without downloading the bundle.
 - Allow responders to manually rerun the complete offline health gate and evidence packaging on demand.

@@ -6,7 +6,11 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.build_review_index import build_review_index, main
+from scripts.build_review_index import (
+    MAX_REVIEW_FILENAME_BYTES,
+    build_review_index,
+    main,
+)
 
 
 class ReviewIndexTests(unittest.TestCase):
@@ -240,6 +244,28 @@ class ReviewIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 ValueError,
                 "review index file names must not contain path separators",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
+    def test_oversized_filename_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bad_name = "a" * (MAX_REVIEW_FILENAME_BYTES + 1)
+            (root / bad_name).write_text("{}\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index file names must not exceed 255 UTF-8 bytes",
             ):
                 build_review_index(
                     root,

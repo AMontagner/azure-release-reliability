@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
 from azure_sre_observability.safe_io import write_json  # noqa: E402
 
+MAX_REVIEW_FILENAME_BYTES = 255
 MAX_REVIEW_FILES = 128
 
 
@@ -68,6 +69,11 @@ def build_review_index(
         if "\\" in path.name:
             raise ValueError(
                 "review index file names must not contain path separators"
+            )
+        if len(path.name.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES:
+            raise ValueError(
+                "review index file names must not exceed "
+                f"{MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes"
             )
         if (
             not path.name
