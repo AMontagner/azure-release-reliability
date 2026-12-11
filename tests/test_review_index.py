@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.build_review_index import (
     MAX_REVIEW_FILENAME_BYTES,
@@ -260,24 +261,35 @@ class ReviewIndexTests(unittest.TestCase):
     def test_oversized_filename_fails_index_generation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            bad_name = "a" * (MAX_REVIEW_FILENAME_BYTES + 1)
-            (root / bad_name).write_text("{}\n", encoding="utf-8")
 
-            with self.assertRaisesRegex(
-                ValueError,
-                "review index file names must not exceed 255 UTF-8 bytes",
-            ):
-                build_review_index(
-                    root,
-                    commit="abc123",
-                    run_id="42",
-                    workflow="verify",
-                    event="push",
-                    ref="refs/heads/main",
-                    repository="AMontagner/azure-release-reliability",
-                    retention_days="7",
-                    run_attempt="1",
-                )
+            class OversizedEntry:
+                name = "a" * (MAX_REVIEW_FILENAME_BYTES + 1)
+
+                def is_symlink(self):
+                    return False
+
+                def is_dir(self):
+                    return False
+
+                def is_file(self):
+                    return True
+
+            with patch.object(Path, "iterdir", return_value=[OversizedEntry()]):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "review index file names must not exceed 255 UTF-8 bytes",
+                ):
+                    build_review_index(
+                        root,
+                        commit="abc123",
+                        run_id="42",
+                        workflow="verify",
+                        event="push",
+                        ref="refs/heads/main",
+                        repository="AMontagner/azure-release-reliability",
+                        retention_days="7",
+                        run_attempt="1",
+                    )
 
     def test_nested_directory_fails_index_generation(self):
         with tempfile.TemporaryDirectory() as directory:
