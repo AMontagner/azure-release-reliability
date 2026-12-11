@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import unicodedata
 from collections.abc import Mapping
 from typing import Any
 
@@ -48,6 +49,16 @@ def build_review_key(context: Mapping[str, Any]) -> str:
         raise ValueError(
             "review context fields must not contain control characters: "
             + ", ".join(controls)
+        )
+    non_nfc = [
+        field
+        for field in CONTEXT_FIELDS
+        if unicodedata.normalize("NFC", context[field]) != context[field]
+    ]
+    if non_nfc:
+        raise ValueError(
+            "review context fields must use NFC Unicode normalization: "
+            + ", ".join(non_nfc)
         )
     oversized = [
         field

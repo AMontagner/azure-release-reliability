@@ -64,6 +64,15 @@ class ReviewContextTests(unittest.TestCase):
         ):
             build_review_context(metadata)
 
+    def test_non_nfc_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_WORKFLOW"] = "verify-" + "e\u0301"
+
+        with self.assertRaisesRegex(
+            ValueError, "fields must use NFC Unicode normalization: workflow"
+        ):
+            build_review_context(metadata)
+
     def test_oversized_context_value_is_rejected(self):
         metadata = self._metadata()
         metadata["GITHUB_WORKFLOW"] = "x" * (MAX_CONTEXT_FIELD_BYTES + 1)
