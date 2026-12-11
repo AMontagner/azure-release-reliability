@@ -219,7 +219,6 @@ class ReviewContextTests(unittest.TestCase):
                 "checksum_manifest",
                 "commit",
                 "event",
-                "files",
                 "ref",
                 "repository",
                 "retention_days",
@@ -229,6 +228,7 @@ class ReviewContextTests(unittest.TestCase):
                 "review_key",
             )
         }
+        index["files"] = ["review-context.json"]
         index["unexpected"] = "ignored"
 
         with tempfile.TemporaryDirectory() as directory:
