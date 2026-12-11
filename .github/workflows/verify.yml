@@ -105,7 +105,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts/release-review
-          cp /tmp/retention-manifest.json artifacts/release-review/retention-manifest.json
+          if [[ -f /tmp/retention-manifest.json ]]; then
+            cp /tmp/retention-manifest.json artifacts/release-review/retention-manifest.json
+          else
+            printf '%s\n' '{"valid":false,"reason":"retention manifest unavailable because an earlier gate failed"}' > artifacts/release-review/retention-manifest.json
+          fi
           python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json > artifacts/release-review/promotion-report.json
           python scripts/render_slo_diff.py examples/stable-evidence.json examples/candidate-evidence.json > artifacts/release-review/slo-diff.json
           python scripts/render_timeline.py examples/deployment-evidence.json examples/incident-context.json examples/incident-timeline-events.json --profile production > artifacts/release-review/incident-timeline.json

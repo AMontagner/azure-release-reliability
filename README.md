@@ -60,6 +60,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish the incident summary from CI as a seven-day downloadable artifact for responder review.
 - Retain both healthy and failed deployment summaries so rollback decisions are reviewable after a run, including when a health gate fails.
 - Run summary generation, checksum validation, and artifact upload with always-run CI steps so failed gates still leave responder evidence.
+- Preserve review evidence when an earlier gate fails by recording explicit retention-manifest fallback state instead of aborting packaging.
 - Package promotion, SLO-diff, timeline, handoff, retention metadata, and Prometheus health/SLO/rollback metrics as a checksum-verified release-review artifact for one responder download.
 - Generate and test an index binding the review files to the GitHub commit, workflow run, and checksum manifest for downstream automation.
 - Verify the review index, declared bundle metadata, and checksum manifest offline so tampered or missing handoff files fail the gate before upload.
