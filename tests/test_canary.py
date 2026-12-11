@@ -44,6 +44,22 @@ class CanaryComparisonTests(unittest.TestCase):
         self.assertFalse(decision.promote)
         self.assertIn("exceeds stable", decision.reasons[0])
 
+    def test_latency_tolerance_allows_small_jitter(self):
+        stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        candidate = evaluate_deployment([ProbeResult("ready", "pass", 140, 250)])
+        decision = compare_canary(
+            stable,
+            candidate,
+            latency_regression_tolerance_ms=25,
+        )
+        self.assertTrue(decision.promote)
+
+    def test_negative_latency_tolerance_is_rejected(self):
+        stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        candidate = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        with self.assertRaisesRegex(ValueError, "tolerance must be non-negative"):
+            compare_canary(stable, candidate, latency_regression_tolerance_ms=-1)
+
 
 if __name__ == "__main__":
     unittest.main()

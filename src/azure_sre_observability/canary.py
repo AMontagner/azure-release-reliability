@@ -14,9 +14,15 @@ class CanaryDecision:
 
 
 def compare_canary(
-    stable: DeploymentVerdict, candidate: DeploymentVerdict
+    stable: DeploymentVerdict,
+    candidate: DeploymentVerdict,
+    *,
+    latency_regression_tolerance_ms: float = 0.0,
 ) -> CanaryDecision:
-    """Require a healthy candidate with comparable probe coverage and no SLO regression."""
+    """Require healthy, comparable candidate evidence without excess latency regression."""
+    if latency_regression_tolerance_ms < 0:
+        raise ValueError("latency regression tolerance must be non-negative")
+
     reasons: list[str] = []
 
     if stable.probe_names and candidate.probe_names:
@@ -39,10 +45,12 @@ def compare_canary(
             f"candidate success_rate={candidate.success_rate:.3f} "
             f"is below stable={stable.success_rate:.3f}"
         )
-    if candidate.max_latency_ms > stable.max_latency_ms:
+    allowed_latency = stable.max_latency_ms + latency_regression_tolerance_ms
+    if candidate.max_latency_ms > allowed_latency:
         reasons.append(
             f"candidate max_latency_ms={candidate.max_latency_ms:g} "
-            f"exceeds stable={stable.max_latency_ms:g}"
+            f"exceeds stable={stable.max_latency_ms:g} "
+            f"with tolerance={latency_regression_tolerance_ms:g}"
         )
 
     return CanaryDecision(promote=not reasons, reasons=tuple(reasons))

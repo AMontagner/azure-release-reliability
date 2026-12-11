@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -28,10 +29,16 @@ def load_verdict(path: str):
     )
 
 
-def main(stable_path: str, candidate_path: str) -> int:
+def main(
+    stable_path: str,
+    candidate_path: str,
+    latency_regression_tolerance_ms: float = 0.0,
+) -> int:
     try:
         decision = compare_canary(
-            load_verdict(stable_path), load_verdict(candidate_path)
+            load_verdict(stable_path),
+            load_verdict(candidate_path),
+            latency_regression_tolerance_ms=latency_regression_tolerance_ms,
         )
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"promote": False, "error": str(exc)}))
@@ -46,6 +53,25 @@ def main(stable_path: str, candidate_path: str) -> int:
     return 0 if decision.promote else 1
 
 
-if __name__ == "__main__":
-    raise SystemExit(main(*sys.argv[1:]) if len(sys.argv) == 3 else 2)
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stable_path")
+    parser.add_argument("candidate_path")
+    parser.add_argument(
+        "--latency-regression-tolerance-ms",
+        type=float,
+        default=0.0,
+        help="allow this much candidate latency regression before holding promotion",
+    )
+    return parser.parse_args(argv)
 
+
+if __name__ == "__main__":
+    args = _parse_args(sys.argv[1:])
+    raise SystemExit(
+        main(
+            args.stable_path,
+            args.candidate_path,
+            args.latency_regression_tolerance_ms,
+        )
+    )

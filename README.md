@@ -37,6 +37,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Evaluate readiness, dependency, and smoke-test probe evidence.
 - Enforce per-probe latency budgets and an overall success-rate objective.
 - Compare a candidate revision with the stable revision before promoting a canary.
+- Allow an explicit canary latency-jitter tolerance while keeping strict zero-tolerance behavior by default.
 - Quantify success-rate and latency movement between stable and candidate evidence.
 - Build a promotion report that records deployment metadata, both verdicts, and the rollback recommendation.
 - Render a deterministic incident timeline and structured recovery summary for deployment, health-gate, promotion, and rollback events with the selected policy profile.
