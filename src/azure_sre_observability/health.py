@@ -1,6 +1,7 @@
 """Deterministic deployment health and rollback policy evaluation."""
 
 from dataclasses import dataclass
+import math
 from typing import Iterable
 
 
@@ -21,6 +22,8 @@ class ProbeResult:
         """Return whether status and latency satisfy this probe's budget."""
         return (
             self.status.strip().lower() in _HEALTHY_STATUSES
+            and math.isfinite(self.latency_ms)
+            and math.isfinite(self.threshold_ms)
             and self.latency_ms >= 0
             and self.latency_ms <= self.threshold_ms
         )
@@ -46,6 +49,16 @@ def evaluate_deployment(
     """Evaluate probe evidence using an explicit, deterministic policy."""
     if not 0 <= min_success_rate <= 1:
         raise ValueError("min_success_rate must be between 0 and 1")
+    if (
+        max_latency_ms is not None
+        and (
+            isinstance(max_latency_ms, bool)
+            or not isinstance(max_latency_ms, (int, float))
+            or not math.isfinite(max_latency_ms)
+            or max_latency_ms < 0
+        )
+    ):
+        raise ValueError("max_latency_ms must be a finite non-negative number")
 
     probe_list = list(probes)
     if not probe_list:

@@ -45,6 +45,31 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe names must be unique"):
             evaluate_deployment(probes)
 
+    def test_non_finite_probe_latency_is_unhealthy(self):
+        verdict = evaluate_deployment(
+            [ProbeResult("smoke", "pass", float("inf"), float("inf"))]
+        )
+        self.assertFalse(verdict.healthy)
+        self.assertIn("latency_ms=inf", verdict.reasons[0])
+
+    def test_non_finite_latency_budget_is_rejected(self):
+        with self.assertRaisesRegex(
+            ValueError, "max_latency_ms must be a finite non-negative number"
+        ):
+            evaluate_deployment(
+                [ProbeResult("smoke", "pass", 20, 100)],
+                max_latency_ms=float("inf"),
+            )
+
+    def test_negative_latency_budget_is_rejected(self):
+        with self.assertRaisesRegex(
+            ValueError, "max_latency_ms must be a finite non-negative number"
+        ):
+            evaluate_deployment(
+                [ProbeResult("smoke", "pass", 20, 100)],
+                max_latency_ms=-1,
+            )
+
     def test_empty_evidence_is_invalid(self):
         with self.assertRaises(ValueError):
             evaluate_deployment([])
