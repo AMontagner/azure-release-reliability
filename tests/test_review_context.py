@@ -11,6 +11,7 @@ from scripts.build_review_context import build_review_context, main
 from azure_sre_observability.review_identity import MAX_CONTEXT_FIELD_BYTES
 from scripts.verify_review_context import (
     MAX_REVIEW_CONTEXT_BYTES,
+    MAX_REVIEW_FILENAME_BYTES,
     MAX_REVIEW_INDEX_BYTES,
     _read_bounded_json,
     verify_context,
@@ -904,6 +905,7 @@ class ReviewContextTests(unittest.TestCase):
             (["review-context.json", "review-context.json"], "review index files must not contain duplicates"),
             (["bad name.json", "review-context.json"], "review index files must be non-empty and whitespace-free"),
             (["bad\u0000name.json", "review-context.json"], "review index files must not contain control characters"),
+            (["a" * (MAX_REVIEW_FILENAME_BYTES + 1), "review-context.json"], "review index files must not exceed 255 UTF-8 bytes"),
             (["Foo.json", "foo.json", "review-context.json"], "review index files must not collide ignoring case: Foo.json, foo.json"),
             (["nested/review-context.json"], "review index files must include review-context.json"),
         ):

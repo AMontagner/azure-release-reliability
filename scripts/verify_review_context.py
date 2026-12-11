@@ -21,6 +21,7 @@ from azure_sre_observability.review_identity import (  # noqa: E402
 MAX_RETENTION_DAYS = 90
 MAX_REVIEW_INDEX_BYTES = 1_048_576
 MAX_REVIEW_CONTEXT_BYTES = 1_048_576
+MAX_REVIEW_FILENAME_BYTES = 255
 MAX_REVIEW_FILES = 128
 
 
@@ -150,6 +151,14 @@ def verify_context(
                 )
             if any(Path(item).name != item for item in listed_files):
                 errors.append("review index files must not contain paths")
+            if any(
+                len(item.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES
+                for item in listed_files
+            ):
+                errors.append(
+                    "review index files must not exceed "
+                    f"{MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes"
+                )
             folded_names: dict[str, str] = {}
             for item in listed_files:
                 folded = item.casefold()
