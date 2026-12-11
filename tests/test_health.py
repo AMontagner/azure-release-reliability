@@ -1,6 +1,6 @@
 import unittest
 
-from azure_release_observability.health import ProbeResult, evaluate_deployment
+from azure_sre_observability.health import ProbeResult, evaluate_deployment
 
 
 class DeploymentHealthTests(unittest.TestCase):
