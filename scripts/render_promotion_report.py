@@ -33,10 +33,15 @@ def main(
     stable_path: str,
     candidate_path: str,
     metadata_path: str,
-    latency_regression_tolerance_ms: float = 0.0,
+    latency_regression_tolerance_ms: float | None = None,
 ) -> int:
     try:
         metadata = read_json(metadata_path)
+        tolerance = (
+            metadata.get("latency_regression_tolerance_ms", 0.0)
+            if latency_regression_tolerance_ms is None
+            else latency_regression_tolerance_ms
+        )
         report = build_promotion_report(
             deployment_id=metadata["deployment_id"],
             environment=metadata["environment"],
@@ -44,7 +49,7 @@ def main(
             commit_sha=metadata["commit_sha"],
             stable=load_verdict(stable_path),
             candidate=load_verdict(candidate_path),
-            latency_regression_tolerance_ms=latency_regression_tolerance_ms,
+            latency_regression_tolerance_ms=tolerance,
         )
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"promote": False, "error": str(exc)}))
@@ -62,8 +67,8 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--latency-regression-tolerance-ms",
         type=float,
-        default=0.0,
-        help="allow this much candidate latency regression before holding promotion",
+        default=None,
+        help="override metadata tolerance for this run",
     )
     return parser.parse_args(argv)
 

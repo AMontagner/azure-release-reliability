@@ -2,5 +2,6 @@
   "deployment_id": "orders-staging-042",
   "environment": "staging",
   "candidate_revision": "orders-v3",
-  "commit_sha": "abc123"
+  "commit_sha": "abc123",
+  "latency_regression_tolerance_ms": 25
 }
