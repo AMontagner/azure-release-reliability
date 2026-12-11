@@ -27,6 +27,18 @@ steps:
             ["actions/checkout", "actions/setup-python"],
         )
 
+    def test_mapping_action_shas_pass(self):
+        path = self._write(
+            """
+jobs:
+  build:
+    steps:
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+"""
+        )
+
+        self.assertEqual(verify_workflow_pins(path), ["actions/upload-artifact"])
+
     def test_mutable_tag_is_rejected(self):
         path = self._write("steps:\n  - uses: actions/checkout@v4\n")
 

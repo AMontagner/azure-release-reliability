@@ -10,7 +10,7 @@ from pathlib import Path
 
 _SHA_RE = re.compile(r"[0-9a-f]{40}")
 _USES_RE = re.compile(
-    r"^\s*-\s+uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@([^\s#]+)"
+    r"^\s*(?:-\s+)?uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@([^\s#]+)"
 )
 
 
