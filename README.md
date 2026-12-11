@@ -100,6 +100,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Allow only GitHub-safe alphanumeric, dash, underscore, and dot characters in provenance names.
 - Derive a deterministic review key from repository, ref, commit, workflow, run, and attempt metadata for artifact correlation.
 - Verify the deterministic review key inside bundle verification so copied or altered indexes fail before upload.
+- Reject unexpected review-index fields so evidence schema drift fails before release decisions.
 - Show the trigger and Git ref in the job summary so responders can orient before downloading evidence.
 - Package a machine-readable review context and verify it matches the index before exposing it in the job summary.
 - Bind the review context retention window to the CI upload policy so evidence expiry is visible and reviewable.

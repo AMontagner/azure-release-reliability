@@ -177,6 +177,13 @@ def verify_bundle(
         )
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")
+        allowed_fields = set(CONTEXT_FIELDS) | {"files", "review_key"}
+        unexpected_fields = sorted(set(index) - allowed_fields)
+        if unexpected_fields:
+            raise ValueError(
+                "review index contains unexpected fields: "
+                + ", ".join(unexpected_fields)
+            )
         if index.get("artifact") != "release-review-evidence":
             raise ValueError("review index artifact name is invalid")
         if index.get("checksum_manifest") != "SHA256SUMS":

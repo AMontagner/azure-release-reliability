@@ -94,6 +94,13 @@ def verify_context(
         context = _read_bounded_json(context_path, "review context", MAX_REVIEW_CONTEXT_BYTES)
         if not isinstance(index, dict):
             raise ValueError("review index must be an object")
+        allowed_index_fields = set(CONTEXT_FIELDS) | {"files", "review_key"}
+        unexpected_index_fields = sorted(set(index) - allowed_index_fields)
+        if unexpected_index_fields:
+            raise ValueError(
+                "review index contains unexpected fields: "
+                + ", ".join(unexpected_index_fields)
+            )
         if not isinstance(context, dict):
             raise ValueError("review context must be an object")
         expected = {}
