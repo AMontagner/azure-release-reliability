@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from .health import DeploymentVerdict
 
@@ -76,8 +76,20 @@ def verify_rollback(
     stable: DeploymentVerdict,
     rollback: DeploymentVerdict,
 ) -> RollbackVerification:
-    """Require both the known-good baseline and rollback target to be healthy."""
+    """Require healthy evidence with comparable probe coverage."""
     reasons: list[str] = []
+    if stable.probe_names and rollback.probe_names:
+        stable_names = set(stable.probe_names)
+        rollback_names = set(rollback.probe_names)
+        if stable_names != rollback_names:
+            details: list[str] = []
+            missing = sorted(stable_names - rollback_names)
+            unexpected = sorted(rollback_names - stable_names)
+            if missing:
+                details.append("missing=" + ",".join(missing))
+            if unexpected:
+                details.append("unexpected=" + ",".join(unexpected))
+            reasons.append("rollback probe coverage changed: " + "; ".join(details))
     if not stable.healthy:
         reasons.append("stable revision evidence is unhealthy")
     if not rollback.healthy:

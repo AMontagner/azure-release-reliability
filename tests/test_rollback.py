@@ -19,12 +19,13 @@ _VERIFY = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_VERIFY)
 
 
-def _verdict(healthy):
+def _verdict(healthy, probe_names=()):
     return DeploymentVerdict(
         healthy=healthy,
         success_rate=1.0 if healthy else 0.5,
         max_latency_ms=200 if healthy else 900,
         reasons=() if healthy else ("probe failed",),
+        probe_names=tuple(probe_names),
     )
 
 
@@ -47,6 +48,18 @@ class RollbackVerificationTests(unittest.TestCase):
 
         self.assertFalse(result.verified)
         self.assertEqual(result.reasons, ("stable revision evidence is unhealthy",))
+
+    def test_rollback_probe_coverage_change_is_not_verified(self):
+        result = verify_rollback(
+            _verdict(True, ("readiness", "smoke")),
+            _verdict(True, ("readiness",)),
+        )
+
+        self.assertFalse(result.verified)
+        self.assertEqual(
+            result.reasons,
+            ("rollback probe coverage changed: missing=smoke",),
+        )
 
     def test_rollback_metrics_expose_recovery_state(self):
         metrics = render_rollback_metrics(
