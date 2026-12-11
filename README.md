@@ -166,6 +166,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Run completely offline with Python's standard library.
 - Compile the source, scripts, and tests in CI before executing release checks.
 - Pin GitHub Actions to immutable commit SHAs so CI dependencies cannot drift through mutable tags.
+- Verify workflow action references remain immutable 40-character commit SHAs before CI executes.
 - Pin the GitHub Actions runner to Ubuntu 24.04 so platform image updates are intentional and reproducible.
 - Preserve incident-ready evidence that can be attached to a deployment record.
 
