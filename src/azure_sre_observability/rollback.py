@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .health import DeploymentVerdict
+
+
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
 
 @dataclass(frozen=True)
@@ -27,8 +31,18 @@ class RollbackVerification:
         }
 
 
+def _validate_label_name(name: str) -> None:
+    if not _PROMETHEUS_LABEL_NAME.fullmatch(name):
+        raise ValueError(f"invalid Prometheus label name: {name!r}")
+
+
 def _escape_label(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
 
 
 def render_rollback_metrics(
@@ -38,7 +52,13 @@ def render_rollback_metrics(
     policy_profile: str | None = None,
 ) -> str:
     """Render deterministic rollback verification gauges for dashboards."""
-    label_values = {str(key): str(value) for key, value in (labels or {}).items()}
+    label_values: dict[str, str] = {}
+    for key, value in (labels or {}).items():
+        name = str(key)
+        _validate_label_name(name)
+        if name in label_values:
+            raise ValueError(f"duplicate Prometheus label after string conversion: {name!r}")
+        label_values[name] = str(value)
     if policy_profile is not None:
         existing_profile = label_values.get("policy_profile")
         if existing_profile is not None and existing_profile != policy_profile:

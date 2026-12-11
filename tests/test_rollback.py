@@ -81,6 +81,28 @@ class RollbackVerificationTests(unittest.TestCase):
             metrics,
         )
 
+    def test_rollback_metrics_escape_carriage_return(self):
+        metrics = render_rollback_metrics(
+            verify_rollback(_verdict(True), _verdict(False)),
+            labels={"environment": "prod\rblue"},
+        )
+
+        self.assertIn('environment="prod\\rblue"', metrics)
+
+    def test_invalid_rollback_label_name_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "invalid Prometheus label name"):
+            render_rollback_metrics(
+                verify_rollback(_verdict(True), _verdict(True)),
+                labels={"deployment.env": "prod"},
+            )
+
+    def test_duplicate_rollback_label_name_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_rollback_metrics(
+                verify_rollback(_verdict(True), _verdict(True)),
+                labels={1: "numeric", "1": "text"},
+            )
+
     def test_conflicting_rollback_profile_label_is_rejected(self):
         result = verify_rollback(_verdict(True), _verdict(True))
         with self.assertRaises(ValueError):
