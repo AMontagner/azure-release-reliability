@@ -65,6 +65,13 @@ def evaluate_deployment(
         raise ValueError("at least one probe is required")
 
     probe_names = tuple(probe.name for probe in probe_list)
+    if any(not isinstance(name, str) or not name.strip() for name in probe_names):
+        raise ValueError("probe names must be non-empty")
+    if any(
+        not isinstance(probe.status, str) or not probe.status.strip()
+        for probe in probe_list
+    ):
+        raise ValueError("probe statuses must be non-empty")
     if len(set(probe_names)) != len(probe_names):
         raise ValueError("probe names must be unique")
 

@@ -45,6 +45,14 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe names must be unique"):
             evaluate_deployment(probes)
 
+    def test_blank_probe_names_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "probe names must be non-empty"):
+            evaluate_deployment([ProbeResult("  ", "pass", 80, 250)])
+
+    def test_blank_probe_statuses_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "probe statuses must be non-empty"):
+            evaluate_deployment([ProbeResult("readiness", "  ", 80, 250)])
+
     def test_non_finite_probe_latency_is_unhealthy(self):
         verdict = evaluate_deployment(
             [ProbeResult("smoke", "pass", float("inf"), float("inf"))]
