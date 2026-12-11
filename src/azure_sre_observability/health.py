@@ -34,6 +34,7 @@ class DeploymentVerdict:
     success_rate: float
     max_latency_ms: float
     reasons: tuple[str, ...]
+    probe_names: tuple[str, ...] = ()
 
 
 def evaluate_deployment(
@@ -51,6 +52,7 @@ def evaluate_deployment(
         raise ValueError("at least one probe is required")
 
     healthy_count = sum(probe.is_healthy() for probe in probe_list)
+    probe_names = tuple(probe.name for probe in probe_list)
     success_rate = healthy_count / len(probe_list)
     observed_max_latency = max(probe.latency_ms for probe in probe_list)
 
@@ -77,4 +79,5 @@ def evaluate_deployment(
         success_rate=success_rate,
         max_latency_ms=observed_max_latency,
         reasons=tuple(reasons),
+        probe_names=probe_names,
     )

@@ -22,6 +22,19 @@ class CanaryComparisonTests(unittest.TestCase):
         self.assertFalse(decision.promote)
         self.assertIn("unhealthy", decision.reasons[0])
 
+    def test_probe_coverage_change_is_held(self):
+        stable = evaluate_deployment(
+            [
+                ProbeResult("readiness", "pass", 120, 250),
+                ProbeResult("smoke", "pass", 210, 500),
+            ]
+        )
+        candidate = evaluate_deployment([ProbeResult("readiness", "pass", 80, 250)])
+        decision = compare_canary(stable, candidate)
+        self.assertFalse(decision.promote)
+        self.assertIn("probe coverage changed", decision.reasons)
+        self.assertIn("missing=smoke", decision.reasons[0])
+
     def test_latency_regression_is_held(self):
         stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
         candidate = evaluate_deployment([ProbeResult("ready", "pass", 180, 250)])

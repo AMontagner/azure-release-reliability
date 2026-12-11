@@ -16,8 +16,21 @@ class CanaryDecision:
 def compare_canary(
     stable: DeploymentVerdict, candidate: DeploymentVerdict
 ) -> CanaryDecision:
-    """Require a healthy candidate with no SLO regression versus stable."""
+    """Require a healthy candidate with comparable probe coverage and no SLO regression."""
     reasons: list[str] = []
+
+    if stable.probe_names and candidate.probe_names:
+        stable_names = set(stable.probe_names)
+        candidate_names = set(candidate.probe_names)
+        if stable_names != candidate_names:
+            details: list[str] = []
+            missing = sorted(stable_names - candidate_names)
+            unexpected = sorted(candidate_names - stable_names)
+            if missing:
+                details.append("missing=" + ",".join(missing))
+            if unexpected:
+                details.append("unexpected=" + ",".join(unexpected))
+            reasons.append("probe coverage changed: " + "; ".join(details))
 
     if not candidate.healthy:
         reasons.append("candidate is unhealthy")
