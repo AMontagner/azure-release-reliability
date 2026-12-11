@@ -72,7 +72,7 @@ def render_rollback_metrics(
         )
         label_text = "{" + rendered + "}"
 
-    def sample(name: str, value: bool) -> str:
+    def sample(name: str, value: bool | int) -> str:
         return f"{name}{label_text} {int(value)}"
 
     lines = [
@@ -88,6 +88,9 @@ def render_rollback_metrics(
         "# HELP azure_rollback_follow_up_required 1 when responders need follow-up after rollback.",
         "# TYPE azure_rollback_follow_up_required gauge",
         sample("azure_rollback_follow_up_required", not result.verified),
+        "# HELP azure_rollback_reason_count Number of failed rollback verification checks.",
+        "# TYPE azure_rollback_reason_count gauge",
+        sample("azure_rollback_reason_count", len(result.reasons)),
     ]
     return "\n".join(lines) + "\n"
 

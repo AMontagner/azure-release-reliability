@@ -81,6 +81,16 @@ class RollbackVerificationTests(unittest.TestCase):
             metrics,
         )
 
+    def test_rollback_reason_count_is_exported(self):
+        metrics = render_rollback_metrics(
+            verify_rollback(
+                _verdict(True, ("readiness", "smoke")),
+                _verdict(True, ("readiness",)),
+            )
+        )
+
+        self.assertIn("azure_rollback_reason_count 1", metrics)
+
     def test_rollback_metrics_escape_carriage_return(self):
         metrics = render_rollback_metrics(
             verify_rollback(_verdict(True), _verdict(False)),
