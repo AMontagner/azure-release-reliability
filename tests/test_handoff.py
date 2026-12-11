@@ -12,7 +12,12 @@ from azure_sre_observability import (
 
 class IncidentHandoffTests(unittest.TestCase):
     def test_healthy_decision_is_continue(self):
-        verdict = evaluate_deployment([ProbeResult("ready", "pass", 50, 100)])
+        verdict = evaluate_deployment(
+            [
+                ProbeResult("ready", "pass", 50, 100),
+                ProbeResult("smoke", "pass", 80, 200),
+            ]
+        )
         payload = json.loads(
             render_incident_handoff(
                 IncidentContext("orders-api", "staging", "deploy-7", "abc123"),
@@ -21,13 +26,17 @@ class IncidentHandoffTests(unittest.TestCase):
         )
         self.assertEqual(payload["decision"], "continue")
         self.assertEqual(payload["deployment_id"], "deploy-7")
+        self.assertEqual(payload["probe_names"], ["ready", "smoke"])
         self.assertEqual(payload["reasons"], [])
         self.assertEqual(payload["incident_assessment"]["severity"], "none")
         self.assertTrue(payload["incident_assessment"]["recovered"])
 
     def test_failed_probe_is_rollback_with_reason(self):
         verdict = evaluate_deployment(
-            [ProbeResult("ready", "fail", 20, 100, "HTTP 503")]
+            [
+                ProbeResult("ready", "fail", 20, 100, "HTTP 503"),
+                ProbeResult("smoke", "pass", 80, 200),
+            ]
         )
         payload = json.loads(
             render_incident_handoff(
@@ -37,6 +46,7 @@ class IncidentHandoffTests(unittest.TestCase):
         )
         self.assertEqual(payload["decision"], "rollback")
         self.assertFalse(payload["healthy"])
+        self.assertEqual(payload["probe_names"], ["ready", "smoke"])
         self.assertIn("ready", payload["reasons"][0])
         self.assertEqual(payload["incident_assessment"]["severity"], "critical")
         self.assertFalse(payload["incident_assessment"]["recovered"])

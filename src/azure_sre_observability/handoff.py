@@ -34,6 +34,7 @@ def render_incident_handoff(
         "decision": "continue" if verdict.healthy else "rollback",
         "healthy": verdict.healthy,
         "incident_assessment": assess_incident(verdict).as_dict(),
+        "probe_names": list(verdict.probe_names),
         "success_rate": round(verdict.success_rate, 3),
         "max_latency_ms": verdict.max_latency_ms,
         "reasons": list(verdict.reasons),
