@@ -60,6 +60,16 @@ def build_review_key(context: Mapping[str, Any]) -> str:
             "review context fields must use NFC Unicode normalization: "
             + ", ".join(non_nfc)
         )
+    format_chars = [
+        field
+        for field in CONTEXT_FIELDS
+        if any(unicodedata.category(char) == "Cf" for char in context[field])
+    ]
+    if format_chars:
+        raise ValueError(
+            "review context fields must not contain Unicode format characters: "
+            + ", ".join(format_chars)
+        )
     oversized = [
         field
         for field in CONTEXT_FIELDS

@@ -146,6 +146,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Report control characters in externally supplied review context fields with actionable diagnostics.
 - Bound review provenance fields to 256 UTF-8 bytes so correlation keys stay predictable.
 - Require NFC-normalized provenance so visually equivalent metadata shares one correlation form.
+- Reject Unicode format characters in provenance fields so summaries and correlation keys remain unambiguous.
 - Bound standalone review-index filenames to 255 UTF-8 bytes for filesystem portability.
 - Reject backslash path separators so evidence names behave consistently on Linux and Windows agents.
 - Bound generated review-index filenames to 255 UTF-8 bytes before packaging.

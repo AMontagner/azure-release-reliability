@@ -73,6 +73,15 @@ class ReviewContextTests(unittest.TestCase):
         ):
             build_review_context(metadata)
 
+    def test_unicode_format_context_value_is_rejected(self):
+        metadata = self._metadata()
+        metadata["GITHUB_WORKFLOW"] = "ver" + "\u200b" + "ify"
+
+        with self.assertRaisesRegex(
+            ValueError, "fields must not contain Unicode format characters: workflow"
+        ):
+            build_review_context(metadata)
+
     def test_oversized_context_value_is_rejected(self):
         metadata = self._metadata()
         metadata["GITHUB_WORKFLOW"] = "x" * (MAX_CONTEXT_FIELD_BYTES + 1)
