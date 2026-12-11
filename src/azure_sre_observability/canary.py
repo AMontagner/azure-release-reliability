@@ -1,6 +1,7 @@
 """Compare stable and candidate deployment verdicts before promotion."""
 
 from dataclasses import dataclass
+import math
 
 from .health import DeploymentVerdict
 
@@ -20,6 +21,12 @@ def compare_canary(
     latency_regression_tolerance_ms: float = 0.0,
 ) -> CanaryDecision:
     """Require healthy, comparable candidate evidence without excess latency regression."""
+    if (
+        isinstance(latency_regression_tolerance_ms, bool)
+        or not isinstance(latency_regression_tolerance_ms, (int, float))
+        or not math.isfinite(latency_regression_tolerance_ms)
+    ):
+        raise ValueError("latency regression tolerance must be a finite number")
     if latency_regression_tolerance_ms < 0:
         raise ValueError("latency regression tolerance must be non-negative")
 

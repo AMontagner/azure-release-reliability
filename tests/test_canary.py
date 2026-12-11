@@ -60,6 +60,28 @@ class CanaryComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tolerance must be non-negative"):
             compare_canary(stable, candidate, latency_regression_tolerance_ms=-1)
 
+    def test_non_finite_latency_tolerance_is_rejected(self):
+        stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        candidate = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        for invalid in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "tolerance must be a finite number"):
+                    compare_canary(
+                        stable,
+                        candidate,
+                        latency_regression_tolerance_ms=invalid,
+                    )
+
+    def test_boolean_latency_tolerance_is_rejected(self):
+        stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        candidate = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])
+        with self.assertRaisesRegex(ValueError, "tolerance must be a finite number"):
+            compare_canary(
+                stable,
+                candidate,
+                latency_regression_tolerance_ms=True,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
