@@ -31,6 +31,7 @@ class PromotionReport:
     promote: bool
     rollback_recommended: bool
     reasons: tuple[str, ...]
+    latency_regression_tolerance_ms: float
 
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable report with a stable schema."""
@@ -46,6 +47,7 @@ class PromotionReport:
             "decision": {
                 "promote": self.promote,
                 "rollback_recommended": self.rollback_recommended,
+                "latency_regression_tolerance_ms": self.latency_regression_tolerance_ms,
                 "reasons": list(self.reasons),
             },
         }
@@ -58,6 +60,8 @@ def build_promotion_report(
     commit_sha: str,
     stable: DeploymentVerdict,
     candidate: DeploymentVerdict,
+    *,
+    latency_regression_tolerance_ms: float = 0.0,
 ) -> PromotionReport:
     """Compare revisions and retain the evidence behind the decision."""
     metadata = {
@@ -69,7 +73,11 @@ def build_promotion_report(
     if any(not isinstance(value, str) or not value.strip() for value in metadata.values()):
         raise ValueError("deployment metadata fields must be non-empty strings")
 
-    decision = compare_canary(stable, candidate)
+    decision = compare_canary(
+        stable,
+        candidate,
+        latency_regression_tolerance_ms=latency_regression_tolerance_ms,
+    )
     return PromotionReport(
         deployment_id=deployment_id,
         environment=environment,
@@ -80,4 +88,5 @@ def build_promotion_report(
         promote=decision.promote,
         rollback_recommended=not decision.promote,
         reasons=decision.reasons,
+        latency_regression_tolerance_ms=latency_regression_tolerance_ms,
     )

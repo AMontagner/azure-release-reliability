@@ -23,6 +23,7 @@ class PromotionReportTests(unittest.TestCase):
         payload = report.as_dict()
         self.assertEqual(payload["deployment"]["id"], "deploy-42")
         self.assertEqual(payload["candidate"]["max_latency_ms"], 100.0)
+        self.assertEqual(payload["decision"]["latency_regression_tolerance_ms"], 0.0)
         self.assertEqual(payload["decision"]["reasons"], [])
 
     def test_regression_recommends_rollback(self):
@@ -40,6 +41,24 @@ class PromotionReportTests(unittest.TestCase):
         self.assertTrue(report.rollback_recommended)
         self.assertIn("candidate is unhealthy", report.reasons)
         self.assertIn("candidate max_latency_ms=250 exceeds stable=120", report.reasons)
+
+    def test_tolerance_is_recorded_and_allows_jitter(self):
+        stable = DeploymentVerdict(True, 1.0, 120.0, ())
+        candidate = DeploymentVerdict(True, 1.0, 140.0, ())
+        report = build_promotion_report(
+            "deploy-44",
+            "staging",
+            "revisions/orders-v5",
+            "ghi789",
+            stable,
+            candidate,
+            latency_regression_tolerance_ms=25,
+        )
+        self.assertTrue(report.promote)
+        self.assertEqual(
+            report.as_dict()["decision"]["latency_regression_tolerance_ms"],
+            25,
+        )
 
     def test_metadata_must_be_present(self):
         verdict = DeploymentVerdict(True, 1.0, 10.0, ())
