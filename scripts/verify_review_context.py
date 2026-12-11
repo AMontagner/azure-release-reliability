@@ -151,6 +151,8 @@ def verify_context(
                 )
             if any(Path(item).name != item for item in listed_files):
                 errors.append("review index files must not contain paths")
+            if any("\\" in item for item in listed_files):
+                errors.append("review index files must not contain path separators")
             if any(
                 len(item.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES
                 for item in listed_files

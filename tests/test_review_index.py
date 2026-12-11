@@ -231,6 +231,28 @@ class ReviewIndexTests(unittest.TestCase):
                     run_attempt="1",
                 )
 
+    def test_backslash_filename_fails_index_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bad_name = r"bad\name.json"
+            (root / bad_name).write_text("{}\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "review index file names must not contain path separators",
+            ):
+                build_review_index(
+                    root,
+                    commit="abc123",
+                    run_id="42",
+                    workflow="verify",
+                    event="push",
+                    ref="refs/heads/main",
+                    repository="AMontagner/azure-release-reliability",
+                    retention_days="7",
+                    run_attempt="1",
+                )
+
     def test_nested_directory_fails_index_generation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

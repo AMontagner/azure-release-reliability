@@ -65,6 +65,10 @@ def build_review_index(
             raise ValueError(
                 "review index file names must not contain control characters"
             )
+        if "\\" in path.name:
+            raise ValueError(
+                "review index file names must not contain path separators"
+            )
         if (
             not path.name
             or path.name != path.name.strip()

@@ -81,6 +81,8 @@ def _validate_file_name(name: str, label: str) -> None:
         )
     if any(ord(char) < 32 or ord(char) == 127 for char in name):
         raise ValueError(f"{label} must not contain control characters")
+    if "\\" in name:
+        raise ValueError(f"{label} must not contain path separators")
     if len(name.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES:
         raise ValueError(
             f"{label} must not exceed {MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes"
