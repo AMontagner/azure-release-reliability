@@ -9,6 +9,7 @@ import json
 import os
 import re
 import stat
+import unicodedata
 from pathlib import Path
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
@@ -83,6 +84,8 @@ def _validate_file_name(name: str, label: str) -> None:
         raise ValueError(f"{label} must not contain control characters")
     if "\\" in name:
         raise ValueError(f"{label} must not contain path separators")
+    if any(unicodedata.category(char) == "Cf" for char in name):
+        raise ValueError(f"{label} must not contain Unicode format characters")
     if len(name.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES:
         raise ValueError(
             f"{label} must not exceed {MAX_REVIEW_FILENAME_BYTES} UTF-8 bytes"

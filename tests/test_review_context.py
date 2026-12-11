@@ -906,6 +906,7 @@ class ReviewContextTests(unittest.TestCase):
             (["bad name.json", "review-context.json"], "review index files must be non-empty and whitespace-free"),
             (["bad\u0000name.json", "review-context.json"], "review index files must not contain control characters"),
             ([r"bad\name.json", "review-context.json"], "review index files must not contain path separators"),
+            (["bad" + chr(0x202E) + "name.json", "review-context.json"], "review index files must not contain Unicode format characters"),
             (["a" * (MAX_REVIEW_FILENAME_BYTES + 1), "review-context.json"], "review index files must not exceed 255 UTF-8 bytes"),
             (["Foo.json", "foo.json", "review-context.json"], "review index files must not collide ignoring case: Foo.json, foo.json"),
             (["nested/review-context.json"], "review index files must include review-context.json"),

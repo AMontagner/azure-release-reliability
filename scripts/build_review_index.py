@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -69,6 +70,10 @@ def build_review_index(
         if "\\" in path.name:
             raise ValueError(
                 "review index file names must not contain path separators"
+            )
+        if any(unicodedata.category(char) == "Cf" for char in path.name):
+            raise ValueError(
+                "review index file names must not contain Unicode format characters"
             )
         if len(path.name.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES:
             raise ValueError(

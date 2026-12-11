@@ -914,6 +914,50 @@ class ReviewBundleTests(unittest.TestCase):
         )
 
 
+    def test_unicode_format_index_filename_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index_path = root / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["files"][0] = "bad" + chr(0x202E) + "name.txt"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "index files must not contain Unicode format characters",
+            result["errors"],
+        )
+
+
+    def test_unicode_format_manifest_filename_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            manifest_path = root / "SHA256SUMS"
+            manifest = manifest_path.read_text(encoding="utf-8")
+            digest, _, name = next(
+                line.partition("  ")
+                for line in manifest.splitlines()
+                if line.endswith("  handoff.txt")
+            )
+            replacement = "bad" + chr(0x202E) + "name.txt"
+            manifest_path.write_text(
+                manifest.replace(f"{digest}  {name}", f"{digest}  {replacement}"),
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn(
+            "checksum manifest file names must not contain Unicode format characters",
+            result["errors"],
+        )
+
+
     def test_invalid_run_id_fails_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

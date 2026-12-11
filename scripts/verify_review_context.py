@@ -8,6 +8,7 @@ import json
 import os
 import stat
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -153,6 +154,13 @@ def verify_context(
                 errors.append("review index files must not contain paths")
             if any("\\" in item for item in listed_files):
                 errors.append("review index files must not contain path separators")
+            if any(
+                any(unicodedata.category(char) == "Cf" for char in item)
+                for item in listed_files
+            ):
+                errors.append(
+                    "review index files must not contain Unicode format characters"
+                )
             if any(
                 len(item.encode("utf-8")) > MAX_REVIEW_FILENAME_BYTES
                 for item in listed_files
