@@ -1,6 +1,6 @@
 import unittest
 
-from azure_sre_observability.health import ProbeResult, evaluate_deployment
+from azure_release_observability.health import ProbeResult, evaluate_deployment
 
 
 class DeploymentHealthTests(unittest.TestCase):
@@ -36,6 +36,14 @@ class DeploymentHealthTests(unittest.TestCase):
         )
         self.assertFalse(verdict.healthy)
         self.assertIn("exceeds budget", verdict.reasons[0])
+
+    def test_duplicate_probe_names_are_rejected(self):
+        probes = [
+            ProbeResult("readiness", "pass", 80, 250),
+            ProbeResult("readiness", "pass", 90, 250),
+        ]
+        with self.assertRaisesRegex(ValueError, "probe names must be unique"):
+            evaluate_deployment(probes)
 
     def test_empty_evidence_is_invalid(self):
         with self.assertRaises(ValueError):

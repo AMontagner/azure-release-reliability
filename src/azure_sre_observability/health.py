@@ -51,8 +51,11 @@ def evaluate_deployment(
     if not probe_list:
         raise ValueError("at least one probe is required")
 
-    healthy_count = sum(probe.is_healthy() for probe in probe_list)
     probe_names = tuple(probe.name for probe in probe_list)
+    if len(set(probe_names)) != len(probe_names):
+        raise ValueError("probe names must be unique")
+
+    healthy_count = sum(probe.is_healthy() for probe in probe_list)
     success_rate = healthy_count / len(probe_list)
     observed_max_latency = max(probe.latency_ms for probe in probe_list)
 
