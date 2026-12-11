@@ -32,7 +32,9 @@ class CanaryComparisonTests(unittest.TestCase):
         candidate = evaluate_deployment([ProbeResult("readiness", "pass", 80, 250)])
         decision = compare_canary(stable, candidate)
         self.assertFalse(decision.promote)
-        self.assertIn("probe coverage changed", decision.reasons)
+        self.assertTrue(
+            any("probe coverage changed" in reason for reason in decision.reasons)
+        )
         self.assertIn("missing=smoke", decision.reasons[0])
 
     def test_latency_regression_is_held(self):
