@@ -47,10 +47,12 @@ def compare_canary(
         )
     allowed_latency = stable.max_latency_ms + latency_regression_tolerance_ms
     if candidate.max_latency_ms > allowed_latency:
-        reasons.append(
+        reason = (
             f"candidate max_latency_ms={candidate.max_latency_ms:g} "
-            f"exceeds stable={stable.max_latency_ms:g} "
-            f"with tolerance={latency_regression_tolerance_ms:g}"
+            f"exceeds stable={stable.max_latency_ms:g}"
         )
+        if latency_regression_tolerance_ms:
+            reason += f" with tolerance={latency_regression_tolerance_ms:g}"
+        reasons.append(reason)
 
     return CanaryDecision(promote=not reasons, reasons=tuple(reasons))
