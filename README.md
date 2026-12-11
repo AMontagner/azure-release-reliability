@@ -164,6 +164,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Include the selected policy profile in incident handoffs so responders know which SLO baseline was applied.
 - Run completely offline with Python's standard library.
 - Compile the source, scripts, and tests in CI before executing release checks.
+- Pin GitHub Actions to immutable commit SHAs so CI dependencies cannot drift through mutable tags.
 - Preserve incident-ready evidence that can be attached to a deployment record.
 
 ## Quick start
