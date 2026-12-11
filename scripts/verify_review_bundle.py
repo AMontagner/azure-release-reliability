@@ -11,6 +11,11 @@ import re
 import stat
 import unicodedata
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from azure_sre_observability.review_identity import CONTEXT_FIELDS, build_review_key  # noqa: E402
 
 MAX_REVIEW_FILE_BYTES = 1_048_576
 MAX_REVIEW_FILENAME_BYTES = 255
@@ -206,6 +211,16 @@ def verify_bundle(
             raise ValueError(
                 "review index repository must use owner/name format"
             )
+        declared_key = index.get("review_key")
+        if not isinstance(declared_key, str) or not declared_key.strip():
+            raise ValueError("review index review_key metadata is required")
+        provenance = {field: index.get(field) for field in CONTEXT_FIELDS}
+        try:
+            expected_key = build_review_key(provenance)
+        except ValueError as exc:
+            raise ValueError(f"review index provenance is invalid: {exc}") from exc
+        if declared_key != expected_key:
+            raise ValueError("review index review_key does not match metadata")
         if (
             expected_repository is not None
             and index["repository"] != expected_repository

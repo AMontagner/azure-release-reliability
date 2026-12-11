@@ -16,27 +16,27 @@ from scripts.verify_review_bundle import (
     main,
     verify_bundle,
 )
+from azure_sre_observability.review_identity import build_review_key
 
 
 class ReviewBundleTests(unittest.TestCase):
     def _write_bundle(self, root: Path) -> None:
+        index = {
+            "artifact": "release-review-evidence",
+            "checksum_manifest": "SHA256SUMS",
+            "commit": "abc",
+            "event": "push",
+            "files": ["handoff.txt", "metrics.prom", "promotion-report.json", "review-context.json", "slo-diff.json"],
+            "ref": "refs/heads/main",
+            "repository": "AMontagner/azure-release-reliability",
+            "retention_days": "7",
+            "run_attempt": "1",
+            "run_id": "42",
+            "workflow": "verify",
+        }
+        index["review_key"] = build_review_key(index)
         files = {
-            "index.json": json.dumps(
-                {
-                    "artifact": "release-review-evidence",
-                    "checksum_manifest": "SHA256SUMS",
-                    "commit": "abc",
-                    "event": "push",
-                    "files": ["handoff.txt", "metrics.prom", "promotion-report.json", "review-context.json", "slo-diff.json"],
-                    "ref": "refs/heads/main",
-                    "repository": "AMontagner/azure-release-reliability",
-                    "retention_days": "7",
-                    "run_attempt": "1",
-                    "run_id": "42",
-                    "workflow": "verify",
-                }
-            )
-            + "\n",
+            "index.json": json.dumps(index) + "\n",
             "handoff.txt": "rollback verified\n",
             "metrics.prom": "deployment_health 1\n",
             "promotion-report.json": "{}\n",
@@ -57,6 +57,38 @@ class ReviewBundleTests(unittest.TestCase):
             digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
             lines.append(f"{digest}  {name}")
         (root / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_missing_review_key_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index.pop("review_key")
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index review_key metadata is required", result["errors"])
+
+    def test_review_key_mismatch_fails_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_bundle(root)
+            index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+            index["review_key"] = "0" * 64
+            (root / "index.json").write_text(
+                json.dumps(index) + "\n",
+                encoding="utf-8",
+            )
+
+            result = verify_bundle(root)
+
+        self.assertFalse(result["valid"])
+        self.assertIn("review index review_key does not match metadata", result["errors"])
 
     def test_expected_repository_match_succeeds(self):
         with tempfile.TemporaryDirectory() as directory:
