@@ -32,6 +32,16 @@ class SloBurnRateTests(unittest.TestCase):
         self.assertEqual(result.severity, "warning")
         self.assertAlmostEqual(result.error_budget_fraction, 0.05)
 
+    def test_error_budget_remaining_is_exported(self):
+        assessment = assess_burn_rate(_verdict(0.99), target_success_rate=0.95)
+
+        self.assertAlmostEqual(assessment.error_budget_remaining_fraction, 0.8)
+        self.assertAlmostEqual(
+            assessment.as_dict()["error_budget_remaining_fraction"], 0.8
+        )
+        metrics = render_slo_metrics(assessment)
+        self.assertIn("azure_slo_error_budget_remaining_fraction 0.8", metrics)
+
     def test_strict_slo_failure_is_critical_infinite_burn(self):
         result = assess_burn_rate(_verdict(0.5), target_success_rate=1.0)
 

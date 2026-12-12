@@ -33,12 +33,20 @@ class BurnRateAssessment:
     reason: str
     probe_names: tuple[str, ...] = ()
 
+    @property
+    def error_budget_remaining_fraction(self) -> float:
+        """Return the fraction of the allowed error budget still available."""
+        if self.error_budget_fraction == 0:
+            return 1.0 if self.observed_success_rate >= self.target_success_rate else 0.0
+        return max(0.0, min(1.0, 1.0 - self.burn_rate))
+
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-serializable burn-rate assessment."""
         return {
             "target_success_rate": self.target_success_rate,
             "observed_success_rate": self.observed_success_rate,
             "error_budget_fraction": self.error_budget_fraction,
+            "error_budget_remaining_fraction": self.error_budget_remaining_fraction,
             "burn_rate": self.burn_rate,
             "severity": self.severity,
             "reason": self.reason,
@@ -129,6 +137,9 @@ def render_slo_metrics(
         "# HELP azure_slo_error_budget_fraction Allowed error fraction for the SLO.",
         "# TYPE azure_slo_error_budget_fraction gauge",
         sample("azure_slo_error_budget_fraction", assessment.error_budget_fraction),
+        "# HELP azure_slo_error_budget_remaining_fraction Fraction of the allowed error budget still available.",
+        "# TYPE azure_slo_error_budget_remaining_fraction gauge",
+        sample("azure_slo_error_budget_remaining_fraction", assessment.error_budget_remaining_fraction),
         "# HELP azure_slo_observed_success_rate Observed healthy probe ratio for the window.",
         "# TYPE azure_slo_observed_success_rate gauge",
         sample("azure_slo_observed_success_rate", assessment.observed_success_rate),
