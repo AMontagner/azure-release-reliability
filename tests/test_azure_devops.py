@@ -61,6 +61,10 @@ class AzureDevOpsGateTests(unittest.TestCase):
             "##vso[task.setvariable variable=sloBurnReason;isOutput=true]error budget burn is within the expected rate",
             commands,
         )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloGateDecision;isOutput=true]allow",
+            commands,
+        )
 
     def test_slo_burn_rate_is_exposed_for_downstream_stages(self):
         commands = pipeline_commands(
@@ -95,6 +99,10 @@ class AzureDevOpsGateTests(unittest.TestCase):
         )
         self.assertIn(
             "##vso[task.setvariable variable=sloBurnReason;isOutput=true]error budget is burning at the critical rate",
+            commands,
+        )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloGateDecision;isOutput=true]hold",
             commands,
         )
 

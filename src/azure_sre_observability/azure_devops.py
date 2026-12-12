@@ -119,6 +119,7 @@ def pipeline_commands(
             if math.isfinite(slo_assessment.burn_rate)
             else "infinite"
         )
+        slo_gate_decision = "hold" if slo_assessment.severity == "critical" else "allow"
         commands.extend(
             (
                 "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]"
@@ -129,6 +130,8 @@ def pipeline_commands(
                 + slo_assessment.severity,
                 "##vso[task.setvariable variable=sloBurnReason;isOutput=true]"
                 + _safe_message(slo_assessment.reason),
+                "##vso[task.setvariable variable=sloGateDecision;isOutput=true]"
+                + slo_gate_decision,
             )
         )
     commands.append(f"##vso[task.complete result={result};]{message}")
