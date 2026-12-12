@@ -152,6 +152,9 @@ def render_slo_metrics(
         "# HELP azure_slo_burn_severity Numeric severity: 0 healthy, 1 warning, 2 critical.",
         "# TYPE azure_slo_burn_severity gauge",
         sample("azure_slo_burn_severity", severity_value),
+        "# HELP azure_slo_gate_hold Whether the SLO gate should hold promotion: 1 critical, 0 otherwise.",
+        "# TYPE azure_slo_gate_hold gauge",
+        sample("azure_slo_gate_hold", int(assessment.severity == "critical")),
     ]
     return "\n".join(lines) + "\n"
 

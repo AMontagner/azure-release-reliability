@@ -47,6 +47,8 @@ class SloBurnRateTests(unittest.TestCase):
 
         self.assertTrue(math.isinf(result.burn_rate))
         self.assertEqual(result.severity, "critical")
+        metrics = render_slo_metrics(result)
+        self.assertIn("azure_slo_gate_hold 1", metrics)
 
     def test_metrics_have_stable_labels_and_severity_value(self):
         assessment = assess_burn_rate(_verdict(0.75), target_success_rate=0.95)
@@ -62,6 +64,10 @@ class SloBurnRateTests(unittest.TestCase):
         )
         self.assertIn(
             'azure_slo_burn_severity{environment="prod\\nblue", service="orders"} 1',
+            metrics,
+        )
+        self.assertIn(
+            'azure_slo_gate_hold{environment="prod\\nblue", service="orders"} 0',
             metrics,
         )
         self.assertIn(
