@@ -39,7 +39,7 @@ def pipeline_commands(
     ):
         raise ValueError("policy_profile must contain only safe identifier characters")
     if evidence_schema_version is not None and not re.fullmatch(
-        r"[0-9]+(?:\\.[0-9]+){1,2}", evidence_schema_version
+        r"[0-9]+(?:\.[0-9]+){1,2}", evidence_schema_version
     ):
         raise ValueError("evidence_schema_version must be a dotted numeric version")
     if evidence_hash_algorithm is not None and not re.fullmatch(
