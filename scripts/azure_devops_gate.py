@@ -44,6 +44,7 @@ def incident_summary(
         "incident": assess_incident(verdict).as_dict(),
         "evidence_sha256": provenance.evidence_sha256,
         "evidence_producer": provenance.producer,
+        "evidence_provenance": provenance.as_dict(),
         "policy_profile": policy_profile,
         "success_rate": verdict.success_rate,
         "max_latency_ms": verdict.max_latency_ms,

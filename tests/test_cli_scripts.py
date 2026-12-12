@@ -33,6 +33,15 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertEqual(summary["incident"]["severity"], "none")
         self.assertTrue(summary["incident"]["recovered"])
         self.assertEqual(summary["evidence_producer"], "azure-monitor")
+        self.assertEqual(
+            summary["evidence_provenance"],
+            {
+                "algorithm": "sha256",
+                "evidence_sha256": summary["evidence_sha256"],
+                "producer": "azure-monitor",
+                "schema_version": "1.0",
+            },
+        )
         self.assertEqual(summary["policy_profile"], "staging")
         self.assertEqual(summary["probe_names"], ["orders-readiness", "smoke-test"])
         self.assertEqual(summary["slo_target_success_rate"], 0.95)
