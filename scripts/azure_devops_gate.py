@@ -46,6 +46,7 @@ def incident_summary(
         "policy_profile": policy_profile,
         "success_rate": verdict.success_rate,
         "max_latency_ms": verdict.max_latency_ms,
+        "probe_names": list(verdict.probe_names),
         "slo_target_success_rate": slo_target_success_rate,
         "slo_error_budget_remaining_fraction": slo_assessment.error_budget_remaining_fraction,
     }

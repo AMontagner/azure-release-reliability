@@ -34,6 +34,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertTrue(summary["incident"]["recovered"])
         self.assertEqual(summary["evidence_producer"], "azure-monitor")
         self.assertEqual(summary["policy_profile"], "staging")
+        self.assertEqual(summary["probe_names"], ["orders-readiness", "smoke-test"])
         self.assertEqual(summary["slo_target_success_rate"], 0.95)
         self.assertEqual(summary["slo_error_budget_remaining_fraction"], 1.0)
     def test_failed_json_format_preserves_rollback_decision(self):
