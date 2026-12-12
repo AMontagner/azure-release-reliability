@@ -30,6 +30,17 @@ class MetricsTests(unittest.TestCase):
             metrics,
         )
 
+    def test_probe_count_is_exported(self):
+        verdict = DeploymentVerdict(
+            True,
+            1.0,
+            211,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        metrics = render_prometheus_metrics(verdict)
+        self.assertIn("azure_deployment_probe_count 2", metrics)
+
     def test_carriage_return_is_escaped_in_label_values(self):
         metrics = render_prometheus_metrics(
             DeploymentVerdict(True, 1.0, 211, ()),
