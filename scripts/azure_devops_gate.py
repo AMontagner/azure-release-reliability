@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import argparse
 import sys
@@ -51,6 +52,11 @@ def incident_summary(
         "slo_error_budget_remaining_fraction": slo_assessment.error_budget_remaining_fraction,
         "slo_burn_severity": slo_assessment.severity,
         "slo_burn_reason": slo_assessment.reason,
+        "slo_burn_rate": (
+            slo_assessment.burn_rate
+            if math.isfinite(slo_assessment.burn_rate)
+            else None
+        ),
     }
 
 def _reject_symlinked_parent(target: Path) -> None:
