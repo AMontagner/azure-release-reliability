@@ -84,12 +84,13 @@ def main(
             drift = check_policy_drift(payload, selected_profile)
             if not drift.safe:
                 raise ValueError("policy drift: " + "; ".join(drift.reasons))
+        slo_target_success_rate = policy.get(
+            "min_success_rate",
+            profile_policy.min_success_rate if profile_policy else 1.0,
+        )
         verdict = evaluate_deployment(
             probes,
-            min_success_rate=policy.get(
-                "min_success_rate",
-                profile_policy.min_success_rate if profile_policy else 1.0,
-            ),
+            min_success_rate=slo_target_success_rate,
             max_latency_ms=policy.get(
                 "max_latency_ms",
                 profile_policy.max_latency_ms if profile_policy else None,
@@ -120,6 +121,7 @@ def main(
             provenance.evidence_sha256,
             provenance.producer,
             selected_profile,
+            slo_target_success_rate,
         ):
             print(command)
     return 0 if verdict.healthy else 1

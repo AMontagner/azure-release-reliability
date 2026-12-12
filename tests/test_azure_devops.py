@@ -34,6 +34,22 @@ class AzureDevOpsGateTests(unittest.TestCase):
         self.assertTrue(any("variable=deploymentSuccessRate" in command and command.endswith("1.000") for command in commands))
         self.assertTrue(any("variable=deploymentMaxLatencyMs" in command and command.endswith("84") for command in commands))
 
+    def test_slo_budget_remaining_is_exposed_for_downstream_stages(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=True,
+                success_rate=0.99,
+                max_latency_ms=84.0,
+                reasons=(),
+            ),
+            slo_target_success_rate=0.95,
+        )
+
+        self.assertIn(
+            "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]0.800000",
+            commands,
+        )
+
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
             pipeline_commands(

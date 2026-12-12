@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from .health import DeploymentVerdict
+from .slo import assess_burn_rate
 from .triage import assess_incident
 
 
@@ -18,6 +19,7 @@ def pipeline_commands(
     evidence_sha256: str | None = None,
     evidence_producer: str | None = None,
     policy_profile: str | None = None,
+    slo_target_success_rate: float | None = None,
 ) -> tuple[str, ...]:
     """Convert a health verdict into Azure DevOps variables and task status."""
     if evidence_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", evidence_sha256):
@@ -31,6 +33,11 @@ def pipeline_commands(
     ):
         raise ValueError("policy_profile must contain only safe identifier characters")
     assessment = assess_incident(verdict)
+    slo_assessment = (
+        assess_burn_rate(verdict, target_success_rate=slo_target_success_rate)
+        if slo_target_success_rate is not None
+        else None
+    )
     if verdict.healthy:
         decision = "continue"
         rollback = "false"
@@ -82,5 +89,10 @@ def pipeline_commands(
             f"{verdict.max_latency_ms:g}",
         )
     )
+    if slo_assessment is not None:
+        commands.append(
+            "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]"
+            f"{slo_assessment.error_budget_remaining_fraction:.6f}"
+        )
     commands.append(f"##vso[task.complete result={result};]{message}")
     return tuple(commands)
