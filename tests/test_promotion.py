@@ -26,6 +26,32 @@ class PromotionReportTests(unittest.TestCase):
         self.assertEqual(payload["decision"]["latency_regression_tolerance_ms"], 0.0)
         self.assertEqual(payload["decision"]["reasons"], [])
 
+    def test_probe_coverage_is_recorded(self):
+        stable = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        candidate = DeploymentVerdict(
+            True,
+            1.0,
+            100.0,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        payload = build_promotion_report(
+            "deploy-45",
+            "staging",
+            "revisions/orders-v6",
+            "jkl012",
+            stable,
+            candidate,
+        ).as_dict()
+        self.assertEqual(payload["stable"]["probe_names"], ["readiness", "smoke"])
+        self.assertEqual(payload["candidate"]["probe_names"], ["readiness", "smoke"])
+
     def test_regression_recommends_rollback(self):
         stable = DeploymentVerdict(True, 1.0, 120.0, ())
         candidate = DeploymentVerdict(False, 0.5, 250.0, ("readiness failed",))
