@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability import (  # noqa: E402
     ProbeResult,
+    assess_burn_rate,
     available_profiles,
     build_provenance,
     check_policy_drift,
@@ -24,8 +25,17 @@ from azure_sre_observability import (  # noqa: E402
 )
 
 
-def incident_summary(verdict, provenance, policy_profile: str | None) -> dict[str, object]:
+def incident_summary(
+    verdict,
+    provenance,
+    policy_profile: str | None,
+    slo_target_success_rate: float,
+) -> dict[str, object]:
     """Return stable JSON for release records and incident automation."""
+    slo_assessment = assess_burn_rate(
+        verdict,
+        target_success_rate=slo_target_success_rate,
+    )
     return {
         "deployment_health": "healthy" if verdict.healthy else "unhealthy",
         "deployment_decision": "continue" if verdict.healthy else "rollback",
@@ -36,6 +46,8 @@ def incident_summary(verdict, provenance, policy_profile: str | None) -> dict[st
         "policy_profile": policy_profile,
         "success_rate": verdict.success_rate,
         "max_latency_ms": verdict.max_latency_ms,
+        "slo_target_success_rate": slo_target_success_rate,
+        "slo_error_budget_remaining_fraction": slo_assessment.error_budget_remaining_fraction,
     }
 
 def _reject_symlinked_parent(target: Path) -> None:
@@ -103,7 +115,12 @@ def main(
 
     if output_format == "json":
         summary = json.dumps(
-            incident_summary(verdict, provenance, selected_profile),
+            incident_summary(
+                verdict,
+                provenance,
+                selected_profile,
+                slo_target_success_rate,
+            ),
             sort_keys=True,
         ) + "\n"
         if summary_path:
