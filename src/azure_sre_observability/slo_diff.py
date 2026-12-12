@@ -35,6 +35,19 @@ def diff_verdicts(
     latency_delta = candidate.max_latency_ms - baseline.max_latency_ms
     reasons: list[str] = []
 
+    if baseline.probe_names or candidate.probe_names:
+        baseline_names = set(baseline.probe_names)
+        candidate_names = set(candidate.probe_names)
+        if baseline_names != candidate_names:
+            details: list[str] = []
+            missing = sorted(baseline_names - candidate_names)
+            unexpected = sorted(candidate_names - baseline_names)
+            if missing:
+                details.append("missing=" + ",".join(missing))
+            if unexpected:
+                details.append("unexpected=" + ",".join(unexpected))
+            reasons.append("probe coverage changed: " + "; ".join(details))
+
     if not candidate.healthy:
         reasons.append("candidate is unhealthy")
     if success_delta < 0:

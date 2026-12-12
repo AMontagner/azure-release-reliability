@@ -22,6 +22,25 @@ class SloDiffTests(unittest.TestCase):
         self.assertIn("success_rate_delta=-0.500 indicates a regression", diff.reasons)
         self.assertIn("max_latency_delta_ms=130 indicates a regression", diff.reasons)
 
+    def test_probe_coverage_change_is_a_regression(self):
+        baseline = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        candidate = DeploymentVerdict(
+            True,
+            1.0,
+            100.0,
+            (),
+            probe_names=("readiness",),
+        )
+        diff = diff_verdicts(baseline, candidate)
+        self.assertTrue(diff.regressed)
+        self.assertEqual(diff.reasons, ("probe coverage changed: missing=smoke",))
+
     def test_equal_verdicts_are_not_a_regression(self):
         verdict = DeploymentVerdict(True, 1.0, 100.0, ())
         diff = diff_verdicts(verdict, verdict)
