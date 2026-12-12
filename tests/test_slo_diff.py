@@ -12,6 +12,8 @@ class SloDiffTests(unittest.TestCase):
         self.assertAlmostEqual(diff.success_rate_delta, 0.01)
         self.assertEqual(diff.max_latency_delta_ms, -40.0)
         self.assertEqual(diff.reasons, ())
+        self.assertEqual(diff.as_dict()["baseline_probe_names"], [])
+        self.assertEqual(diff.as_dict()["candidate_probe_names"], [])
 
     def test_unhealthy_candidate_is_a_regression(self):
         baseline = DeploymentVerdict(True, 1.0, 120.0, ())
@@ -40,6 +42,11 @@ class SloDiffTests(unittest.TestCase):
         diff = diff_verdicts(baseline, candidate)
         self.assertTrue(diff.regressed)
         self.assertEqual(diff.reasons, ("probe coverage changed: missing=smoke",))
+        self.assertEqual(
+            diff.as_dict()["baseline_probe_names"],
+            ["readiness", "smoke"],
+        )
+        self.assertEqual(diff.as_dict()["candidate_probe_names"], ["readiness"])
 
     def test_equal_verdicts_are_not_a_regression(self):
         verdict = DeploymentVerdict(True, 1.0, 100.0, ())

@@ -20,10 +20,14 @@ class SloDiff:
     max_latency_delta_ms: float
     regressed: bool
     reasons: tuple[str, ...]
+    baseline_probe_names: tuple[str, ...] = ()
+    candidate_probe_names: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         payload["reasons"] = list(self.reasons)
+        payload["baseline_probe_names"] = list(self.baseline_probe_names)
+        payload["candidate_probe_names"] = list(self.candidate_probe_names)
         return payload
 
 
@@ -68,4 +72,6 @@ def diff_verdicts(
         max_latency_delta_ms=latency_delta,
         regressed=bool(reasons),
         reasons=tuple(reasons),
+        baseline_probe_names=baseline.probe_names,
+        candidate_probe_names=candidate.probe_names,
     )
