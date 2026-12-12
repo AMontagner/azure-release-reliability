@@ -50,6 +50,38 @@ class AzureDevOpsGateTests(unittest.TestCase):
             commands,
         )
 
+    def test_slo_burn_rate_is_exposed_for_downstream_stages(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=False,
+                success_rate=0.75,
+                max_latency_ms=84.0,
+                reasons=("orders-readiness failed",),
+            ),
+            slo_target_success_rate=0.95,
+        )
+
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnRate;isOutput=true]5.000000",
+            commands,
+        )
+
+    def test_strict_slo_burn_rate_uses_infinite_sentinel(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=False,
+                success_rate=0.5,
+                max_latency_ms=84.0,
+                reasons=("orders-readiness failed",),
+            ),
+            slo_target_success_rate=1.0,
+        )
+
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnRate;isOutput=true]infinite",
+            commands,
+        )
+
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
             pipeline_commands(

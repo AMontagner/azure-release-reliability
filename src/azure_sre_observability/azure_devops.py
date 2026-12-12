@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 
 from .health import DeploymentVerdict
@@ -21,7 +22,10 @@ def pipeline_commands(
     policy_profile: str | None = None,
     slo_target_success_rate: float | None = None,
 ) -> tuple[str, ...]:
-    """Convert a health verdict into Azure DevOps variables and task status."""
+    """Convert a health verdict into Azure DevOps variables and task status.
+
+    SLO-aware runs also expose remaining budget and burn rate for downstream gates.
+    """
     if evidence_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", evidence_sha256):
         raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
     if evidence_producer is not None and not re.fullmatch(
@@ -90,9 +94,18 @@ def pipeline_commands(
         )
     )
     if slo_assessment is not None:
-        commands.append(
-            "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]"
-            f"{slo_assessment.error_budget_remaining_fraction:.6f}"
+        burn_rate = (
+            f"{slo_assessment.burn_rate:.6f}"
+            if math.isfinite(slo_assessment.burn_rate)
+            else "infinite"
+        )
+        commands.extend(
+            (
+                "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]"
+                f"{slo_assessment.error_budget_remaining_fraction:.6f}",
+                "##vso[task.setvariable variable=sloBurnRate;isOutput=true]"
+                + burn_rate,
+            )
         )
     commands.append(f"##vso[task.complete result={result};]{message}")
     return tuple(commands)
