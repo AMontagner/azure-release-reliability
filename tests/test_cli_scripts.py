@@ -49,6 +49,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertEqual(summary["slo_burn_severity"], "healthy")
         self.assertEqual(summary["slo_burn_reason"], "error budget burn is within the expected rate")
         self.assertEqual(summary["slo_burn_rate"], 0.0)
+        self.assertEqual(summary["slo_gate_decision"], "allow")
     def test_failed_json_format_preserves_rollback_decision(self):
         output = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
@@ -76,6 +77,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertEqual(summary["slo_burn_severity"], "critical")
         self.assertEqual(summary["slo_burn_reason"], "error budget is burning at the critical rate")
         self.assertIsNone(summary["slo_burn_rate"])
+        self.assertEqual(summary["slo_gate_decision"], "hold")
 
     def test_summary_output_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

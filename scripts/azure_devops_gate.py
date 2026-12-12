@@ -53,6 +53,7 @@ def incident_summary(
         "slo_error_budget_remaining_fraction": slo_assessment.error_budget_remaining_fraction,
         "slo_burn_severity": slo_assessment.severity,
         "slo_burn_reason": slo_assessment.reason,
+        "slo_gate_decision": "hold" if slo_assessment.severity == "critical" else "allow",
         "slo_burn_rate": (
             slo_assessment.burn_rate
             if math.isfinite(slo_assessment.burn_rate)
