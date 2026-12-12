@@ -49,6 +49,8 @@ def incident_summary(
         "probe_names": list(verdict.probe_names),
         "slo_target_success_rate": slo_target_success_rate,
         "slo_error_budget_remaining_fraction": slo_assessment.error_budget_remaining_fraction,
+        "slo_burn_severity": slo_assessment.severity,
+        "slo_burn_reason": slo_assessment.reason,
     }
 
 def _reject_symlinked_parent(target: Path) -> None:
