@@ -126,7 +126,12 @@ def render_slo_metrics(
         label_text = "{" + rendered + "}"
 
     def sample(name: str, value: float | int) -> str:
-        rendered_value = f"{value:.6g}" if isinstance(value, float) else str(value)
+        if isinstance(value, float) and math.isinf(value):
+            rendered_value = "+Inf" if value > 0 else "-Inf"
+        elif isinstance(value, float) and math.isnan(value):
+            rendered_value = "NaN"
+        else:
+            rendered_value = f"{value:.6g}" if isinstance(value, float) else str(value)
         return f"{name}{label_text} {rendered_value}"
 
     severity_value = {"healthy": 0, "warning": 1, "critical": 2}[assessment.severity]
