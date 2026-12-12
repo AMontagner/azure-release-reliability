@@ -31,6 +31,7 @@ class BurnRateAssessment:
     burn_rate: float
     severity: str
     reason: str
+    probe_names: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-serializable burn-rate assessment."""
@@ -41,6 +42,7 @@ class BurnRateAssessment:
             "burn_rate": self.burn_rate,
             "severity": self.severity,
             "reason": self.reason,
+            "probe_names": list(self.probe_names),
         }
 
 
@@ -83,6 +85,7 @@ def assess_burn_rate(
         burn_rate=burn_rate,
         severity=severity,
         reason=reason,
+        probe_names=verdict.probe_names,
     )
 
 
@@ -129,6 +132,9 @@ def render_slo_metrics(
         "# HELP azure_slo_observed_success_rate Observed healthy probe ratio for the window.",
         "# TYPE azure_slo_observed_success_rate gauge",
         sample("azure_slo_observed_success_rate", assessment.observed_success_rate),
+        "# HELP azure_slo_probe_count Number of probes represented by the SLO window.",
+        "# TYPE azure_slo_probe_count gauge",
+        sample("azure_slo_probe_count", len(assessment.probe_names)),
         "# HELP azure_slo_target_success_rate Configured minimum healthy probe ratio.",
         "# TYPE azure_slo_target_success_rate gauge",
         sample("azure_slo_target_success_rate", assessment.target_success_rate),

@@ -59,6 +59,20 @@ class SloBurnRateTests(unittest.TestCase):
             metrics,
         )
 
+    def test_probe_count_is_exported(self):
+        verdict = DeploymentVerdict(
+            healthy=True,
+            success_rate=1.0,
+            max_latency_ms=200,
+            reasons=(),
+            probe_names=("readiness", "smoke"),
+        )
+        assessment = assess_burn_rate(verdict, target_success_rate=1.0)
+
+        self.assertEqual(assessment.as_dict()["probe_names"], ["readiness", "smoke"])
+        metrics = render_slo_metrics(assessment)
+        self.assertIn("azure_slo_probe_count 2", metrics)
+
     def test_metric_labels_escape_carriage_returns(self):
         assessment = assess_burn_rate(_verdict(1.0), target_success_rate=1.0)
 
