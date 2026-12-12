@@ -1,6 +1,7 @@
 import unittest
 
 from azure_sre_observability import (
+    DeploymentVerdict,
     ProbeResult,
     compare_canary,
     evaluate_deployment,
@@ -36,6 +37,19 @@ class CanaryComparisonTests(unittest.TestCase):
             any("probe coverage changed" in reason for reason in decision.reasons)
         )
         self.assertIn("missing=smoke", decision.reasons[0])
+
+    def test_one_sided_probe_coverage_is_held(self):
+        stable = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness",),
+        )
+        candidate = DeploymentVerdict(True, 1.0, 80.0, ())
+        decision = compare_canary(stable, candidate)
+        self.assertFalse(decision.promote)
+        self.assertEqual(decision.reasons, ("probe coverage changed: missing=readiness",))
 
     def test_latency_regression_is_held(self):
         stable = evaluate_deployment([ProbeResult("ready", "pass", 120, 250)])

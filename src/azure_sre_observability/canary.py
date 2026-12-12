@@ -32,7 +32,7 @@ def compare_canary(
 
     reasons: list[str] = []
 
-    if stable.probe_names and candidate.probe_names:
+    if stable.probe_names or candidate.probe_names:
         stable_names = set(stable.probe_names)
         candidate_names = set(candidate.probe_names)
         if stable_names != candidate_names:
