@@ -49,6 +49,18 @@ class AzureDevOpsGateTests(unittest.TestCase):
             "##vso[task.setvariable variable=sloErrorBudgetRemainingFraction;isOutput=true]0.800000",
             commands,
         )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnRate;isOutput=true]0.200000",
+            commands,
+        )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnSeverity;isOutput=true]healthy",
+            commands,
+        )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnReason;isOutput=true]error budget burn is within the expected rate",
+            commands,
+        )
 
     def test_slo_burn_rate_is_exposed_for_downstream_stages(self):
         commands = pipeline_commands(
@@ -63,6 +75,26 @@ class AzureDevOpsGateTests(unittest.TestCase):
 
         self.assertIn(
             "##vso[task.setvariable variable=sloBurnRate;isOutput=true]5.000000",
+            commands,
+        )
+
+    def test_critical_slo_outputs_severity_and_reason(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(
+                healthy=False,
+                success_rate=0.5,
+                max_latency_ms=84.0,
+                reasons=("orders-readiness failed",),
+            ),
+            slo_target_success_rate=1.0,
+        )
+
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnSeverity;isOutput=true]critical",
+            commands,
+        )
+        self.assertIn(
+            "##vso[task.setvariable variable=sloBurnReason;isOutput=true]error budget is burning at the critical rate",
             commands,
         )
 

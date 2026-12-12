@@ -105,6 +105,10 @@ def pipeline_commands(
                 f"{slo_assessment.error_budget_remaining_fraction:.6f}",
                 "##vso[task.setvariable variable=sloBurnRate;isOutput=true]"
                 + burn_rate,
+                "##vso[task.setvariable variable=sloBurnSeverity;isOutput=true]"
+                + slo_assessment.severity,
+                "##vso[task.setvariable variable=sloBurnReason;isOutput=true]"
+                + _safe_message(slo_assessment.reason),
             )
         )
     commands.append(f"##vso[task.complete result={result};]{message}")
