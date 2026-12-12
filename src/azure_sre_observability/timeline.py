@@ -178,6 +178,7 @@ def render_incident_timeline(
         "context": asdict(context),
         "decision": "continue" if verdict.healthy else "rollback",
         "healthy": verdict.healthy,
+        "probe_names": list(verdict.probe_names),
         "success_rate": round(verdict.success_rate, 3),
         "max_latency_ms": verdict.max_latency_ms,
         "reasons": list(verdict.reasons),

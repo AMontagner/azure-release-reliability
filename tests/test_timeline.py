@@ -56,6 +56,17 @@ class IncidentTimelineTests(unittest.TestCase):
         self.assertEqual(payload["summary"]["failed_event_count"], 1)
         self.assertTrue(payload["summary"]["follow_up_required"])
 
+    def test_render_preserves_probe_coverage(self):
+        verdict = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        payload = json.loads(render_incident_timeline(self.context, verdict, []))
+        self.assertEqual(payload["probe_names"], ["readiness", "smoke"])
+
     def test_empty_event_fields_are_rejected(self):
         with self.assertRaises(ValueError):
             events_from_records(
