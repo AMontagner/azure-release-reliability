@@ -138,6 +138,20 @@ class IncidentTimelineTests(unittest.TestCase):
             metrics,
         )
 
+    def test_metrics_export_probe_count(self):
+        verdict = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness", "smoke"),
+        )
+        metrics = render_incident_timeline_metrics(self.context, verdict, [])
+        self.assertIn(
+            'azure_incident_timeline_probe_count{environment="staging", service="orders-api"} 2',
+            metrics,
+        )
+
     def test_completed_rollback_clears_follow_up_signal(self):
         context = IncidentContext("orders-api", "staging", "deploy-43", "def456")
         verdict = DeploymentVerdict(True, 1.0, 120.0, ())
