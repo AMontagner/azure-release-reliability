@@ -45,6 +45,20 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe names must be unique"):
             evaluate_deployment(probes)
 
+    def test_probe_names_are_trimmed_and_canonical(self):
+        verdict = evaluate_deployment(
+            [ProbeResult("  readiness  ", "pass", 80, 250)]
+        )
+        self.assertEqual(verdict.probe_names, ("readiness",))
+
+        with self.assertRaisesRegex(ValueError, "probe names must be unique"):
+            evaluate_deployment(
+                [
+                    ProbeResult("readiness", "pass", 80, 250),
+                    ProbeResult(" readiness ", "pass", 90, 250),
+                ]
+            )
+
     def test_blank_probe_names_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "probe names must be non-empty"):
             evaluate_deployment([ProbeResult("  ", "pass", 80, 250)])

@@ -64,8 +64,11 @@ def evaluate_deployment(
     if not probe_list:
         raise ValueError("at least one probe is required")
 
-    probe_names = tuple(probe.name for probe in probe_list)
-    if any(not isinstance(name, str) or not name.strip() for name in probe_names):
+    probe_names = tuple(
+        probe.name.strip() if isinstance(probe.name, str) else probe.name
+        for probe in probe_list
+    )
+    if any(not isinstance(name, str) or not name for name in probe_names):
         raise ValueError("probe names must be non-empty")
     if any(
         not isinstance(probe.status, str) or not probe.status.strip()
@@ -80,10 +83,10 @@ def evaluate_deployment(
     observed_max_latency = max(probe.latency_ms for probe in probe_list)
 
     reasons: list[str] = []
-    for probe in probe_list:
+    for probe, probe_name in zip(probe_list, probe_names):
         if not probe.is_healthy():
             reasons.append(
-                f"{probe.name}: status={probe.status!r}, "
+                f"{probe_name}: status={probe.status!r}, "
                 f"latency_ms={probe.latency_ms}, threshold_ms={probe.threshold_ms}"
             )
 
