@@ -149,6 +149,8 @@ def main(
             provenance.producer,
             selected_profile,
             slo_target_success_rate,
+            provenance.schema_version,
+            provenance.algorithm,
         ):
             print(command)
     return 0 if verdict.healthy else 1

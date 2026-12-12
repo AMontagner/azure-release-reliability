@@ -21,6 +21,8 @@ def pipeline_commands(
     evidence_producer: str | None = None,
     policy_profile: str | None = None,
     slo_target_success_rate: float | None = None,
+    evidence_schema_version: str | None = None,
+    evidence_hash_algorithm: str | None = None,
 ) -> tuple[str, ...]:
     """Convert a health verdict into Azure DevOps variables and task status.
 
@@ -36,6 +38,14 @@ def pipeline_commands(
         r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", policy_profile
     ):
         raise ValueError("policy_profile must contain only safe identifier characters")
+    if evidence_schema_version is not None and not re.fullmatch(
+        r"[0-9]+(?:\\.[0-9]+){1,2}", evidence_schema_version
+    ):
+        raise ValueError("evidence_schema_version must be a dotted numeric version")
+    if evidence_hash_algorithm is not None and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", evidence_hash_algorithm
+    ):
+        raise ValueError("evidence_hash_algorithm must contain only safe identifier characters")
     assessment = assess_incident(verdict)
     slo_assessment = (
         assess_burn_rate(verdict, target_success_rate=slo_target_success_rate)
@@ -67,6 +77,16 @@ def pipeline_commands(
         commands.append(
             "##vso[task.setvariable variable=evidenceProducer;isOutput=true]"
             + evidence_producer
+        )
+    if evidence_schema_version is not None:
+        commands.append(
+            "##vso[task.setvariable variable=evidenceSchemaVersion;isOutput=true]"
+            + evidence_schema_version
+        )
+    if evidence_hash_algorithm is not None:
+        commands.append(
+            "##vso[task.setvariable variable=evidenceHashAlgorithm;isOutput=true]"
+            + evidence_hash_algorithm
         )
     if policy_profile is not None:
         commands.append(

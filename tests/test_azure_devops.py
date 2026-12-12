@@ -114,6 +114,32 @@ class AzureDevOpsGateTests(unittest.TestCase):
             commands,
         )
 
+    def test_provenance_metadata_is_exposed_for_downstream_stages(self):
+        commands = pipeline_commands(
+            DeploymentVerdict(True, 1.0, 20.0, ()),
+            "a" * 64,
+            "azure-monitor",
+            "production",
+            0.95,
+            "1.0",
+            "sha256",
+        )
+
+        self.assertIn(
+            "##vso[task.setvariable variable=evidenceSchemaVersion;isOutput=true]1.0",
+            commands,
+        )
+        self.assertIn(
+            "##vso[task.setvariable variable=evidenceHashAlgorithm;isOutput=true]sha256",
+            commands,
+        )
+
+    def test_invalid_provenance_metadata_is_rejected(self):
+        with self.assertRaises(ValueError):
+            pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), evidence_schema_version="v1")
+        with self.assertRaises(ValueError):
+            pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), evidence_hash_algorithm="sha 256")
+
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):
             pipeline_commands(
