@@ -79,6 +79,15 @@ class IncidentHandoffTests(unittest.TestCase):
         )
         self.assertEqual(payload["evidence_provenance"]["producer"], "azure-monitor")
 
+    def test_non_finite_verdict_values_are_rejected(self):
+        verdict = DeploymentVerdict(True, float("nan"), 10.0, ())
+
+        with self.assertRaises(ValueError):
+            render_incident_handoff(
+                IncidentContext("orders-api", "staging", "deploy-11", "mno345"),
+                verdict,
+            )
+
     def test_unknown_policy_profile_is_rejected(self):
         with self.assertRaises(ValueError):
             render_incident_handoff(

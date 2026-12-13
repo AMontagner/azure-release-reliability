@@ -44,4 +44,4 @@ def render_incident_handoff(
         payload["policy_profile"] = get_policy_profile(policy_profile).name
     if provenance is not None:
         payload["evidence_provenance"] = provenance.as_dict()
-    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    return json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
