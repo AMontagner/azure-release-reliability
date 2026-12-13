@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -102,12 +103,12 @@ def verify_rollback(
     """Require healthy evidence with comparable probe coverage."""
     reasons: list[str] = []
     if stable.probe_names or rollback.probe_names:
-        stable_names = set(stable.probe_names)
-        rollback_names = set(rollback.probe_names)
+        stable_names = Counter(stable.probe_names)
+        rollback_names = Counter(rollback.probe_names)
         if stable_names != rollback_names:
             details: list[str] = []
-            missing = sorted(stable_names - rollback_names)
-            unexpected = sorted(rollback_names - stable_names)
+            missing = sorted((stable_names - rollback_names).elements())
+            unexpected = sorted((rollback_names - stable_names).elements())
             if missing:
                 details.append("missing=" + ",".join(missing))
             if unexpected:
