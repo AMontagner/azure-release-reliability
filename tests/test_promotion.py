@@ -103,7 +103,7 @@ class PromotionReportTests(unittest.TestCase):
                 "deploy-47",
                 "staging",
                 "revisions/orders-v7",
-                "mno\\n345",
+                "mno\n345",
                 verdict,
                 verdict,
             )
