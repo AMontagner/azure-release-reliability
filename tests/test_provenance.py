@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from azure_sre_observability import (
@@ -20,6 +21,13 @@ class ProvenanceTests(unittest.TestCase):
             canonical_json({"b": [2, 1], "a": True}),
             b'{"a":true,"b":[2,1]}',
         )
+
+    def test_canonical_json_rejects_non_standard_numbers(self):
+        with self.assertRaises(ValueError):
+            canonical_json({"value": math.nan})
+
+        with self.assertRaises(ValueError):
+            canonical_json({"value": math.inf})
 
     def test_provenance_records_schema_and_producer(self):
         payload = {
