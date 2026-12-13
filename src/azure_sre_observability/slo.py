@@ -62,8 +62,14 @@ def assess_burn_rate(
     critical_burn_rate: float = 14.0,
 ) -> BurnRateAssessment:
     """Classify how quickly a verdict consumes its allowed error budget."""
-    if not 0 < target_success_rate <= 1:
-        raise ValueError("target_success_rate must be greater than 0 and at most 1")
+    try:
+        target_is_finite = math.isfinite(target_success_rate)
+    except (OverflowError, TypeError, ValueError):
+        target_is_finite = False
+    if not target_is_finite or not 0 < target_success_rate <= 1:
+        raise ValueError(
+            "target_success_rate must be a finite number greater than 0 and at most 1"
+        )
     try:
         warning_is_finite = math.isfinite(warning_burn_rate)
         critical_is_finite = math.isfinite(critical_burn_rate)

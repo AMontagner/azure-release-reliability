@@ -146,6 +146,11 @@ class SloBurnRateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess_burn_rate(_verdict(1.0), target_success_rate=0.95, warning_burn_rate=3, critical_burn_rate=2)
 
+    def test_non_finite_target_success_rate_is_rejected(self):
+        for target in (math.nan, math.inf, -math.inf):
+            with self.assertRaisesRegex(ValueError, "target_success_rate must be a finite number"):
+                assess_burn_rate(_verdict(1.0), target_success_rate=target)
+
 
 if __name__ == "__main__":
     unittest.main()
