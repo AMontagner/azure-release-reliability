@@ -71,8 +71,21 @@ def build_promotion_report(
         "candidate_revision": candidate_revision,
         "commit_sha": commit_sha,
     }
-    if any(not isinstance(value, str) or not value.strip() for value in metadata.values()):
-        raise ValueError("deployment metadata fields must be non-empty strings")
+    invalid_fields = [
+        field
+        for field, value in metadata.items()
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or value != value.strip()
+            or any(ord(char) < 32 or ord(char) == 127 for char in value)
+        )
+    ]
+    if invalid_fields:
+        raise ValueError(
+            "deployment metadata fields must be non-empty, unpadded, and control-free: "
+            + ", ".join(invalid_fields)
+        )
 
     decision = compare_canary(
         stable,

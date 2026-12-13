@@ -86,6 +86,28 @@ class PromotionReportTests(unittest.TestCase):
             25,
         )
 
+    def test_metadata_must_be_canonical_and_control_free(self):
+        verdict = DeploymentVerdict(True, 1.0, 10.0, ())
+
+        with self.assertRaisesRegex(ValueError, "unpadded"):
+            build_promotion_report(
+                "deploy-46",
+                " staging ",
+                "revisions/orders-v7",
+                "mno345",
+                verdict,
+                verdict,
+            )
+        with self.assertRaisesRegex(ValueError, "control-free"):
+            build_promotion_report(
+                "deploy-47",
+                "staging",
+                "revisions/orders-v7",
+                "mno\\n345",
+                verdict,
+                verdict,
+            )
+
     def test_metadata_must_be_present(self):
         verdict = DeploymentVerdict(True, 1.0, 10.0, ())
         with self.assertRaises(ValueError):
