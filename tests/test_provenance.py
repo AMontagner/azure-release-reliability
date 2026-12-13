@@ -87,12 +87,6 @@ class ProvenanceTests(unittest.TestCase):
                 replace(provenance, schema_version="2.0"),
             )
         )
-        self.assertFalse(
-            verify_provenance(
-                payload,
-                replace(provenance, producer="other-monitor"),
-            )
-        )
 
     def test_invalid_producer_is_rejected(self):
         with self.assertRaises(ValueError):

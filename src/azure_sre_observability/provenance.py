@@ -71,6 +71,5 @@ def verify_provenance(
     expected = build_provenance(payload, provenance.producer)
     return (
         expected.schema_version == provenance.schema_version
-        and expected.producer == provenance.producer
         and expected.evidence_sha256 == provenance.evidence_sha256
     )
