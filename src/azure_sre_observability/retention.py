@@ -26,7 +26,8 @@ _SENSITIVE_KEYS = frozenset(
 
 
 def _normalise_key(key: object) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", str(key).lower()).strip("_")
+    value = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(key))
+    return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
 
 
 def _is_sensitive_key(key: object) -> bool:
