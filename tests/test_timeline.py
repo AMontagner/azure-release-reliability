@@ -73,6 +73,10 @@ class IncidentTimelineTests(unittest.TestCase):
                 [{"occurred_at": "", "phase": "deploy", "status": "started", "message": "begin"}]
             )
 
+    def test_non_object_event_records_are_rejected(self):
+        with self.assertRaises(ValueError):
+            events_from_records(["not-an-event"])
+
     def test_render_is_deterministic(self):
         event = events_from_records(
             [

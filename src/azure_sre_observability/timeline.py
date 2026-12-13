@@ -148,6 +148,8 @@ def events_from_records(records: Iterable[dict[str, Any]]) -> list[TimelineEvent
     """Validate event records and return them in chronological order."""
     events: list[TimelineEvent] = []
     for record in records:
+        if not isinstance(record, Mapping):
+            raise ValueError("timeline events must be objects")
         values = {
             "occurred_at": record.get("occurred_at"),
             "phase": record.get("phase"),
