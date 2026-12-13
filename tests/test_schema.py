@@ -36,6 +36,21 @@ class EvidenceSchemaTests(unittest.TestCase):
                 }
             )
 
+    def test_extremely_large_integer_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "latency_ms must be a non-negative number"):
+            validate_evidence(
+                {
+                    "probes": [
+                        {
+                            "name": "readiness",
+                            "status": "pass",
+                            "latency_ms": 10**10000,
+                            "threshold_ms": 100,
+                        }
+                    ]
+                }
+            )
+
     def test_invalid_policy_and_latency_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "latency_ms must be a non-negative number"):
             validate_evidence(
