@@ -105,6 +105,13 @@ def verify_retention_manifest(manifest: RetentionManifest) -> bool:
         raise TypeError("manifest must be a RetentionManifest")
     if not isinstance(manifest.evidence_sha256, str) or not manifest.evidence_sha256:
         return False
+    try:
+        created = _parse_created_at(manifest.created_at)
+        expires = _parse_created_at(manifest.expires_at)
+    except ValueError:
+        return False
+    if expires <= created:
+        return False
     actual = hashlib.sha256(canonical_json(manifest.evidence)).hexdigest()
     return actual == manifest.evidence_sha256
 

@@ -35,6 +35,17 @@ class RetentionManifestTests(unittest.TestCase):
         self.assertEqual(len(manifest.evidence_sha256), 64)
         self.assertTrue(verify_retention_manifest(manifest))
 
+    def test_manifest_rejects_invalid_expiry_order(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+
+        object.__setattr__(manifest, "expires_at", manifest.created_at)
+        self.assertFalse(verify_retention_manifest(manifest))
+
+        object.__setattr__(manifest, "expires_at", "2026-12-04T09:00:00Z")
+        self.assertFalse(verify_retention_manifest(manifest))
+
     def test_manifest_digest_detects_tampering(self):
         manifest = build_retention_manifest(
             "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
