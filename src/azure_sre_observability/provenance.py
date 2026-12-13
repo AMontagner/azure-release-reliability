@@ -30,8 +30,21 @@ class EvidenceProvenance:
         }
 
 
+def _validate_json_object_keys(payload: Any) -> None:
+    """Reject object keys that JSON encoders would silently coerce."""
+    if isinstance(payload, Mapping):
+        for key, value in payload.items():
+            if not isinstance(key, str):
+                raise ValueError("JSON object keys must be strings")
+            _validate_json_object_keys(value)
+    elif isinstance(payload, (list, tuple)):
+        for value in payload:
+            _validate_json_object_keys(value)
+
+
 def canonical_json(payload: Any) -> bytes:
     """Serialize JSON-compatible data deterministically before hashing it."""
+    _validate_json_object_keys(payload)
     return json.dumps(
         payload,
         ensure_ascii=False,

@@ -23,6 +23,13 @@ class ProvenanceTests(unittest.TestCase):
             b'{"a":true,"b":[2,1]}',
         )
 
+    def test_canonical_json_rejects_non_string_object_keys(self):
+        with self.assertRaisesRegex(ValueError, "keys must be strings"):
+            canonical_json({1: "one"})
+
+        with self.assertRaisesRegex(ValueError, "keys must be strings"):
+            canonical_json({"nested": [{2: "two"}]})
+
     def test_canonical_json_rejects_non_standard_numbers(self):
         with self.assertRaises(ValueError):
             canonical_json({"value": math.nan})
