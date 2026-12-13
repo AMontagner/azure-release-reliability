@@ -136,7 +136,10 @@ def verify_retention_manifest(manifest: RetentionManifest) -> bool:
         or expires != created + timedelta(days=manifest.retention_days)
     ):
         return False
-    actual = hashlib.sha256(canonical_json(manifest.evidence)).hexdigest()
+    try:
+        actual = hashlib.sha256(canonical_json(manifest.evidence)).hexdigest()
+    except (TypeError, ValueError):
+        return False
     return actual == manifest.evidence_sha256
 
 
