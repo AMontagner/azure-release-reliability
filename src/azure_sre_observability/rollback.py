@@ -101,7 +101,7 @@ def verify_rollback(
 ) -> RollbackVerification:
     """Require healthy evidence with comparable probe coverage."""
     reasons: list[str] = []
-    if stable.probe_names and rollback.probe_names:
+    if stable.probe_names or rollback.probe_names:
         stable_names = set(stable.probe_names)
         rollback_names = set(rollback.probe_names)
         if stable_names != rollback_names:

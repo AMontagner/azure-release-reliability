@@ -49,6 +49,18 @@ class RollbackVerificationTests(unittest.TestCase):
         self.assertFalse(result.verified)
         self.assertEqual(result.reasons, ("stable revision evidence is unhealthy",))
 
+    def test_missing_rollback_probe_names_are_not_verified(self):
+        result = verify_rollback(
+            _verdict(True, ("readiness", "smoke")),
+            _verdict(True),
+        )
+
+        self.assertFalse(result.verified)
+        self.assertEqual(
+            result.reasons,
+            ("rollback probe coverage changed: missing=readiness,smoke",),
+        )
+
     def test_rollback_probe_coverage_change_is_not_verified(self):
         result = verify_rollback(
             _verdict(True, ("readiness", "smoke")),
