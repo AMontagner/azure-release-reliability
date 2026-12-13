@@ -2,6 +2,7 @@ import json
 import unittest
 
 from azure_sre_observability import (
+    DeploymentVerdict,
     IncidentContext,
     ProbeResult,
     build_provenance,
