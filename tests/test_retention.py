@@ -67,6 +67,13 @@ class RetentionManifestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             is_retention_active(manifest, "2026-12-05T09:59:59")
 
+    def test_tampered_manifest_is_not_active(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        object.__setattr__(manifest, "evidence", {"status": "fail"})
+        self.assertFalse(is_retention_active(manifest, "2026-12-04T12:00:00Z"))
+
     def test_invalid_retention_is_rejected(self):
         with self.assertRaises(ValueError):
             build_retention_manifest(

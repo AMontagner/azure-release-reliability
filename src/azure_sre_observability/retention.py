@@ -120,6 +120,8 @@ def is_retention_active(manifest: RetentionManifest, as_of: str) -> bool:
     """Return whether an evidence artifact is inside its approved window."""
     if not isinstance(manifest, RetentionManifest):
         raise TypeError("manifest must be a RetentionManifest")
+    if not verify_retention_manifest(manifest):
+        return False
     observed = _parse_created_at(as_of)
     created = _parse_created_at(manifest.created_at)
     expires = _parse_created_at(manifest.expires_at)
