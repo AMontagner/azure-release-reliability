@@ -92,6 +92,12 @@ class IncidentTimelineTests(unittest.TestCase):
         second = render_incident_timeline(self.context, self.verdict, event)
         self.assertEqual(first, second)
 
+    def test_non_finite_verdict_values_are_rejected(self):
+        verdict = DeploymentVerdict(True, float("nan"), 100.0, ())
+
+        with self.assertRaises(ValueError):
+            render_incident_timeline(self.context, verdict, [])
+
     def test_metrics_summarize_failed_rollback_and_follow_up(self):
         events = events_from_records(
             [

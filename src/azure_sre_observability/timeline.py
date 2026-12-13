@@ -205,4 +205,9 @@ def render_incident_timeline(
     }
     if policy_profile is not None:
         payload["policy_profile"] = policy_profile
-    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    return json.dumps(
+        payload,
+        indent=2,
+        sort_keys=True,
+        allow_nan=False,
+    ) + "\n"
