@@ -8,6 +8,15 @@ from typing import Iterable
 _HEALTHY_STATUSES = frozenset({"pass", "passed", "ok", "healthy", "success"})
 
 
+def _is_finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, ValueError):
+        return False
+
+
 @dataclass(frozen=True)
 class ProbeResult:
     """One observed deployment check."""
@@ -20,10 +29,11 @@ class ProbeResult:
 
     def is_healthy(self) -> bool:
         """Return whether status and latency satisfy this probe's budget."""
+        status = self.status.strip().lower() if isinstance(self.status, str) else ""
         return (
-            self.status.strip().lower() in _HEALTHY_STATUSES
-            and math.isfinite(self.latency_ms)
-            and math.isfinite(self.threshold_ms)
+            status in _HEALTHY_STATUSES
+            and _is_finite_number(self.latency_ms)
+            and _is_finite_number(self.threshold_ms)
             and self.latency_ms >= 0
             and self.latency_ms <= self.threshold_ms
         )
@@ -54,7 +64,7 @@ def evaluate_deployment(
         and (
             isinstance(max_latency_ms, bool)
             or not isinstance(max_latency_ms, (int, float))
-            or not math.isfinite(max_latency_ms)
+            or not _is_finite_number(max_latency_ms)
             or max_latency_ms < 0
         )
     ):

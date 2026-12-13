@@ -67,6 +67,13 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe statuses must be non-empty"):
             evaluate_deployment([ProbeResult("readiness", "  ", 80, 250)])
 
+    def test_extremely_large_probe_latency_is_unhealthy(self):
+        verdict = evaluate_deployment(
+            [ProbeResult("smoke", "pass", 10**1000, 100)]
+        )
+        self.assertFalse(verdict.healthy)
+        self.assertIn("latency_ms=", verdict.reasons[0])
+
     def test_non_finite_probe_latency_is_unhealthy(self):
         verdict = evaluate_deployment(
             [ProbeResult("smoke", "pass", float("inf"), float("inf"))]
