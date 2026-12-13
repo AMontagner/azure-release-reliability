@@ -66,6 +66,14 @@ class RetentionManifestTests(unittest.TestCase):
         object.__setattr__(manifest, "evidence", {"status": "fail"})
         self.assertFalse(verify_retention_manifest(manifest))
 
+    def test_manifest_expiry_tampering_is_rejected(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        object.__setattr__(manifest, "expires_at", "2027-01-10T10:00:00Z")
+        self.assertFalse(verify_retention_manifest(manifest))
+        self.assertFalse(is_retention_active(manifest, "2026-12-05T12:00:00Z"))
+
     def test_retention_window_expires_at_boundary(self):
         manifest = build_retention_manifest(
             "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}

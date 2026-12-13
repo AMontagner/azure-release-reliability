@@ -121,7 +121,12 @@ def verify_retention_manifest(manifest: RetentionManifest) -> bool:
         expires = _parse_created_at(manifest.expires_at)
     except ValueError:
         return False
-    if expires <= created:
+    if (
+        not isinstance(manifest.retention_days, int)
+        or isinstance(manifest.retention_days, bool)
+        or manifest.retention_days <= 0
+        or expires != created + timedelta(days=manifest.retention_days)
+    ):
         return False
     actual = hashlib.sha256(canonical_json(manifest.evidence)).hexdigest()
     return actual == manifest.evidence_sha256
