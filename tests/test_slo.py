@@ -118,7 +118,7 @@ class SloBurnRateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate SLO metric label"):
             render_slo_metrics(
                 assessment,
-                labels={1: "numeric", "1": "text"},
+                labels={True: "boolean", "True": "text"},
             )
 
     def test_profile_is_exported_with_target(self):
