@@ -1,5 +1,6 @@
 import math
 import unittest
+from dataclasses import replace
 
 from azure_sre_observability import (
     build_provenance,
@@ -65,6 +66,33 @@ class ProvenanceTests(unittest.TestCase):
         changed = {**payload, "policy": {"profile": "production"}}
 
         self.assertFalse(verify_provenance(changed, provenance))
+
+    def test_provenance_metadata_tampering_invalidates_verification(self):
+        payload = {
+            "schema_version": "1.0",
+            "probes": [
+                {
+                    "name": "readiness",
+                    "status": "pass",
+                    "latency_ms": 20,
+                    "threshold_ms": 100,
+                }
+            ],
+        }
+        provenance = build_provenance(payload, "azure-monitor")
+
+        self.assertFalse(
+            verify_provenance(
+                payload,
+                replace(provenance, schema_version="2.0"),
+            )
+        )
+        self.assertFalse(
+            verify_provenance(
+                payload,
+                replace(provenance, producer="other-monitor"),
+            )
+        )
 
     def test_invalid_producer_is_rejected(self):
         with self.assertRaises(ValueError):

@@ -69,4 +69,8 @@ def verify_provenance(
     if provenance.algorithm != "sha256":
         raise ValueError("unsupported provenance algorithm")
     expected = build_provenance(payload, provenance.producer)
-    return expected.evidence_sha256 == provenance.evidence_sha256
+    return (
+        expected.schema_version == provenance.schema_version
+        and expected.producer == provenance.producer
+        and expected.evidence_sha256 == provenance.evidence_sha256
+    )
