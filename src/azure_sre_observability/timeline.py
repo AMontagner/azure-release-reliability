@@ -12,7 +12,7 @@ from .handoff import IncidentContext
 from .health import DeploymentVerdict
 
 
-_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\\Z")
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
 
 @dataclass(frozen=True)
