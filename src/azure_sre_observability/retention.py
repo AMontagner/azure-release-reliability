@@ -29,11 +29,21 @@ def _normalise_key(key: object) -> str:
     return re.sub(r"[^a-z0-9]+", "_", str(key).lower()).strip("_")
 
 
+def _is_sensitive_key(key: object) -> bool:
+    normalized = _normalise_key(key)
+    if normalized in _SENSITIVE_KEYS:
+        return True
+    return bool(
+        set(normalized.split("_"))
+        & {"api_key", "authorization", "credential", "password", "secret", "token"}
+    )
+
+
 def redact_payload(payload: Any) -> Any:
     """Recursively redact credential-like mapping values."""
     if isinstance(payload, Mapping):
         return {
-            key: "[REDACTED]" if _normalise_key(key) in _SENSITIVE_KEYS else redact_payload(value)
+            key: "[REDACTED]" if _is_sensitive_key(key) else redact_payload(value)
             for key, value in payload.items()
         }
     if isinstance(payload, list):

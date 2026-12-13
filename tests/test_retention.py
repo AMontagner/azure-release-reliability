@@ -21,6 +21,19 @@ class RetentionManifestTests(unittest.TestCase):
         self.assertEqual(redacted["checks"][0]["authorization"], "[REDACTED]")
         self.assertEqual(redacted["checks"][0]["status"], "pass")
 
+    def test_composite_credential_keys_are_redacted_without_prefix_collisions(self):
+        payload = {
+            "db_password": "do-not-store",
+            "clientSecretValue": "also-do-not-store",
+            "oauth_token": "still-do-not-store",
+            "tokenizer": "keep-this",
+        }
+        redacted = redact_payload(payload)
+        self.assertEqual(redacted["db_password"], "[REDACTED]")
+        self.assertEqual(redacted["clientSecretValue"], "[REDACTED]")
+        self.assertEqual(redacted["oauth_token"], "[REDACTED]")
+        self.assertEqual(redacted["tokenizer"], "keep-this")
+
     def test_manifest_calculates_expiry(self):
         manifest = build_retention_manifest(
             "deployment-evidence",
