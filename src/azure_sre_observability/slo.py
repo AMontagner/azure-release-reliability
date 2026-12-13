@@ -64,10 +64,17 @@ def assess_burn_rate(
     """Classify how quickly a verdict consumes its allowed error budget."""
     if not 0 < target_success_rate <= 1:
         raise ValueError("target_success_rate must be greater than 0 and at most 1")
-    if warning_burn_rate <= 0:
-        raise ValueError("warning_burn_rate must be positive")
-    if critical_burn_rate < warning_burn_rate:
-        raise ValueError("critical_burn_rate must be at least warning_burn_rate")
+    try:
+        warning_is_finite = math.isfinite(warning_burn_rate)
+        critical_is_finite = math.isfinite(critical_burn_rate)
+    except (OverflowError, TypeError, ValueError):
+        warning_is_finite = critical_is_finite = False
+    if not warning_is_finite or warning_burn_rate <= 0:
+        raise ValueError("warning_burn_rate must be finite and positive")
+    if not critical_is_finite or critical_burn_rate < warning_burn_rate:
+        raise ValueError(
+            "critical_burn_rate must be finite and at least warning_burn_rate"
+        )
 
     error_budget_fraction = 1.0 - target_success_rate
     observed_error_fraction = max(0.0, 1.0 - verdict.success_rate)

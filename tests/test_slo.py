@@ -132,6 +132,14 @@ class SloBurnRateTests(unittest.TestCase):
                 policy_profile="production",
             )
 
+    def test_non_finite_thresholds_are_rejected(self):
+        assessment = _verdict(1.0)
+
+        with self.assertRaisesRegex(ValueError, "warning_burn_rate must be finite"):
+            assess_burn_rate(assessment, target_success_rate=0.95, warning_burn_rate=math.nan)
+        with self.assertRaisesRegex(ValueError, "critical_burn_rate must be finite"):
+            assess_burn_rate(assessment, target_success_rate=0.95, critical_burn_rate=math.inf)
+
     def test_invalid_thresholds_are_rejected(self):
         with self.assertRaises(ValueError):
             assess_burn_rate(_verdict(1.0), target_success_rate=0)
