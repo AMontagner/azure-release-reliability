@@ -107,6 +107,14 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_deployment([ProbeResult("x", "pass", 1, 2)], min_success_rate=1.1)
 
+    def test_non_finite_success_rate_policy_is_rejected(self):
+        for threshold in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaisesRegex(ValueError, "finite number"):
+                evaluate_deployment(
+                    [ProbeResult("x", "pass", 1, 2)],
+                    min_success_rate=threshold,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

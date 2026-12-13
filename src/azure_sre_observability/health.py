@@ -57,8 +57,8 @@ def evaluate_deployment(
     max_latency_ms: float | None = None,
 ) -> DeploymentVerdict:
     """Evaluate probe evidence using an explicit, deterministic policy."""
-    if not 0 <= min_success_rate <= 1:
-        raise ValueError("min_success_rate must be between 0 and 1")
+    if not _is_finite_number(min_success_rate) or not 0 <= min_success_rate <= 1:
+        raise ValueError("min_success_rate must be a finite number between 0 and 1")
     if (
         max_latency_ms is not None
         and (
