@@ -121,9 +121,15 @@ def render_slo_metrics(
     policy_profile: str | None = None,
 ) -> str:
     """Render deterministic SLO burn-rate gauges in Prometheus format."""
-    label_values = {str(key): str(value) for key, value in (labels or {}).items()}
-    for name in label_values:
+    label_values: dict[str, str] = {}
+    for key, value in (labels or {}).items():
+        name = str(key)
         _validate_label_name(name)
+        if name in label_values:
+            raise ValueError(
+                f"duplicate SLO metric label after string conversion: {name!r}"
+            )
+        label_values[name] = str(value)
     if policy_profile is not None:
         selected_profile = get_policy_profile(policy_profile).name
         existing_profile = label_values.get("policy_profile")
