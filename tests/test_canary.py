@@ -23,6 +23,28 @@ class CanaryComparisonTests(unittest.TestCase):
         self.assertFalse(decision.promote)
         self.assertIn("unhealthy", decision.reasons[0])
 
+    def test_duplicate_candidate_probe_names_are_held(self):
+        stable = DeploymentVerdict(
+            True,
+            1.0,
+            120.0,
+            (),
+            probe_names=("readiness",),
+        )
+        candidate = DeploymentVerdict(
+            True,
+            1.0,
+            80.0,
+            (),
+            probe_names=("readiness", "readiness"),
+        )
+        decision = compare_canary(stable, candidate)
+        self.assertFalse(decision.promote)
+        self.assertEqual(
+            decision.reasons,
+            ("probe coverage changed: unexpected=readiness",),
+        )
+
     def test_probe_coverage_change_is_held(self):
         stable = evaluate_deployment(
             [

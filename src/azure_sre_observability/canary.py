@@ -1,5 +1,6 @@
 """Compare stable and candidate deployment verdicts before promotion."""
 
+from collections import Counter
 from dataclasses import dataclass
 import math
 
@@ -33,12 +34,12 @@ def compare_canary(
     reasons: list[str] = []
 
     if stable.probe_names or candidate.probe_names:
-        stable_names = set(stable.probe_names)
-        candidate_names = set(candidate.probe_names)
+        stable_names = Counter(stable.probe_names)
+        candidate_names = Counter(candidate.probe_names)
         if stable_names != candidate_names:
             details: list[str] = []
-            missing = sorted(stable_names - candidate_names)
-            unexpected = sorted(candidate_names - stable_names)
+            missing = sorted((stable_names - candidate_names).elements())
+            unexpected = sorted((candidate_names - stable_names).elements())
             if missing:
                 details.append("missing=" + ",".join(missing))
             if unexpected:
