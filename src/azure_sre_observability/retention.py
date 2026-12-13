@@ -116,6 +116,11 @@ def verify_retention_manifest(manifest: RetentionManifest) -> bool:
         raise TypeError("manifest must be a RetentionManifest")
     if not isinstance(manifest.evidence_sha256, str) or not manifest.evidence_sha256:
         return False
+    if any(
+        not isinstance(value, str) or not value.strip()
+        for value in (manifest.artifact_name, manifest.classification)
+    ):
+        return False
     try:
         created = _parse_created_at(manifest.created_at)
         expires = _parse_created_at(manifest.expires_at)
