@@ -116,9 +116,12 @@ def verify_retention_manifest(manifest: RetentionManifest) -> bool:
         raise TypeError("manifest must be a RetentionManifest")
     if not isinstance(manifest.evidence_sha256, str) or not manifest.evidence_sha256:
         return False
+    metadata = (manifest.artifact_name, manifest.classification)
     if any(
-        not isinstance(value, str) or not value.strip()
-        for value in (manifest.artifact_name, manifest.classification)
+        not isinstance(value, str)
+        or not value.strip()
+        or value != value.strip()
+        for value in metadata
     ):
         return False
     try:

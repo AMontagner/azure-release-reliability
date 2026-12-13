@@ -81,6 +81,17 @@ class RetentionManifestTests(unittest.TestCase):
         object.__setattr__(manifest, "classification", " ")
         self.assertFalse(verify_retention_manifest(manifest))
 
+    def test_padded_manifest_metadata_is_rejected(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        object.__setattr__(manifest, "artifact_name", " evidence")
+        self.assertFalse(verify_retention_manifest(manifest))
+
+        object.__setattr__(manifest, "artifact_name", "evidence")
+        object.__setattr__(manifest, "classification", "internal ")
+        self.assertFalse(verify_retention_manifest(manifest))
+
     def test_retention_window_expires_at_boundary(self):
         manifest = build_retention_manifest(
             "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
