@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
+import re
 from collections.abc import Mapping
 from typing import Any, Iterable
 
 from .handoff import IncidentContext
 from .health import DeploymentVerdict
+
+
+_PROMETHEUS_LABEL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\\Z")
 
 
 @dataclass(frozen=True)
@@ -89,7 +93,16 @@ def render_incident_timeline_metrics(
 ) -> str:
     """Render deterministic gauges that summarize an incident timeline."""
     ordered_events = sorted(events, key=lambda event: event.occurred_at)
-    provided_labels = {str(key): str(value) for key, value in (labels or {}).items()}
+    provided_labels: dict[str, str] = {}
+    for key, value in (labels or {}).items():
+        name = str(key)
+        if not _PROMETHEUS_LABEL_NAME.fullmatch(name):
+            raise ValueError(f"invalid Prometheus label name: {name!r}")
+        if name in provided_labels:
+            raise ValueError(
+                f"duplicate Prometheus label after string conversion: {name!r}"
+            )
+        provided_labels[name] = str(value)
     for key in ("environment", "service"):
         if key in provided_labels and provided_labels[key] != getattr(context, key):
             raise ValueError(f"{key} label conflicts with incident context")

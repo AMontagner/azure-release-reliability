@@ -224,6 +224,24 @@ class IncidentTimelineTests(unittest.TestCase):
                 labels={"environment": "production"},
             )
 
+    def test_metrics_reject_invalid_label_names(self):
+        with self.assertRaisesRegex(ValueError, "invalid Prometheus label name"):
+            render_incident_timeline_metrics(
+                self.context,
+                self.verdict,
+                [],
+                labels={"region.name": "east"},
+            )
+
+    def test_metrics_reject_duplicate_label_names_after_conversion(self):
+        with self.assertRaisesRegex(ValueError, "duplicate Prometheus label"):
+            render_incident_timeline_metrics(
+                self.context,
+                self.verdict,
+                [],
+                labels={True: "boolean", "True": "text"},
+            )
+
     def test_cli_applies_named_policy_profile(self):
         output = StringIO()
         with redirect_stdout(output):
