@@ -39,6 +39,14 @@ class IncidentContext:
             raise ValueError(
                 "incident context fields must not contain control characters"
             )
+        if any(
+            unicodedata.category(character) == "Cf"
+            for value in canonical
+            for character in value
+        ):
+            raise ValueError(
+                "incident context fields must not contain Unicode format characters"
+            )
         if any(len(value) > _MAX_CONTEXT_FIELD_LENGTH for value in canonical):
             raise ValueError(
                 "incident context fields must be at most 128 characters"

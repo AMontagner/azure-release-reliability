@@ -40,6 +40,10 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual("caf\u00e9-api", decomposed.service)
         self.assertEqual(composed.correlation_key(), decomposed.correlation_key())
 
+    def test_incident_context_rejects_unicode_format_characters(self):
+        with self.assertRaisesRegex(ValueError, "Unicode format characters"):
+            IncidentContext("orders\u200b-api", "staging", "deploy-7", "abc123")
+
     def test_healthy_decision_is_continue(self):
         verdict = evaluate_deployment(
             [
