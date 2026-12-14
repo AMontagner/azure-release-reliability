@@ -34,7 +34,7 @@ class IncidentContext:
             unicodedata.normalize("NFC", value.strip()) for value in values
         )
         if any(
-            any(ord(character) < 32 or ord(character) == 127 for character in value)
+            unicodedata.category(character) == "Cc"
             for value in canonical
         ):
             raise ValueError(

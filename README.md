@@ -152,6 +152,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Require NFC-normalized provenance so visually equivalent metadata shares one correlation form.
 - Reject Unicode format characters in provenance fields so summaries and correlation keys remain unambiguous.
 - Reject Unicode format characters in incident context identifiers so responder correlation keys cannot hide characters.
+- Reject Unicode control characters in incident context identifiers so C1 and ASCII controls cannot enter responder correlation keys.
 - Bound standalone review-index filenames to 255 UTF-8 bytes for filesystem portability.
 - Reject backslash path separators so evidence names behave consistently on Linux and Windows agents.
 - Bound generated review-index filenames to 255 UTF-8 bytes before packaging.
@@ -259,7 +260,7 @@ SLO output variables use a stable downstream contract: `sloErrorBudgetRemainingF
 20. Export timeline gauges for dashboard alerting on failed phases and incomplete rollback recovery.
 21. Redact credential-like fields and attach a retention manifest before storing evidence.
 22. Verify the retained evidence digest and retention window before using it during incident response.
-23. Normalize incident identifiers to NFC, reject invisible Unicode format characters, and declare the `sha256-nfc-v1` correlation-key scheme before rendering the handoff with the deployment ID, commit SHA, evidence digest, deterministic correlation key, selected policy profile, and normalized triage assessment.
+23. Normalize incident identifiers to NFC, reject Unicode control and invisible format characters, and declare the `sha256-nfc-v1` correlation-key scheme before rendering the handoff with the deployment ID, commit SHA, evidence digest, deterministic correlation key, selected policy profile, and normalized triage assessment.
 24. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.

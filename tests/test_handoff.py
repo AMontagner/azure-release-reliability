@@ -27,6 +27,10 @@ class IncidentHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "control characters"):
             IncidentContext("orders-api", "staging", "deploy\n7", "abc123")
 
+    def test_incident_context_rejects_unicode_control_characters(self):
+        with self.assertRaisesRegex(ValueError, "control characters"):
+            IncidentContext("orders\u0085-api", "staging", "deploy-7", "abc123")
+
     def test_incident_context_rejects_oversized_identifiers(self):
         with self.assertRaisesRegex(ValueError, "at most 128 characters"):
             IncidentContext("o" * 129, "staging", "deploy-7", "abc123")
