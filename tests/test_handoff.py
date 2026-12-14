@@ -12,6 +12,16 @@ from azure_sre_observability import (
 
 
 class IncidentHandoffTests(unittest.TestCase):
+    def test_incident_context_requires_canonical_identifiers(self):
+        context = IncidentContext(" orders-api ", " staging ", " deploy-7 ", " abc123 ")
+        self.assertEqual("orders-api", context.service)
+        self.assertEqual("staging", context.environment)
+        self.assertEqual("deploy-7", context.deployment_id)
+        self.assertEqual("abc123", context.commit_sha)
+
+        with self.assertRaisesRegex(ValueError, "non-empty strings"):
+            IncidentContext("", "staging", "deploy-7", "abc123")
+
     def test_healthy_decision_is_continue(self):
         verdict = evaluate_deployment(
             [

@@ -18,6 +18,17 @@ class IncidentContext:
     deployment_id: str
     commit_sha: str
 
+    def __post_init__(self) -> None:
+        values = (self.service, self.environment, self.deployment_id, self.commit_sha)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError(
+                "incident context fields must be non-empty strings"
+            )
+        object.__setattr__(self, "service", self.service.strip())
+        object.__setattr__(self, "environment", self.environment.strip())
+        object.__setattr__(self, "deployment_id", self.deployment_id.strip())
+        object.__setattr__(self, "commit_sha", self.commit_sha.strip())
+
 
 def render_incident_handoff(
     context: IncidentContext,
