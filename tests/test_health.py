@@ -67,6 +67,10 @@ class DeploymentHealthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "probe statuses must be non-empty"):
             evaluate_deployment([ProbeResult("readiness", "  ", 80, 250)])
 
+    def test_nonnumeric_probe_measurements_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must be numeric"):
+            evaluate_deployment([ProbeResult("smoke", "pass", "slow", 100)])
+
     def test_extremely_large_probe_latency_is_unhealthy(self):
         verdict = evaluate_deployment(
             [ProbeResult("smoke", "pass", 10**1000, 100)]

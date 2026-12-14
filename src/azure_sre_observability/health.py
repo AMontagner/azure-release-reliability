@@ -75,6 +75,12 @@ def evaluate_deployment(
         raise ValueError("at least one probe is required")
     if any(not isinstance(probe, ProbeResult) for probe in probe_list):
         raise ValueError("probes must contain ProbeResult instances")
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        for probe in probe_list
+        for value in (probe.latency_ms, probe.threshold_ms)
+    ):
+        raise ValueError("probe latency and threshold values must be numeric")
 
     probe_names = tuple(
         probe.name.strip() if isinstance(probe.name, str) else probe.name
