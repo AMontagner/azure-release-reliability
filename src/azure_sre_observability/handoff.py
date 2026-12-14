@@ -3,6 +3,7 @@
 from dataclasses import asdict, dataclass
 import hashlib
 import json
+import unicodedata
 
 from .health import DeploymentVerdict
 from .policy_profiles import get_policy_profile
@@ -28,7 +29,9 @@ class IncidentContext:
             raise ValueError(
                 "incident context fields must be non-empty strings"
             )
-        canonical = tuple(value.strip() for value in values)
+        canonical = tuple(
+            unicodedata.normalize("NFC", value.strip()) for value in values
+        )
         if any(
             any(ord(character) < 32 or ord(character) == 127 for character in value)
             for value in canonical

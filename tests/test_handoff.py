@@ -31,6 +31,15 @@ class IncidentHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at most 128 characters"):
             IncidentContext("o" * 129, "staging", "deploy-7", "abc123")
 
+    def test_incident_context_normalizes_unicode_for_correlation(self):
+        decomposed = IncidentContext(
+            "cafe\u0301-api", "staging", "deploy-7", "abc123"
+        )
+        composed = IncidentContext("caf\u00e9-api", "staging", "deploy-7", "abc123")
+
+        self.assertEqual("caf\u00e9-api", decomposed.service)
+        self.assertEqual(composed.correlation_key(), decomposed.correlation_key())
+
     def test_healthy_decision_is_continue(self):
         verdict = evaluate_deployment(
             [
