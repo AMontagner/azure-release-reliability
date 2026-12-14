@@ -60,6 +60,7 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual(payload["decision"], "continue")
         self.assertEqual(payload["deployment_id"], "deploy-7")
         self.assertEqual(payload["correlation_key"], IncidentContext("orders-api", "staging", "deploy-7", "abc123").correlation_key())
+        self.assertEqual(payload["correlation_key_scheme"], "sha256-nfc-v1")
         self.assertEqual(payload["probe_names"], ["ready", "smoke"])
         self.assertEqual(payload["reasons"], [])
         self.assertEqual(payload["incident_assessment"]["severity"], "none")

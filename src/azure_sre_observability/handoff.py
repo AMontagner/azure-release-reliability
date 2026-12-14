@@ -12,6 +12,7 @@ from .triage import assess_incident
 
 
 _MAX_CONTEXT_FIELD_LENGTH = 128
+_CORRELATION_KEY_SCHEME = "sha256-nfc-v1"
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,10 @@ class IncidentContext:
         ).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
 
+    def correlation_key_scheme(self) -> str:
+        """Return the canonicalization scheme used by the correlation key."""
+        return _CORRELATION_KEY_SCHEME
+
 
 def render_incident_handoff(
     context: IncidentContext,
@@ -77,6 +82,7 @@ def render_incident_handoff(
         "deployment_id": context.deployment_id,
         "commit_sha": context.commit_sha,
         "correlation_key": context.correlation_key(),
+        "correlation_key_scheme": context.correlation_key_scheme(),
         "decision": "continue" if verdict.healthy else "rollback",
         "healthy": verdict.healthy,
         "incident_assessment": assess_incident(verdict).as_dict(),
