@@ -9,6 +9,9 @@ from .provenance import EvidenceProvenance
 from .triage import assess_incident
 
 
+_MAX_CONTEXT_FIELD_LENGTH = 128
+
+
 @dataclass(frozen=True)
 class IncidentContext:
     """Stable identifiers needed to correlate a release decision."""
@@ -31,6 +34,10 @@ class IncidentContext:
         ):
             raise ValueError(
                 "incident context fields must not contain control characters"
+            )
+        if any(len(value) > _MAX_CONTEXT_FIELD_LENGTH for value in canonical):
+            raise ValueError(
+                "incident context fields must be at most 128 characters"
             )
         object.__setattr__(self, "service", canonical[0])
         object.__setattr__(self, "environment", canonical[1])
