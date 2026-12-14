@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from azure_sre_observability import (  # noqa: E402
     CORRELATION_KEY_SCHEME,
+    HANDOFF_SCHEMA_VERSION,
     ProbeResult,
     assess_burn_rate,
     available_profiles,
@@ -49,6 +50,7 @@ def incident_summary(
         "evidence_producer": provenance.producer,
         "incident_correlation_key": correlation_key,
         "incident_correlation_key_scheme": CORRELATION_KEY_SCHEME if correlation_key else None,
+        "incident_handoff_schema_version": HANDOFF_SCHEMA_VERSION,
         "evidence_provenance": provenance.as_dict(),
         "policy_profile": policy_profile,
         "success_rate": verdict.success_rate,
