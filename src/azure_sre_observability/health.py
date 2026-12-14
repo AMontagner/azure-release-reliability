@@ -73,6 +73,8 @@ def evaluate_deployment(
     probe_list = list(probes)
     if not probe_list:
         raise ValueError("at least one probe is required")
+    if any(not isinstance(probe, ProbeResult) for probe in probe_list):
+        raise ValueError("probes must contain ProbeResult instances")
 
     probe_names = tuple(
         probe.name.strip() if isinstance(probe.name, str) else probe.name

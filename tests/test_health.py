@@ -99,6 +99,10 @@ class DeploymentHealthTests(unittest.TestCase):
                 max_latency_ms=-1,
             )
 
+    def test_malformed_probe_records_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "ProbeResult instances"):
+            evaluate_deployment([{"name": "ready", "status": "pass"}])
+
     def test_empty_evidence_is_invalid(self):
         with self.assertRaises(ValueError):
             evaluate_deployment([])
