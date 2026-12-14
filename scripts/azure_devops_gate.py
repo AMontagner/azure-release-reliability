@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import argparse
 import sys
 from pathlib import Path
@@ -31,6 +32,7 @@ def incident_summary(
     provenance,
     policy_profile: str | None,
     slo_target_success_rate: float,
+    correlation_key: str | None = None,
 ) -> dict[str, object]:
     """Return stable JSON for release records and incident automation."""
     slo_assessment = assess_burn_rate(
@@ -44,6 +46,7 @@ def incident_summary(
         "incident": assess_incident(verdict).as_dict(),
         "evidence_sha256": provenance.evidence_sha256,
         "evidence_producer": provenance.producer,
+        "incident_correlation_key": correlation_key,
         "evidence_provenance": provenance.as_dict(),
         "policy_profile": policy_profile,
         "success_rate": verdict.success_rate,
@@ -121,6 +124,8 @@ def main(
             ),
         )
         provenance = build_provenance(payload, producer)
+        if correlation_key is not None and not re.fullmatch(r"[0-9a-f]{64}", correlation_key):
+            raise ValueError("correlation_key must be a lowercase SHA-256 digest")
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"##vso[task.complete result=Failed;]invalid deployment evidence: {exc}")
         return 2
@@ -132,6 +137,7 @@ def main(
                 provenance,
                 selected_profile,
                 slo_target_success_rate,
+                correlation_key,
             ),
             sort_keys=True,
         ) + "\n"
