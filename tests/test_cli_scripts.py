@@ -82,6 +82,21 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertIsNone(summary["slo_burn_rate"])
         self.assertEqual(summary["slo_gate_decision"], "hold")
 
+    def test_invalid_correlation_key_fails_closed(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = main(
+                "examples/profiled-deployment-evidence.json",
+                "staging",
+                "azure-monitor",
+                "json",
+                None,
+                "not-a-key",
+            )
+
+        self.assertEqual(result, 2)
+        self.assertIn("invalid deployment evidence", output.getvalue())
+
     def test_summary_output_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
