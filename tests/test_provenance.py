@@ -100,7 +100,7 @@ class ProvenanceTests(unittest.TestCase):
             build_provenance({"schema_version": "1.0", "probes": [{}]}, " ")
 
     def test_producer_identifier_is_trimmed_and_safe(self):
-        payload = {"schema_version": "1.0", "probes": []}
+        payload = {"schema_version": "1.0", "probes": [{"name": "ready", "status": "pass", "latency_ms": 20, "threshold_ms": 100}]}
         result = build_provenance(payload, " azure-monitor ")
         self.assertEqual(result.producer, "azure-monitor")
 
