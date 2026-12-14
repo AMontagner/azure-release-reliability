@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 
 from azure_sre_observability import (
@@ -6,6 +7,8 @@ from azure_sre_observability import (
     redact_payload,
     verify_retention_manifest,
 )
+
+from azure_sre_observability.provenance import canonical_json
 
 
 class RetentionManifestTests(unittest.TestCase):
@@ -97,6 +100,19 @@ class RetentionManifestTests(unittest.TestCase):
             "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
         )
         object.__setattr__(manifest, "evidence", {"status": float("nan")})
+        self.assertFalse(verify_retention_manifest(manifest))
+
+    def test_unsanitized_retention_evidence_is_rejected(self):
+        manifest = build_retention_manifest(
+            "evidence", "internal", "2026-12-04T10:00:00Z", 1, {"status": "pass"}
+        )
+        unsanitized = {"token": "do-not-store"}
+        object.__setattr__(manifest, "evidence", unsanitized)
+        object.__setattr__(
+            manifest,
+            "evidence_sha256",
+            hashlib.sha256(canonical_json(unsanitized)).hexdigest(),
+        )
         self.assertFalse(verify_retention_manifest(manifest))
 
     def test_retention_window_expires_at_boundary(self):
