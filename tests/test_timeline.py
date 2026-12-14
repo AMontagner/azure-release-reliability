@@ -10,6 +10,7 @@ from scripts.render_timeline import main as render_timeline_main
 from azure_sre_observability import (
     DeploymentVerdict,
     IncidentContext,
+    TimelineEvent,
     events_from_records,
     render_incident_timeline,
     render_incident_timeline_metrics,
@@ -104,6 +105,20 @@ class IncidentTimelineTests(unittest.TestCase):
         ])
         self.assertEqual("2026-12-04T10:00:00Z", events[0].occurred_at)
         self.assertEqual("2026-12-04T10:01:00Z", events[1].occurred_at)
+
+    def test_timeline_event_constructor_enforces_invariants(self):
+        with self.assertRaises(ValueError):
+            TimelineEvent("2026-12-04T10:00:00Z", "deploy", "started", "")
+        with self.assertRaisesRegex(ValueError, "ISO-8601"):
+            TimelineEvent("not-a-timestamp", "deploy", "started", "begin")
+
+        event = TimelineEvent(
+            "2026-12-04T05:01:00-05:00", " deploy ", " failed ", " probe failed "
+        )
+        self.assertEqual("2026-12-04T10:01:00Z", event.occurred_at)
+        self.assertEqual("deploy", event.phase)
+        self.assertEqual("failed", event.status)
+        self.assertEqual("probe failed", event.message)
 
     def test_non_object_event_records_are_rejected(self):
         with self.assertRaises(ValueError):

@@ -25,6 +25,19 @@ class TimelineEvent:
     status: str
     message: str
 
+    def __post_init__(self) -> None:
+        values = (self.occurred_at, self.phase, self.status, self.message)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError(
+                "timeline events require non-empty occurred_at, phase, status, and message"
+            )
+        object.__setattr__(
+            self, "occurred_at", _normalise_event_timestamp(self.occurred_at.strip())
+        )
+        object.__setattr__(self, "phase", self.phase.strip())
+        object.__setattr__(self, "status", self.status.strip())
+        object.__setattr__(self, "message", self.message.strip())
+
     def as_dict(self) -> dict[str, str]:
         return asdict(self)
 
