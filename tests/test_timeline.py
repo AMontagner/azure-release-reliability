@@ -73,6 +73,38 @@ class IncidentTimelineTests(unittest.TestCase):
                 [{"occurred_at": "", "phase": "deploy", "status": "started", "message": "begin"}]
             )
 
+    def test_event_timestamps_require_timezone_and_iso_format(self):
+        record = {
+            "occurred_at": "2026-12-04T10:00:00",
+            "phase": "deploy",
+            "status": "started",
+            "message": "begin",
+        }
+        with self.assertRaisesRegex(ValueError, "must include a timezone"):
+            events_from_records([record])
+
+        record["occurred_at"] = "not-a-timestamp"
+        with self.assertRaisesRegex(ValueError, "ISO-8601"):
+            events_from_records([record])
+
+    def test_event_offsets_are_normalized_before_ordering(self):
+        events = events_from_records([
+            {
+                "occurred_at": "2026-12-04T05:01:00-05:00",
+                "phase": "rollback",
+                "status": "started",
+                "message": "restore stable revision",
+            },
+            {
+                "occurred_at": "2026-12-04T10:00:00Z",
+                "phase": "health-gate",
+                "status": "failed",
+                "message": "readiness probe failed",
+            },
+        ])
+        self.assertEqual("2026-12-04T10:00:00Z", events[0].occurred_at)
+        self.assertEqual("2026-12-04T10:01:00Z", events[1].occurred_at)
+
     def test_non_object_event_records_are_rejected(self):
         with self.assertRaises(ValueError):
             events_from_records(["not-an-event"])

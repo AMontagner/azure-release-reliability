@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 import json
 import re
 from collections.abc import Mapping
@@ -157,6 +158,18 @@ def render_incident_timeline_metrics(
     return "\n".join(lines) + "\n"
 
 
+def _normalise_event_timestamp(value: str) -> str:
+    """Require a timezone-aware ISO-8601 timestamp and normalize it to UTC."""
+    normalized = value.replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise ValueError("timeline occurred_at must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None:
+        raise ValueError("timeline occurred_at must include a timezone")
+    return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def events_from_records(records: Iterable[dict[str, Any]]) -> list[TimelineEvent]:
     """Validate event records and return them in chronological order."""
     events: list[TimelineEvent] = []
@@ -175,7 +188,7 @@ def events_from_records(records: Iterable[dict[str, Any]]) -> list[TimelineEvent
             )
         events.append(
             TimelineEvent(
-                occurred_at=values["occurred_at"].strip(),
+                occurred_at=_normalise_event_timestamp(values["occurred_at"].strip()),
                 phase=values["phase"].strip(),
                 status=values["status"].strip(),
                 message=values["message"].strip(),
