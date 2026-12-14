@@ -131,6 +131,7 @@ class AzureDevOpsGateTests(unittest.TestCase):
             0.95,
             "1.0",
             "sha256",
+            "b" * 64,
         )
 
         self.assertIn(
@@ -141,12 +142,20 @@ class AzureDevOpsGateTests(unittest.TestCase):
             "##vso[task.setvariable variable=evidenceHashAlgorithm;isOutput=true]sha256",
             commands,
         )
+        self.assertIn(
+            "##vso[task.setvariable variable=incidentCorrelationKey;isOutput=true]" + "b" * 64,
+            commands,
+        )
 
     def test_invalid_provenance_metadata_is_rejected(self):
         with self.assertRaises(ValueError):
             pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), evidence_schema_version="v1")
         with self.assertRaises(ValueError):
             pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), evidence_hash_algorithm="sha 256")
+
+    def test_invalid_correlation_key_is_rejected(self):
+        with self.assertRaises(ValueError):
+            pipeline_commands(DeploymentVerdict(True, 1.0, 20.0, ()), correlation_key="not-a-key")
 
     def test_invalid_digest_is_rejected(self):
         with self.assertRaises(ValueError):

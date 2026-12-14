@@ -93,6 +93,7 @@ def main(
     producer: str = "azure-devops-gate",
     output_format: str = "commands",
     summary_path: str | None = None,
+    correlation_key: str | None = None,
 ) -> int:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -152,6 +153,7 @@ def main(
             slo_target_success_rate,
             provenance.schema_version,
             provenance.algorithm,
+            correlation_key,
         ):
             print(command)
     return 0 if verdict.healthy else 1
@@ -178,10 +180,14 @@ if __name__ == "__main__":
         help="output Azure DevOps commands or a machine-readable incident summary",
     )
     parser.add_argument(
+        "--correlation-key",
+        help="optional lowercase SHA-256 incident context key for downstream correlation",
+    )
+    parser.add_argument(
         "--summary-file",
         dest="summary_path",
         help="write JSON incident summaries to this file when --format json is selected",
     )
     args = parser.parse_args()
-    raise SystemExit(main(args.path, args.profile, args.producer, args.output_format, args.summary_path))
+    raise SystemExit(main(args.path, args.profile, args.producer, args.output_format, args.summary_path, args.correlation_key))
 

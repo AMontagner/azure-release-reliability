@@ -55,7 +55,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Publish success-rate and maximum-latency outputs so downstream stages can enforce SLO budgets.
 - Publish the selected policy profile so release records explain which SLO baseline was applied.
 - Publish incident severity, recovery state, and responder action as Azure DevOps output variables.
-- Publish sanitized incident reasons as an Azure DevOps output variable for downstream triage and release notes.
+- Publish sanitized incident reasons and the deterministic incident correlation key as Azure DevOps output variables for downstream triage and release notes.
 - Emit a stable JSON incident summary for non-Azure automation and release records.
 - Persist the JSON incident summary as a release artifact for handoff retention.
 - Publish the incident summary from CI as a seven-day downloadable artifact for responder review.
@@ -191,6 +191,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
     python scripts/azure_devops_gate.py examples/deployment-evidence.json
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging
     python scripts/azure_devops_gate.py examples/deployment-evidence.json --producer azure-monitor
+    python scripts/azure_devops_gate.py examples/deployment-evidence.json --correlation-key "$INCIDENT_CORRELATION_KEY"
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging --format json
     python scripts/azure_devops_gate.py examples/profiled-deployment-evidence.json --profile staging --format json --summary-file /tmp/incident-summary.json
     python scripts/render_promotion_report.py examples/stable-evidence.json examples/candidate-evidence.json examples/promotion-metadata.json
@@ -243,7 +244,7 @@ The provenance digest is a tamper-evident content hash, not a cryptographic sign
 9. Run verify_deployment.py as a release gate.
 10. Export the verdict as Prometheus metrics for dashboards and alerts.
 11. Export SLO burn-rate metrics and alert severity for dashboards and alerts.
-12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, evidenceSchemaVersion, evidenceHashAlgorithm, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, deploymentMaxLatencyMs, sloErrorBudgetRemainingFraction, sloBurnRate, sloBurnSeverity, sloBurnReason, and sloGateDecision.
+12. Emit the Azure DevOps gate commands so downstream stages can consume deploymentHealth, rollbackRecommended, evidenceSha256, evidenceProducer, evidenceSchemaVersion, evidenceHashAlgorithm, incidentCorrelationKey, deploymentPolicyProfile, incidentSeverity, incidentRecovered, incidentAction, incidentReason, deploymentSuccessRate, deploymentMaxLatencyMs, sloErrorBudgetRemainingFraction, sloBurnRate, sloBurnSeverity, sloBurnReason, and sloGateDecision.
 
 SLO output variables use a stable downstream contract: `sloErrorBudgetRemainingFraction` and finite `sloBurnRate` values have six decimal places; strict-SLO infinite burn is emitted as `infinite`; `sloBurnSeverity` is `healthy`, `warning`, or `critical`; and `sloBurnReason` is sanitized for Azure logging commands. `sloGateDecision` is `hold` only for critical burn and otherwise `allow`, letting later stages enforce a clear promotion policy. JSON incident summaries carry the same decision as `slo_gate_decision` for release records. Provenance variables identify the evidence schema and digest algorithm used by the gate.
 13. Allow manual reruns, serialize verification runs per ref, and cap the CI job runtime, then persist the machine-readable incident summary from the gate, run summary generation, checksum validation, and upload with always-run CI steps, use the tested review-index script and offline bundle verifier to package and validate the promotion, SLO-diff, timeline, handoff, retention metadata, Prometheus health/SLO/rollback metrics, and commit/run metadata and a deterministic review key as a second checksum-verified review artifact, and publish its link, checksum manifest, and structured verifier result in the job summary.
