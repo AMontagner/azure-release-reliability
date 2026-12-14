@@ -146,6 +146,10 @@ class AzureDevOpsGateTests(unittest.TestCase):
             "##vso[task.setvariable variable=incidentCorrelationKey;isOutput=true]" + "b" * 64,
             commands,
         )
+        self.assertIn(
+            "##vso[task.setvariable variable=incidentCorrelationKeyScheme;isOutput=true]sha256-nfc-v1",
+            commands,
+        )
 
     def test_invalid_provenance_metadata_is_rejected(self):
         with self.assertRaises(ValueError):

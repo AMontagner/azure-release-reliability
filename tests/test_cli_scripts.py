@@ -35,6 +35,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
         self.assertTrue(summary["incident"]["recovered"])
         self.assertEqual(summary["evidence_producer"], "azure-monitor")
         self.assertEqual(summary["incident_correlation_key"], "c" * 64)
+        self.assertEqual(summary["incident_correlation_key_scheme"], "sha256-nfc-v1")
         self.assertEqual(
             summary["evidence_provenance"],
             {
@@ -70,6 +71,7 @@ class AzureDevOpsCliTests(unittest.TestCase):
             persisted = json.loads(summary_path.read_text(encoding="utf-8"))
             self.assertEqual(summary, persisted)
         self.assertIsNone(summary["incident_correlation_key"])
+        self.assertIsNone(summary["incident_correlation_key_scheme"])
         self.assertEqual(summary["deployment_health"], "unhealthy")
         self.assertEqual(summary["deployment_decision"], "rollback")
         self.assertTrue(summary["rollback_recommended"])

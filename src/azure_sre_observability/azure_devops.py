@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 
+from .handoff import CORRELATION_KEY_SCHEME
 from .health import DeploymentVerdict
 from .slo import assess_burn_rate
 from .triage import assess_incident
@@ -95,6 +96,10 @@ def pipeline_commands(
         commands.append(
             "##vso[task.setvariable variable=incidentCorrelationKey;isOutput=true]"
             + correlation_key
+        )
+        commands.append(
+            "##vso[task.setvariable variable=incidentCorrelationKeyScheme;isOutput=true]"
+            + CORRELATION_KEY_SCHEME
         )
     if policy_profile is not None:
         commands.append(
