@@ -99,6 +99,15 @@ class ProvenanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_provenance({"schema_version": "1.0", "probes": [{}]}, " ")
 
+    def test_producer_identifier_is_trimmed_and_safe(self):
+        payload = {"schema_version": "1.0", "probes": []}
+        result = build_provenance(payload, " azure-monitor ")
+        self.assertEqual(result.producer, "azure-monitor")
+
+        for producer in ("azure monitor", "azure\nmonitor", "a" * 65):
+            with self.assertRaisesRegex(ValueError, "safe identifier"):
+                build_provenance(payload, producer)
+
 
 if __name__ == "__main__":
     unittest.main()

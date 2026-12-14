@@ -15,7 +15,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Upgrade legacy evidence payloads to the supported schema without mutating source data.
 - Select staging or production policy profiles directly from evidence, with CLI overrides.
 - Detect explicit thresholds that weaken the selected environment policy profile.
-- Create deterministic SHA-256 provenance records for evidence without mutating it.
+- Create deterministic SHA-256 provenance records for evidence without mutating it.\n- Validate provenance producer identifiers before hashing or emitting release handoff metadata so logs and downstream variables stay bounded and unambiguous.
 - Export health, observed and configured SLO, latency, rollback, and policy-profile metrics in Prometheus text format.
 - Calculate SLO error-budget burn rate and alert severity for observability systems.
 - Export the target success rate and policy profile with SLO burn-rate metrics.

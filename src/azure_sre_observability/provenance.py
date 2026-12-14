@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -65,11 +66,14 @@ def build_provenance(payload: Mapping[str, Any], producer: str) -> EvidenceProve
     """Create a SHA-256 provenance record without mutating the evidence."""
     if not isinstance(producer, str) or not producer.strip():
         raise ValueError("producer must be a non-empty string")
+    normalized_producer = producer.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", normalized_producer):
+        raise ValueError("producer must contain only safe identifier characters")
     schema_version = validate_evidence(payload)
     digest = hashlib.sha256(canonical_evidence(payload)).hexdigest()
     return EvidenceProvenance(
         schema_version=schema_version,
-        producer=producer.strip(),
+        producer=normalized_producer,
         evidence_sha256=digest,
     )
 
