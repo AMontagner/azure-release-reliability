@@ -1,6 +1,7 @@
 """Incident-ready rendering for deployment health decisions."""
 
 from dataclasses import asdict, dataclass
+import hashlib
 import json
 
 from .health import DeploymentVerdict
@@ -44,6 +45,13 @@ class IncidentContext:
         object.__setattr__(self, "deployment_id", canonical[2])
         object.__setattr__(self, "commit_sha", canonical[3])
 
+    def correlation_key(self) -> str:
+        """Return a deterministic key for deduplicating this release context."""
+        encoded = "\0".join(
+            (self.service, self.environment, self.deployment_id, self.commit_sha)
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
 
 def render_incident_handoff(
     context: IncidentContext,
@@ -57,6 +65,7 @@ def render_incident_handoff(
         "environment": context.environment,
         "deployment_id": context.deployment_id,
         "commit_sha": context.commit_sha,
+        "correlation_key": context.correlation_key(),
         "decision": "continue" if verdict.healthy else "rollback",
         "healthy": verdict.healthy,
         "incident_assessment": assess_incident(verdict).as_dict(),

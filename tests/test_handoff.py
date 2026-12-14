@@ -18,6 +18,7 @@ class IncidentHandoffTests(unittest.TestCase):
         self.assertEqual("staging", context.environment)
         self.assertEqual("deploy-7", context.deployment_id)
         self.assertEqual("abc123", context.commit_sha)
+        self.assertEqual(64, len(context.correlation_key()))
 
         with self.assertRaisesRegex(ValueError, "non-empty strings"):
             IncidentContext("", "staging", "deploy-7", "abc123")
@@ -45,10 +46,16 @@ class IncidentHandoffTests(unittest.TestCase):
         )
         self.assertEqual(payload["decision"], "continue")
         self.assertEqual(payload["deployment_id"], "deploy-7")
+        self.assertEqual(payload["correlation_key"], IncidentContext("orders-api", "staging", "deploy-7", "abc123").correlation_key())
         self.assertEqual(payload["probe_names"], ["ready", "smoke"])
         self.assertEqual(payload["reasons"], [])
         self.assertEqual(payload["incident_assessment"]["severity"], "none")
         self.assertTrue(payload["incident_assessment"]["recovered"])
+
+    def test_context_key_changes_when_release_identity_changes(self):
+        first = IncidentContext("orders-api", "staging", "deploy-7", "abc123")
+        second = IncidentContext("orders-api", "staging", "deploy-8", "abc123")
+        self.assertNotEqual(first.correlation_key(), second.correlation_key())
 
     def test_failed_probe_is_rollback_with_reason(self):
         verdict = evaluate_deployment(
