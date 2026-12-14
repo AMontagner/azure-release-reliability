@@ -36,6 +36,7 @@ class IncidentContext:
         if any(
             unicodedata.category(character) == "Cc"
             for value in canonical
+            for character in value
         ):
             raise ValueError(
                 "incident context fields must not contain control characters"
