@@ -22,6 +22,10 @@ class IncidentHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-empty strings"):
             IncidentContext("", "staging", "deploy-7", "abc123")
 
+    def test_incident_context_rejects_control_characters(self):
+        with self.assertRaisesRegex(ValueError, "control characters"):
+            IncidentContext("orders-api", "staging", "deploy\n7", "abc123")
+
     def test_healthy_decision_is_continue(self):
         verdict = evaluate_deployment(
             [

@@ -24,10 +24,18 @@ class IncidentContext:
             raise ValueError(
                 "incident context fields must be non-empty strings"
             )
-        object.__setattr__(self, "service", self.service.strip())
-        object.__setattr__(self, "environment", self.environment.strip())
-        object.__setattr__(self, "deployment_id", self.deployment_id.strip())
-        object.__setattr__(self, "commit_sha", self.commit_sha.strip())
+        canonical = tuple(value.strip() for value in values)
+        if any(
+            any(ord(character) < 32 or ord(character) == 127 for character in value)
+            for value in canonical
+        ):
+            raise ValueError(
+                "incident context fields must not contain control characters"
+            )
+        object.__setattr__(self, "service", canonical[0])
+        object.__setattr__(self, "environment", canonical[1])
+        object.__setattr__(self, "deployment_id", canonical[2])
+        object.__setattr__(self, "commit_sha", canonical[3])
 
 
 def render_incident_handoff(
