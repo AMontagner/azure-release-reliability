@@ -7,7 +7,7 @@ from .compatibility import (
     assess_compatibility,
     normalize_evidence,
 )
-from .handoff import CORRELATION_KEY_SCHEME, IncidentContext, render_incident_handoff
+from .handoff import CORRELATION_KEY_SCHEME, HANDOFF_SCHEMA_VERSION, IncidentContext, render_incident_handoff
 from .health import DeploymentVerdict, ProbeResult, evaluate_deployment
 from .monitor import probe_from_monitor, probes_from_monitor
 from .policy_profiles import PolicyProfile, available_profiles, get_policy_profile
@@ -49,6 +49,7 @@ from .metrics import render_prometheus_metrics
 __all__ = [
     "CanaryDecision",
     "CORRELATION_KEY_SCHEME",
+    "HANDOFF_SCHEMA_VERSION",
     "BurnRateAssessment",
     "CompatibilityReport",
     "DEFAULT_SCHEMA_VERSION",

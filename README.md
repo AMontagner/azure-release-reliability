@@ -163,7 +163,7 @@ Azure platform teams need a fast answer after a deployment: *is this version saf
 - Serialize verification runs per ref and cap the CI job runtime to prevent stale or hung release decisions.
 - Verify SHA-256 checksums for incident summaries before CI upload and retain the checksum manifest with the handoff artifacts.
 - Return stable exit codes for automation: 0 healthy, 1 rollback recommended, 2 invalid evidence.
-- Render a structured incident handoff with the deployment, SLO policy, failed probes, triage assessment, next action, and deterministic correlation key from NFC-normalized identifiers.
+- Render a versioned incident handoff (schema 1.0) with the deployment, SLO policy, failed probes, triage assessment, next action, and deterministic correlation key from NFC-normalized identifiers.
 - Declare the correlation-key scheme in incident handoffs so downstream responders can migrate canonicalization rules without ambiguity.
 - Include the evidence provenance digest in incident handoffs for responder correlation.
 - Include the selected policy profile in incident handoffs so responders know which SLO baseline was applied.
@@ -260,7 +260,7 @@ SLO output variables use a stable downstream contract: `sloErrorBudgetRemainingF
 20. Export timeline gauges for dashboard alerting on failed phases and incomplete rollback recovery.
 21. Redact credential-like fields and attach a retention manifest before storing evidence.
 22. Verify the retained evidence digest and retention window before using it during incident response.
-23. Normalize incident identifiers to NFC, reject Unicode control and invisible format characters, and declare the `sha256-nfc-v1` correlation-key scheme before rendering the handoff with the deployment ID, commit SHA, evidence digest, deterministic correlation key, selected policy profile, and normalized triage assessment.
+23. Normalize incident identifiers to NFC, reject Unicode control and invisible format characters, declare the `sha256-nfc-v1` correlation-key scheme, and emit handoff schema version 1.0 before rendering the handoff with the deployment ID, commit SHA, evidence digest, deterministic correlation key, selected policy profile, and normalized triage assessment.
 24. Continue traffic only for a healthy, non-regressing verdict; otherwise trigger the rollback path and link the evidence to the incident.
 
 This repository intentionally uses local fixtures instead of paid Azure resources. The same contract can be populated by Azure Monitor, Application Insights, AKS probes, Container Apps revisions, or an Azure DevOps pipeline task.

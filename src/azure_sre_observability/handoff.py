@@ -13,6 +13,7 @@ from .triage import assess_incident
 
 _MAX_CONTEXT_FIELD_LENGTH = 128
 CORRELATION_KEY_SCHEME = "sha256-nfc-v1"
+HANDOFF_SCHEMA_VERSION = "1.0"
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,7 @@ def render_incident_handoff(
 ) -> str:
     """Return deterministic JSON that an incident system can ingest."""
     payload = {
+        "schema_version": HANDOFF_SCHEMA_VERSION,
         "service": context.service,
         "environment": context.environment,
         "deployment_id": context.deployment_id,
